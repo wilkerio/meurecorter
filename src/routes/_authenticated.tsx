@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate, redirect, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Home, CalendarDays, Users, Wallet, Crown, Scissors, Briefcase, Inbox, Settings, LogOut, MoreHorizontal } from "lucide-react";
+import { Home, CalendarDays, Users, Wallet, Crown, Scissors, Briefcase, Inbox, Settings, LogOut, MoreHorizontal, Sparkles } from "lucide-react";
 import { Logo } from "@/components/recorte/ui";
 import { NovoHorario } from "@/components/recorte/NovoHorario";
 import { logout, useUser, useStore, hydrateStore } from "@/lib/store";
@@ -33,6 +33,7 @@ export const novoHorarioEvent = "recorte:novo-horario";
 export const openNovoHorario = () => window.dispatchEvent(new Event(novoHorarioEvent));
 
 const MORE = [...NAV.slice(4), { to: "/configuracoes", label: "Configurações", icon: Settings }] as const;
+const TRIAL_DAYS = 14;
 
 function Painel() {
   const user = useUser();
@@ -41,6 +42,7 @@ function Painel() {
   const pathname = useLocation({ select: (l) => l.pathname });
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [trialDaysLeft, setTrialDaysLeft] = useState<number | null>(null);
   useEffect(() => {
     if (ready && user && !user.onboarded && pathname !== "/onboarding") void nav({ to: "/onboarding" });
   }, [ready, user, nav, pathname]);
@@ -49,12 +51,28 @@ function Painel() {
     window.addEventListener(novoHorarioEvent, h);
     return () => window.removeEventListener(novoHorarioEvent, h);
   }, []);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user: authUser } }) => {
+      if (!authUser?.created_at) return;
+      const days = Math.floor((Date.now() - new Date(authUser.created_at).getTime()) / 86400000);
+      setTrialDaysLeft(TRIAL_DAYS - days);
+    });
+  }, []);
   if (error) return <div className="p-8 text-center"><p>{error}</p><GoldButton onClick={() => void hydrateStore(true)} className="mt-4">Tentar novamente</GoldButton></div>;
   if (!ready || !user) return <p className="p-8 text-muted-foreground">Carregando seus dados…</p>;
   if (pathname === "/onboarding") return <Outlet />;
 
   return (
-    <div className="min-h-screen bg-background md:flex">
+    <div className="flex min-h-screen flex-col bg-background">
+      {trialDaysLeft !== null && (
+        <div className="flex items-center justify-center gap-2 bg-gold/15 px-4 py-2 text-center text-xs font-semibold text-foreground md:text-sm">
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold" />
+          {trialDaysLeft > 0
+            ? <>Você está no modo de demonstração — faltam <b>{trialDaysLeft} dia{trialDaysLeft !== 1 ? "s" : ""}</b> de teste grátis.</>
+            : <>Seu período de demonstração de {TRIAL_DAYS} dias acabou. Fale com a gente pra continuar usando o Recorte.</>}
+        </div>
+      )}
+      <div className="md:flex md:flex-1">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar p-4 text-sidebar-foreground md:flex">
         <Logo className="mb-8 px-2 [&_span]:text-xl" />
         <nav className="space-y-0.5">
@@ -80,6 +98,7 @@ function Painel() {
       </aside>
 
       <main className="min-w-0 flex-1 pb-24 md:pb-0"><Outlet /></main>
+      </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card py-2 md:hidden">
         {[NAV[0], NAV[1], NAV[2], NAV[3]].map(({ to, label, icon: I }) => (

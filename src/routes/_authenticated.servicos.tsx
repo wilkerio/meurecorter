@@ -8,14 +8,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
 const GALLERY: { label: string; url: string }[] = [
-  { label: "Corte masculino", url: "https://picsum.photos/seed/recorte-corte-masculino/200" },
-  { label: "Degradê", url: "https://picsum.photos/seed/recorte-degrade/200" },
-  { label: "Barba", url: "https://picsum.photos/seed/recorte-barba/200" },
-  { label: "Coloração", url: "https://picsum.photos/seed/recorte-coloracao/200" },
-  { label: "Descoloração", url: "https://picsum.photos/seed/recorte-descoloracao/200" },
-  { label: "Corte infantil", url: "https://picsum.photos/seed/recorte-infantil/200" },
-  { label: "Sobrancelha", url: "https://picsum.photos/seed/recorte-sobrancelha/200" },
-  { label: "Corte feminino", url: "https://picsum.photos/seed/recorte-feminino/200" },
+  { label: "Corte masculino", url: "https://images.pexels.com/photos/7447136/pexels-photo-7447136.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { label: "Degradê", url: "https://images.pexels.com/photos/12464841/pexels-photo-12464841.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { label: "Barba", url: "https://images.pexels.com/photos/7697667/pexels-photo-7697667.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { label: "Coloração", url: "https://images.pexels.com/photos/8468125/pexels-photo-8468125.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { label: "Descoloração", url: "https://images.pexels.com/photos/29555682/pexels-photo-29555682.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { label: "Corte infantil", url: "https://images.pexels.com/photos/16098673/pexels-photo-16098673.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { label: "Sobrancelha", url: "https://images.pexels.com/photos/6135621/pexels-photo-6135621.jpeg?auto=compress&cs=tinysrgb&w=400" },
+  { label: "Corte feminino", url: "https://images.pexels.com/photos/10593034/pexels-photo-10593034.jpeg?auto=compress&cs=tinysrgb&w=400" },
 ];
 
 export const Route = createFileRoute("/_authenticated/servicos")({
