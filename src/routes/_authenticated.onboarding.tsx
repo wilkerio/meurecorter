@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Camera, Scissors, MapPin, Clock, Check, Plus, Info, ArrowRight } from "lucide-react";
 import { Field, LogoMark, OutlineButton } from "@/components/recorte/ui";
-import { setState, defaultServices, useUser, brl, uid } from "@/lib/store";
+import { setState, defaultServices, useUser, uid } from "@/lib/store";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -113,13 +113,37 @@ function Onboarding() {
               <div className="grid gap-3 md:grid-cols-2">
                 {services.map((s) => {
                   const on = active.includes(s.id);
+                  const update = (patch: Partial<typeof s>) => setServices((ss) => ss.map((x) => (x.id === s.id ? { ...x, ...patch } : x)));
                   return (
-                    <button key={s.id} type="button" onClick={() => setActive(on ? active.filter((x) => x !== s.id) : [...active, s.id])} className={cn("relative flex items-center gap-3 rounded-xl border-2 p-3 text-left", on ? "border-foreground" : "border-border bg-muted text-muted-foreground")}>
-                      <Scissors className="h-5 w-5" />
-                      <span className="flex-1"><b className="block text-sm">{s.name}</b><span className="text-xs text-muted-foreground">{s.minutes} min</span></span>
-                      <b>{brl(s.price)}</b>
+                    <div key={s.id} className={cn("relative flex items-center gap-3 rounded-xl border-2 p-3 text-left", on ? "border-foreground" : "border-border bg-muted text-muted-foreground")}>
+                      <button type="button" onClick={() => setActive(on ? active.filter((x) => x !== s.id) : [...active, s.id])} className="flex flex-1 items-center gap-3 text-left">
+                        <Scissors className="h-5 w-5 shrink-0" />
+                        <span className="flex-1"><b className="block text-sm">{s.name}</b></span>
+                      </button>
+                      <div className="flex shrink-0 items-center gap-1 text-xs">
+                        <input
+                          type="number"
+                          min={5}
+                          step={5}
+                          value={s.minutes}
+                          onChange={(e) => update({ minutes: Number(e.target.value) || 0 })}
+                          className="w-10 rounded-md border border-border bg-card px-1 py-0.5 text-right text-xs text-foreground outline-none focus:border-gold"
+                        />
+                        <span className="text-muted-foreground">min</span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-0.5 text-sm font-bold text-foreground">
+                        <span className="text-muted-foreground">R$</span>
+                        <input
+                          type="number"
+                          min={0}
+                          step={1}
+                          value={s.price}
+                          onChange={(e) => update({ price: Number(e.target.value) || 0 })}
+                          className="w-14 rounded-md border border-border bg-card px-1 py-0.5 text-right text-sm font-bold text-foreground outline-none focus:border-gold"
+                        />
+                      </div>
                       {on && <span className="absolute -top-2 -right-2 h-4 w-4 rounded-full bg-gold" />}
-                    </button>
+                    </div>
                   );
                 })}
               </div>

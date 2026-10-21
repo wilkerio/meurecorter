@@ -25,6 +25,7 @@ export type Appointment = {
   date: string;
   start: string;
   status: ApptStatus;
+  price?: number;
 };
 export type User = {
   name: string;

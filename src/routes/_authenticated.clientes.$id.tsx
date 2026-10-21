@@ -47,7 +47,7 @@ function Ficha() {
           <h2 className="mb-3 font-bold">Histórico de atendimentos</h2>
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-2">Data</th><th>Serviço</th><th>Barbeiro</th><th className="text-right">Valor</th></tr></thead>
-            <tbody>{hist.map((a) => <tr key={a.id} className="border-t"><td className="py-2">{a.date.split("-").reverse().slice(0, 2).join("/")}</td><td>{sv(a.serviceId)?.name ?? "Serviço"}</td><td>{a.barber}</td><td className="text-right">{brl(sv(a.serviceId)?.price ?? 0)}</td></tr>)}</tbody>
+            <tbody>{hist.map((a) => <tr key={a.id} className="border-t"><td className="py-2">{a.date.split("-").reverse().slice(0, 2).join("/")}</td><td>{sv(a.serviceId)?.name ?? "Serviço"}</td><td>{a.barber}</td><td className="text-right">{brl(a.price ?? sv(a.serviceId)?.price ?? 0)}</td></tr>)}</tbody>
           </table>
           {hist.length === 0 && <p className="py-4 text-center text-sm text-muted-foreground">Sem atendimentos ainda.</p>}
         </section>

@@ -21,7 +21,7 @@ function Inicio() {
   const next = today.find((a) => a.status !== "concluido" && a.start >= nowHM()) ?? today.find((a) => a.status !== "concluido");
   const cl = (id: string) => clients.find((c) => c.id === id);
   const sv = (id: string) => services.find((s) => s.id === id);
-  const earned = today.filter((a) => a.status === "concluido").reduce((n, a) => n + (sv(a.serviceId)?.price ?? 0), 0);
+  const earned = today.filter((a) => a.status === "concluido").reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0);
   const club = clients.filter((c) => c.club);
   const late = clients.filter((c) => c.status === "atrasado");
   const limit = clients.filter((c) => c.status === "limite");
@@ -35,12 +35,13 @@ function Inicio() {
           <p className="text-sm text-muted-foreground first-letter:uppercase">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
         <Link to="/clientes" className="order-last flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm text-muted-foreground md:order-none md:w-72"><Search className="h-4 w-4" />Buscar cliente ou telefone</Link>
-        <Bell className="h-5 w-5" />
+        <span className="relative"><Bell className="h-5 w-5" /><span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-gold" /></span>
         <button onClick={openNovoHorario} className="hidden h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground md:flex"><Plus className="h-4 w-4" />Novo horário</button>
       </header>
 
       <div className="mt-6 grid gap-4 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
-        <div className="col-span-full rounded-2xl bg-ink p-5 text-ink-foreground md:col-span-1">
+        <div className="relative col-span-full overflow-hidden rounded-2xl bg-ink p-5 text-ink-foreground md:col-span-1">
+          <div className="gold-line absolute top-6 right-0 h-px w-2/3 -rotate-12 opacity-70" />
           <p className="text-sm text-ink-muted">Próximo horário</p>
           {next ? <>
             <p className="font-display text-5xl font-bold">{next.start}</p>
@@ -59,7 +60,7 @@ function Inicio() {
             {today.map((a) => {
               const isNext = a.id === next?.id;
               return (
-                <li key={a.id} className={cn("flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm", isNext && "border-2 border-foreground font-semibold")}>
+                <li key={a.id} className={cn("flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm", isNext && "border-2 border-foreground font-semibold", a.status === "concluido" && "text-muted-foreground")}>
                   <span className="w-12 text-muted-foreground">{a.start}</span>
                   <span className="flex-1">{sv(a.serviceId)?.name ?? "Serviço"} · {cl(a.clientId)?.name ?? "Cliente"} · {a.barber}</span>
                   {a.status === "concluido" ? <Check className="h-4 w-4 text-muted-foreground" /> : isNext ? <span className="text-xs">PRÓXIMO</span> : null}
