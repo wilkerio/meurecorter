@@ -179,8 +179,12 @@ function NovoAssinante({ onClose }: { onClose: () => void }) {
           </div>
           <div>
             <p className="mb-2 text-sm font-medium">Dia de vencimento</p>
-            <div className="flex gap-2">
-              {[5, 10, 15, 20].map((d) => <button key={d} type="button" onClick={() => setRenewDay(d)} className={cn("h-9 w-9 rounded-full text-sm", renewDay === d ? "bg-ink text-ink-foreground" : "bg-muted")}>{d}</button>)}
+            <div className="flex flex-wrap items-center gap-2">
+              {[5, 10, 15, 20].map((d) => <button key={d} type="button" onClick={() => setRenewDay(d)} className={cn("h-9 w-9 shrink-0 rounded-full text-sm", renewDay === d ? "bg-ink text-ink-foreground" : "bg-muted")}>{d}</button>)}
+              <label className="flex h-9 items-center gap-1.5 rounded-full bg-muted px-3 text-sm has-[:focus]:bg-card has-[:focus]:ring-2 has-[:focus]:ring-gold">
+                Dia
+                <input type="number" min={1} max={31} value={renewDay} onChange={(e) => setRenewDay(Math.min(31, Math.max(1, Number(e.target.value) || 1)))} className="w-10 bg-transparent text-center outline-none" />
+              </label>
             </div>
           </div>
           <button type="button" onClick={() => setFirstPaid(!firstPaid)} className="flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-sm">
@@ -188,8 +192,8 @@ function NovoAssinante({ onClose }: { onClose: () => void }) {
             <span className={cn("relative h-5 w-9 rounded-full transition-colors", firstPaid ? "bg-gold" : "bg-muted")}><span className={cn("absolute top-0.5 h-4 w-4 rounded-full bg-card transition-transform", firstPaid ? "translate-x-4" : "translate-x-0.5")} /></span>
           </button>
           {firstPaid && (
-            <div className="flex gap-2">
-              {(["pix", "dinheiro"] as const).map((m) => <button key={m} type="button" onClick={() => setMethod(m)} className={cn("flex-1 rounded-lg py-2 text-sm font-semibold capitalize", method === m ? "bg-ink text-ink-foreground" : "bg-muted")}>{m}</button>)}
+            <div className="grid grid-cols-2 gap-2">
+              {(["pix", "credito", "debito", "dinheiro"] as const).map((m) => <button key={m} type="button" onClick={() => setMethod(m)} className={cn("rounded-lg py-2 text-sm font-semibold capitalize", method === m ? "bg-ink text-ink-foreground" : "bg-muted")}>{m}</button>)}
             </div>
           )}
           {plan && <div className="rounded-lg bg-muted p-3 text-sm"><div className="flex justify-between"><span className="text-muted-foreground">Resumo</span><b>{plan.name}</b></div><div className="flex justify-between"><span className="text-muted-foreground">Vencimento</span><b>Dia {renewDay}</b></div></div>}
