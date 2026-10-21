@@ -45,7 +45,7 @@ export type User = {
   whatsapp: string;
   mode: "solo" | "team";
   onboarded: boolean;
-  shop: { name: string; address: string; days: string[]; open: string; close: string; lunchStart?: string; lunchEnd?: string };
+  shop: { name: string; address: string; days: string[]; open: string; close: string; lunchStart?: string; lunchEnd?: string; photos?: string[] };
   pix: { type: string; key: string };
 };
 export type State = {

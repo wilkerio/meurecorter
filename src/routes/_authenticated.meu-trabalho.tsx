@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Store, Copy, Share2, Image as ImageIcon, Plus, X, Phone, Wallet } from "lucide-react";
+import { useRef, useState } from "react";
+import { Store, Copy, Share2, Image as ImageIcon, Plus, X, Phone, Wallet, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Field, GoldButton, OutlineButton } from "@/components/recorte/ui";
 import { brl, setState, todayISO, uid, useStore, useUser, type Barber } from "@/lib/store";
+import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+
+const MAX_PHOTO_MB = 5;
 
 export const Route = createFileRoute("/_authenticated/meu-trabalho")({
   head: () => ({ meta: [{ title: "Meu trabalho — Recorte" }, { name: "description", content: "Perfil público, serviços e barbeiros da sua barbearia." }, { property: "og:title", content: "Meu trabalho — Recorte" }, { property: "og:description", content: "Perfil público, serviços e barbeiros." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -19,8 +22,43 @@ function MeuTrabalho() {
   const { services, barbers, appointments } = useStore((s) => s);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Perfil público");
   const [newBarberOpen, setNewBarberOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   if (!user) return null;
   const link = `${typeof window !== "undefined" ? window.location.origin : "meurecorte.com.br"}/b/${slugify(user.shop.name || user.name)}`;
+  const photos = user.shop.photos ?? [];
+
+  const addPhotos = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const { data: { user: authUser } } = await supabase.auth.getUser();
+    if (!authUser) { toast.error("Sessão expirada. Entre novamente."); return; }
+    setUploading(true);
+    try {
+      const uploaded: string[] = [];
+      for (const file of Array.from(files)) {
+        if (file.size > MAX_PHOTO_MB * 1024 * 1024) { toast.error(`${file.name} passa de ${MAX_PHOTO_MB}MB.`); continue; }
+        const ext = file.name.split(".").pop() || "jpg";
+        const path = `${authUser.id}/${uid()}.${ext}`;
+        const { error } = await supabase.storage.from("portfolio").upload(path, file, { contentType: file.type });
+        if (error) { toast.error(`Não foi possível enviar ${file.name}.`); continue; }
+        uploaded.push(supabase.storage.from("portfolio").getPublicUrl(path).data.publicUrl);
+      }
+      if (uploaded.length > 0) {
+        await setState((s) => ({ ...s, users: s.users.map((u) => ({ ...u, shop: { ...u.shop, photos: [...(u.shop.photos ?? []), ...uploaded] } })) }));
+        toast.success(`${uploaded.length} foto${uploaded.length > 1 ? "s" : ""} adicionada${uploaded.length > 1 ? "s" : ""}!`);
+      }
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível enviar as fotos."); }
+    finally { setUploading(false); if (fileInput.current) fileInput.current.value = ""; }
+  };
+
+  const removePhoto = async (url: string) => {
+    try {
+      const path = url.split("/portfolio/")[1];
+      if (path) await supabase.storage.from("portfolio").remove([decodeURIComponent(path)]);
+      await setState((s) => ({ ...s, users: s.users.map((u) => ({ ...u, shop: { ...u.shop, photos: (u.shop.photos ?? []).filter((p) => p !== url) } })) }));
+      toast.success("Foto removida.");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível remover."); }
+  };
 
   const copyLink = async () => {
     try { await navigator.clipboard.writeText(link); toast.success("Link copiado!"); }
@@ -69,11 +107,27 @@ function MeuTrabalho() {
           </div>
 
           <section className="h-fit rounded-2xl border bg-card p-5">
-            <div className="flex items-center justify-between"><h2 className="font-bold">Nosso trabalho</h2><button onClick={() => toast("Envio de fotos chega em breve.")} className="text-sm font-semibold underline">Adicionar foto</button></div>
-            <div className="mt-3 flex flex-col items-center gap-2 rounded-xl border border-dashed p-8 text-center text-muted-foreground">
-              <ImageIcon className="h-8 w-8" />
-              <p className="text-sm">Em breve você vai poder mostrar fotos dos seus cortes aqui.</p>
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold">Nosso trabalho</h2>
+              <button onClick={() => fileInput.current?.click()} disabled={uploading} className="flex items-center gap-1 text-sm font-semibold underline disabled:opacity-60">{uploading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Adicionar foto</button>
+              <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={(e) => void addPhotos(e.target.files)} />
             </div>
+            {photos.length === 0 ? (
+              <button onClick={() => fileInput.current?.click()} className="mt-3 flex w-full flex-col items-center gap-2 rounded-xl border border-dashed p-8 text-center text-muted-foreground hover:border-foreground/40">
+                <ImageIcon className="h-8 w-8" />
+                <p className="text-sm">Mostre fotos dos seus cortes pros clientes. Toque pra adicionar.</p>
+              </button>
+            ) : (
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {photos.map((url) => (
+                  <div key={url} className="group relative aspect-square overflow-hidden rounded-lg bg-muted">
+                    <img src={url} alt="Trabalho da barbearia" className="h-full w-full object-cover" loading="lazy" />
+                    <button onClick={() => void removePhoto(url)} aria-label="Remover foto" className="absolute top-1 right-1 rounded-full bg-ink/80 p-1 text-ink-foreground opacity-0 transition-opacity group-hover:opacity-100"><X className="h-3 w-3" /></button>
+                  </div>
+                ))}
+                <button onClick={() => fileInput.current?.click()} disabled={uploading} className="flex aspect-square items-center justify-center rounded-lg border border-dashed text-muted-foreground hover:border-foreground/40 disabled:opacity-60"><Plus className="h-5 w-5" /></button>
+              </div>
+            )}
             <button onClick={shareLink} className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-gold"><Share2 className="h-4 w-4" />Compartilhar meu link</button>
           </section>
         </div>
