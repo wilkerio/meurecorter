@@ -80,14 +80,19 @@ function makeUser(auth: AuthUser): User {
 function payload(s: State): Json {
   return JSON.parse(JSON.stringify({ user: s.users[0], services: s.services, clients: s.clients, appointments: s.appointments }));
 }
-export async function hydrateStore() {
+export async function hydrateStore(force = false) {
   if (loading) return loading;
+  // getSession reads the locally cached session (no network round trip); the auth
+  // client keeps it fresh via autoRefreshToken, so we don't need to re-validate
+  // with the server on every navigation.
+  const { data: { session } } = await supabase.auth.getSession();
+  const cachedUser = session?.user ?? null;
+  if (!force && cachedUser && ownerId === cachedUser.id && state.ready) return;
   loading = (async () => {
     const epoch = generation;
     try {
-      const { data: { user }, error } = await supabase.auth.getUser();
-      if (epoch !== generation) return;
-      if (error || !user) {
+      const user = cachedUser;
+      if (!user) {
         ownerId = null; publish({ ...empty, ready: true }); return;
       }
       if (ownerId !== user.id) { generation++; ownerId = user.id; publish(empty); }

@@ -11,8 +11,8 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) throw redirect({ to: "/" });
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) throw redirect({ to: "/" });
     await hydrateStore();
   },
   component: Painel,
@@ -44,7 +44,7 @@ function Painel() {
     window.addEventListener(novoHorarioEvent, h);
     return () => window.removeEventListener(novoHorarioEvent, h);
   }, []);
-  if (error) return <div className="p-8 text-center"><p>{error}</p><GoldButton onClick={() => void hydrateStore()} className="mt-4">Tentar novamente</GoldButton></div>;
+  if (error) return <div className="p-8 text-center"><p>{error}</p><GoldButton onClick={() => void hydrateStore(true)} className="mt-4">Tentar novamente</GoldButton></div>;
   if (!ready || !user) return <p className="p-8 text-muted-foreground">Carregando seus dados…</p>;
   if (pathname === "/onboarding") return <Outlet />;
 
