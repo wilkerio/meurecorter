@@ -33,7 +33,7 @@ export type User = {
   whatsapp: string;
   mode: "solo" | "team";
   onboarded: boolean;
-  shop: { name: string; address: string; days: string[]; open: string; close: string };
+  shop: { name: string; address: string; days: string[]; open: string; close: string; lunchStart?: string; lunchEnd?: string };
   pix: { type: string; key: string };
 };
 export type State = {
@@ -73,7 +73,7 @@ function makeUser(auth: AuthUser): User {
     name: auth.user_metadata.name || auth.email?.split("@")[0] || "Barbeiro",
     email: auth.email || "", whatsapp: auth.user_metadata.whatsapp || "",
     mode: auth.user_metadata.mode === "team" ? "team" : "solo", onboarded: false,
-    shop: { name: "", address: "", days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], open: "09:00", close: "19:00" },
+    shop: { name: "", address: "", days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], open: "09:00", close: "19:00", lunchStart: "12:00", lunchEnd: "13:00" },
     pix: { type: "Celular", key: "" },
   };
 }

@@ -29,7 +29,7 @@ function Onboarding() {
   const [services, setServices] = useState(defaultServices);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
-  const [shop, setShop] = useState(user?.shop ?? { name: "", address: "", days: DAYS.slice(0, 6), open: "09:00", close: "19:00" });
+  const [shop, setShop] = useState(user?.shop ?? { name: "", address: "", days: DAYS.slice(0, 6), open: "09:00", close: "19:00", lunchStart: "12:00", lunchEnd: "13:00" });
   const [active, setActive] = useState<string[]>(services.slice(0, 3).map((s) => s.id));
   const [pix, setPix] = useState(user?.pix ?? { type: "Celular", key: "" });
 
@@ -101,6 +101,13 @@ function Onboarding() {
                 <div className="grid grid-cols-2 gap-3">
                   <Field icon={<Clock />} type="time" value={shop.open} onChange={(e) => setShop({ ...shop, open: e.target.value })} />
                   <Field icon={<Clock />} type="time" value={shop.close} onChange={(e) => setShop({ ...shop, close: e.target.value })} />
+                </div>
+              </div>
+              <div>
+                <p className="mb-2 text-sm">Horário de almoço</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field icon={<Clock />} type="time" value={shop.lunchStart ?? "12:00"} onChange={(e) => setShop({ ...shop, lunchStart: e.target.value })} />
+                  <Field icon={<Clock />} type="time" value={shop.lunchEnd ?? "13:00"} onChange={(e) => setShop({ ...shop, lunchEnd: e.target.value })} />
                 </div>
               </div>
             </section>

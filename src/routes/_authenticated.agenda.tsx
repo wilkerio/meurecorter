@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Plus, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Check, CalendarX } from "lucide-react";
 import { toast } from "sonner";
 import { openNovoHorario } from "./_authenticated";
 import { Avatar, StatusPill } from "@/components/recorte/ui";
@@ -52,6 +52,9 @@ function Agenda() {
   const showNowLine = isToday && nowMin >= DAY_START && nowMin <= DAY_END;
   const hours = Array.from({ length: DAY_END / 60 - DAY_START / 60 + 1 }, (_, i) => DAY_START / 60 + i);
   const concludedCount = day.filter((a) => a.status === "concluido").length;
+  const lunchStart = user?.shop.lunchStart ? toMin(user.shop.lunchStart) : null;
+  const lunchEnd = user?.shop.lunchEnd ? toMin(user.shop.lunchEnd) : null;
+  const hasLunch = lunchStart !== null && lunchEnd !== null && lunchEnd > lunchStart;
 
   const block = (a: typeof appointments[number]) => {
     const s = sv(a.serviceId);
@@ -86,7 +89,7 @@ function Agenda() {
         <h1 className="flex-1 text-2xl font-bold first-letter:uppercase">{d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</h1>
         <div className="hidden overflow-hidden rounded-lg border md:flex">
           <span className="bg-ink px-3 py-1.5 text-sm font-semibold text-ink-foreground">Dia</span>
-          <span className="px-3 py-1.5 text-sm text-muted-foreground">Semana</span>
+          <span title="Em breve" className="cursor-not-allowed px-3 py-1.5 text-sm text-muted-foreground/50">Semana</span>
         </div>
         <button onClick={openNovoHorario} className="hidden h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-gold md:flex"><Plus className="h-4 w-4" />Novo horário</button>
       </header>
@@ -133,9 +136,11 @@ function Agenda() {
             {columns.map((b) => (
               <div key={b} className="relative border-l" style={{ height: ROW_H * (hours.length - 1) }}>
                 {hours.slice(0, -1).map((h) => <div key={h} className="border-t" style={{ height: ROW_H }} />)}
-                <div className="absolute inset-x-1 bg-muted/40" style={{ top: toY(12 * 60), height: ROW_H }}>
-                  <span className="flex h-full items-center justify-center text-xs text-muted-foreground">Almoço</span>
-                </div>
+                {hasLunch && (
+                  <div className="absolute inset-x-1 bg-muted/40" style={{ top: toY(lunchStart), height: toY(lunchEnd) - toY(lunchStart) }}>
+                    <span className="flex h-full items-center justify-center text-xs text-muted-foreground">Almoço</span>
+                  </div>
+                )}
                 {day.filter((a) => a.barber === b).map(block)}
                 {showNowLine && (
                   <div className="absolute inset-x-0 z-10 flex items-center gap-1" style={{ top: toY(nowMin) }}>
@@ -188,6 +193,14 @@ function Agenda() {
             </aside>
           );
         })()}
+        {!current && (
+          <aside className="hidden h-fit flex-col items-center rounded-2xl border border-dashed p-8 text-center text-muted-foreground md:flex">
+            <CalendarX className="h-8 w-8" />
+            <p className="mt-3 font-semibold text-foreground">Nenhum horário selecionado</p>
+            <p className="mt-1 text-sm">Escolha um horário na agenda ao lado para ver os detalhes, ou marque um novo horário.</p>
+            <button onClick={openNovoHorario} className="mt-4 h-10 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-gold">+ Novo horário</button>
+          </aside>
+        )}
       </div>
       <button onClick={openNovoHorario} className="mt-6 flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-primary font-bold text-primary-foreground shadow-gold md:hidden"><Plus className="h-4 w-4" />Novo horário</button>
     </div>
