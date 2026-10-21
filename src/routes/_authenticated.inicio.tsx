@@ -6,7 +6,7 @@ import { Avatar, Sheet, StatusPill } from "@/components/recorte/ui";
 import { ClientDetailContent } from "@/components/recorte/ClientDetail";
 import { HeaderSearch } from "@/components/recorte/HeaderSearch";
 import { NotificationBell } from "@/components/recorte/NotificationBell";
-import { brl, todayISO, useStore, useUser } from "@/lib/store";
+import { brl, todayISO, useStore, useUser, type Appointment, type Service } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/inicio")({
@@ -76,34 +76,68 @@ function Inicio() {
 
         {/* Stats */}
         <div className="grid grid-cols-2 gap-4 md:grid-cols-1">
-          <Stat icon={<CalendarDays />} label="Hoje" value={`${today.length}`} sub="horários" />
-          <Stat icon={<Wallet />} label="Entrou hoje" value={brl(earned)} accent />
-          <Stat icon={<Crown />} label="Clube" value={`${club.filter((c) => c.status !== "atrasado").length}/${club.length}`} sub="em dia" className="col-span-2 md:col-span-1" />
+          <Stat icon={<CalendarDays />} label="Hoje" value={`${today.length}`} sub="horários" tone="ink" />
+          <Stat icon={<Wallet />} label="Entrou hoje" value={brl(earned)} tone="success" />
+          <Stat icon={<Crown />} label="Clube" value={`${club.filter((c) => c.status !== "atrasado").length}/${club.length}`} sub="em dia" tone="gold" className="col-span-2 md:col-span-1" />
         </div>
       </div>
 
+      <WeekChart appointments={appointments} services={services} />
+
       <div className="mt-6 grid gap-6 md:grid-cols-[1.5fr_1fr]">
-        <section className="rounded-2xl border bg-card p-5">
+        <section className="overflow-hidden rounded-2xl border bg-card p-5">
           <h2 className="mb-4 font-bold">Agenda de hoje</h2>
           {today.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">Nenhum horário marcado pra hoje.</p>
           ) : (
-            <ol className="relative space-y-4 border-l-2 border-border pl-5">
-              {today.map((a) => {
-                const isNext = a.id === next?.id;
-                const isDone = a.status === "concluido";
-                return (
-                  <li key={a.id} className="relative">
-                    <span className={cn("absolute top-1.5 -left-[25px] h-3 w-3 rounded-full ring-4 ring-card", isDone ? "bg-muted-foreground" : isNext ? "bg-gold" : "bg-foreground")} />
-                    <div className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors", isNext && "bg-ink text-ink-foreground shadow-md", isDone && "opacity-60")}>
-                      <span className={cn("w-12 shrink-0 font-semibold", !isNext && "text-muted-foreground")}>{a.start}</span>
-                      <span className="flex-1 truncate">{sv(a.serviceId)?.name ?? "Serviço"} · {cl(a.clientId)?.name ?? "Cliente"}</span>
-                      {isDone ? <Check className="h-4 w-4 shrink-0" /> : isNext ? <span className="shrink-0 text-xs font-bold text-gold">PRÓXIMO</span> : null}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+            <>
+              {/* Desktop: tabela */}
+              <table className="hidden w-full text-sm md:table">
+                <thead>
+                  <tr className="border-b text-left text-xs text-muted-foreground">
+                    <th className="pb-2 font-medium">Horário</th>
+                    <th className="pb-2 font-medium">Cliente</th>
+                    <th className="pb-2 font-medium">Serviço</th>
+                    <th className="pb-2 font-medium">Barbeiro</th>
+                    <th className="pb-2 text-right font-medium">Valor</th>
+                    <th className="pb-2 text-right font-medium">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {today.map((a) => {
+                    const isNext = a.id === next?.id;
+                    const s = sv(a.serviceId);
+                    return (
+                      <tr key={a.id} className={cn("border-b last:border-b-0", isNext ? "bg-accent" : "even:bg-muted/30")}>
+                        <td className="py-2.5 font-semibold">{a.start}{isNext && <span className="ml-1.5 text-[10px] font-bold text-gold">PRÓXIMO</span>}</td>
+                        <td className="py-2.5">{cl(a.clientId)?.name ?? "Cliente"}</td>
+                        <td className="py-2.5 text-muted-foreground">{s?.name ?? "Serviço"}</td>
+                        <td className="py-2.5 text-muted-foreground">{a.barber}</td>
+                        <td className="py-2.5 text-right font-semibold">{brl(a.price ?? s?.price ?? 0)}</td>
+                        <td className="py-2.5 text-right">{a.status === "concluido" ? <Check className="ml-auto h-4 w-4 text-success" /> : <StatusPill kind={a.status} />}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              {/* Mobile: timeline */}
+              <ol className="relative space-y-4 border-l-2 border-border pl-5 md:hidden">
+                {today.map((a) => {
+                  const isNext = a.id === next?.id;
+                  const isDone = a.status === "concluido";
+                  return (
+                    <li key={a.id} className="relative">
+                      <span className={cn("absolute top-1.5 -left-[25px] h-3 w-3 rounded-full ring-4 ring-card", isDone ? "bg-muted-foreground" : isNext ? "bg-gold" : "bg-foreground")} />
+                      <div className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors", isNext && "bg-ink text-ink-foreground shadow-md", isDone && "opacity-60")}>
+                        <span className={cn("w-12 shrink-0 font-semibold", !isNext && "text-muted-foreground")}>{a.start}</span>
+                        <span className="flex-1 truncate">{sv(a.serviceId)?.name ?? "Serviço"} · {cl(a.clientId)?.name ?? "Cliente"}</span>
+                        {isDone ? <Check className="h-4 w-4 shrink-0" /> : isNext ? <span className="shrink-0 text-xs font-bold text-gold">PRÓXIMO</span> : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </>
           )}
         </section>
         <section className="rounded-2xl border bg-card p-5">
@@ -124,14 +158,55 @@ function Inicio() {
   );
 }
 
-function Stat({ icon, label, value, sub, accent, className }: { icon: React.ReactNode; label: string; value: string; sub?: string; accent?: boolean; className?: string }) {
+const TONE = {
+  ink: "bg-muted text-foreground",
+  success: "bg-success/15 text-success",
+  gold: "bg-gold/15 text-gold",
+} as const;
+
+function Stat({ icon, label, value, sub, tone = "ink", className }: { icon: React.ReactNode; label: string; value: string; sub?: string; tone?: keyof typeof TONE; className?: string }) {
   return (
     <div className={cn("flex flex-col rounded-2xl border bg-card p-5", className)}>
-      <span className={cn("flex h-10 w-10 items-center justify-center rounded-full [&_svg]:h-4 [&_svg]:w-4", accent ? "bg-gold/15 text-gold" : "bg-muted text-foreground")}>{icon}</span>
+      <span className={cn("flex h-10 w-10 items-center justify-center rounded-full [&_svg]:h-4 [&_svg]:w-4", TONE[tone])}>{icon}</span>
       <p className="mt-3 text-sm text-muted-foreground">{label}</p>
       <p className="font-display text-2xl font-bold tracking-tight">{value}</p>
       {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
     </div>
+  );
+}
+
+function WeekChart({ appointments, services }: { appointments: Appointment[]; services: Service[] }) {
+  const sv = (id: string) => services.find((s) => s.id === id);
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d; });
+  const data = days.map((d) => {
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const total = appointments.filter((a) => a.date === iso && a.status === "concluido").reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0);
+    return { label: d.toLocaleDateString("pt-BR", { weekday: "short" }).slice(0, 3), value: total, isToday: iso === todayISO() };
+  });
+  const max = Math.max(1, ...data.map((d) => d.value));
+
+  return (
+    <section className="mt-6 rounded-2xl border bg-card p-5">
+      <div className="flex items-center justify-between">
+        <h2 className="font-bold">Faturamento · últimos 7 dias</h2>
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="h-2 w-2 rounded-full bg-gold" />Recebido</span>
+      </div>
+      <div className="mt-5 flex h-36 items-end gap-3">
+        {data.map((d) => (
+          <div key={d.label} className="group flex flex-1 flex-col items-center gap-2">
+            <div className="relative flex h-28 w-full items-end justify-center">
+              <div
+                title={brl(d.value)}
+                className={cn("w-full max-w-10 rounded-t-md transition-all", d.isToday ? "bg-gold" : "bg-ink/80 group-hover:bg-ink")}
+                style={{ height: `${Math.max((d.value / max) * 100, d.value > 0 ? 6 : 2)}%` }}
+              />
+              {d.value > 0 && <span className="pointer-events-none absolute -top-5 text-[10px] font-semibold text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">{brl(d.value)}</span>}
+            </div>
+            <span className={cn("text-xs capitalize", d.isToday ? "font-bold text-foreground" : "text-muted-foreground")}>{d.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
