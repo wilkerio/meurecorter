@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Mail, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { AuthShell } from "@/components/recorte/AuthShell";
 import { Field, GoldButton } from "@/components/recorte/ui";
-import { getState, login } from "@/lib/store";
+import { getState, login, useUser } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -13,6 +13,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Acesse a agenda, os clientes e o dinheiro da sua barbearia." },
       { property: "og:title", content: "Entrar — Recorte" },
       { property: "og:description", content: "Agenda, clientes e dinheiro da sua barbearia, no celular e no computador." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Login,
@@ -22,9 +24,14 @@ function Login() {
   const nav = useNavigate();
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
-  const submit = (e: React.FormEvent) => {
+  const [busy, setBusy] = useState(false);
+  const user = useUser();
+  useEffect(() => { if (user) void nav({ to: user.onboarded ? "/inicio" : "/onboarding" }); }, [user, nav]);
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const err = login(email, pw);
+    setBusy(true);
+    const err = await login(email, pw).catch(() => "Não foi possível entrar. Tente novamente.");
+    setBusy(false);
     if (err) { toast.error(err); return; }
     const s = getState();
     const u = s.users.find((x) => x.email === s.sessionEmail);
@@ -41,10 +48,9 @@ function Login() {
         <Field label="E-mail" icon={<Mail />} type="email" required placeholder="seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label="Senha" icon={<Lock />} password required placeholder="••••••" value={pw} onChange={(e) => setPw(e.target.value)} />
         <div className="text-right"><Link to="/esqueci-senha" className="text-sm underline underline-offset-2">Esqueci minha senha</Link></div>
-        <GoldButton type="submit" className="w-full">Entrar</GoldButton>
+        <GoldButton type="submit" disabled={busy} className="w-full">{busy ? "Entrando…" : "Entrar"}</GoldButton>
       </form>
       <p className="mt-5 text-center text-muted-foreground">Ainda não tem conta? <Link to="/cadastro" className="font-bold text-foreground underline">Criar conta grátis</Link></p>
-      <p className="mt-3 text-center text-xs text-muted-foreground">Demo: rafael@recorte.com / 12345678</p>
     </AuthShell>
   );
 }

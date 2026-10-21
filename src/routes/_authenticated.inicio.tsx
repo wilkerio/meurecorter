@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Bell, CalendarDays, Wallet, Crown, Check, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { openNovoHorario } from "./_painel";
+import { openNovoHorario } from "./_authenticated";
 import { StatusPill } from "@/components/recorte/ui";
 import { brl, todayISO, useStore, useUser } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/_painel/inicio")({
-  head: () => ({ meta: [{ title: "Início — Recorte" }, { name: "description", content: "Resumo do dia da sua barbearia." }, { property: "og:title", content: "Início — Recorte" }, { property: "og:description", content: "Resumo do dia da sua barbearia." }] }),
+export const Route = createFileRoute("/_authenticated/inicio")({
+  head: () => ({ meta: [{ title: "Início — Recorte" }, { name: "description", content: "Resumo do dia da sua barbearia." }, { property: "og:title", content: "Início — Recorte" }, { property: "og:description", content: "Resumo do dia da sua barbearia." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Inicio,
 });
 
@@ -15,17 +15,18 @@ const greet = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia"
 const nowHM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 
 function Inicio() {
-  const user = useUser()!;
+  const user = useUser();
   const { appointments, clients, services } = useStore((s) => s);
   const today = appointments.filter((a) => a.date === todayISO()).sort((a, b) => a.start.localeCompare(b.start));
   const next = today.find((a) => a.status !== "concluido" && a.start >= nowHM()) ?? today.find((a) => a.status !== "concluido");
-  const cl = (id: string) => clients.find((c) => c.id === id)!;
-  const sv = (id: string) => services.find((s) => s.id === id)!;
+  const cl = (id: string) => clients.find((c) => c.id === id);
+  const sv = (id: string) => services.find((s) => s.id === id);
   const earned = today.filter((a) => a.status === "concluido").reduce((n, a) => n + (sv(a.serviceId)?.price ?? 0), 0);
   const club = clients.filter((c) => c.club);
   const late = clients.filter((c) => c.status === "atrasado");
   const limit = clients.filter((c) => c.status === "limite");
 
+  if (!user) return null;
   return (
     <div className="mx-auto max-w-6xl p-5 md:p-8">
       <header className="flex flex-wrap items-center gap-4">
@@ -43,7 +44,7 @@ function Inicio() {
           <p className="text-sm text-ink-muted">Próximo horário</p>
           {next ? <>
             <p className="font-display text-5xl font-bold">{next.start}</p>
-            <div className="mt-1 flex items-end justify-between"><p><b>{sv(next.serviceId).name} · {cl(next.clientId).name}</b><br /><span className="text-sm text-ink-muted">com {next.barber}</span></p>{cl(next.clientId).status && <StatusPill kind={cl(next.clientId).status!} />}</div>
+            <div className="mt-1 flex items-end justify-between"><p><b>{sv(next.serviceId)?.name ?? "Serviço"} · {cl(next.clientId)?.name ?? "Cliente"}</b><br /><span className="text-sm text-ink-muted">com {next.barber}</span></p>{<StatusPill kind={cl(next.clientId)?.status ?? "em_dia"} />}</div>
           </> : <p className="mt-2 text-xl font-bold">Sem horários restantes</p>}
         </div>
         <Stat icon={<CalendarDays />} label="Hoje" value={`${today.length} horários`} />
@@ -60,7 +61,7 @@ function Inicio() {
               return (
                 <li key={a.id} className={cn("flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm", isNext && "border-2 border-foreground font-semibold")}>
                   <span className="w-12 text-muted-foreground">{a.start}</span>
-                  <span className="flex-1">{sv(a.serviceId).name} · {cl(a.clientId).name} · {a.barber}</span>
+                  <span className="flex-1">{sv(a.serviceId)?.name ?? "Serviço"} · {cl(a.clientId)?.name ?? "Cliente"} · {a.barber}</span>
                   {a.status === "concluido" ? <Check className="h-4 w-4 text-muted-foreground" /> : isNext ? <span className="text-xs">PRÓXIMO</span> : null}
                 </li>
               );
@@ -70,8 +71,8 @@ function Inicio() {
         <section className="rounded-2xl border bg-card p-5">
           <h2 className="mb-3 font-bold">Precisa de atenção</h2>
           <div className="space-y-3">
-            {late.length > 0 && <Alert kind="atrasado" title={late.map((c) => c.name).join(", ")} sub={`${late.length} assinante(s) do Clube`} action="Cobrar" onClick={() => toast.success("Cobrança enviada no WhatsApp")} />}
-            {limit.length > 0 && <Alert kind="limite" title={limit.map((c) => c.name).join(", ")} sub="Usou todos os cortes do plano" action="Ver ficha" to={limit[0]!.id} />}
+            {late.length > 0 && <Alert kind="atrasado" title={late.map((c) => c.name).join(", ")} sub={`${late.length} assinante(s) do Clube`} action="Cobrar" onClick={() => { const c = late[0]; if (c?.phone) window.open(`https://wa.me/55${c.phone.replace(/\D/g, "")}`, "_blank", "noopener,noreferrer"); }} />}
+            {limit.length > 0 && <Alert kind="limite" title={limit.map((c) => c.name).join(", ")} sub="Usou todos os cortes do plano" action="Ver ficha" to={limit[0]?.id} />}
           </div>
         </section>
       </div>

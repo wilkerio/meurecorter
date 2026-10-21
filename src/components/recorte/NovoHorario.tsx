@@ -2,19 +2,22 @@ import { useState } from "react";
 import { X, Search, Scissors, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, StatusPill, Field } from "./ui";
-import { brl, setState, todayISO, uid, useStore } from "@/lib/store";
+import { brl, setState, todayISO, uid, useStore, useUser } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-const BARBERS: string[] = ["João", "Bia"];
+
 
 export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const user = useUser();
+  const BARBERS = user ? [user.name] : [];
+  const [busy, setBusy] = useState(false);
   const clients = useStore((s) => s.clients);
   const services = useStore((s) => s.services);
   const [step, setStep] = useState(1);
   const [q, setQ] = useState("");
   const [clientId, setClientId] = useState<string | null>(null);
-  const [serviceId, setServiceId] = useState<string>(services[0]?.id ?? "s1");
-  const [barber, setBarber] = useState<string>("João");
+  const [serviceId, setServiceId] = useState<string>(services[0]?.id ?? "");
+  const [barber, setBarber] = useState<string>(user?.name ?? "");
   const [date, setDate] = useState(todayISO());
   const [time, setTime] = useState("17:30");
   if (!open) return null;
@@ -23,19 +26,28 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
   const service = services.find((s) => s.id === serviceId);
   const filtered = clients.filter((c) => c.name.toLowerCase().includes(q.toLowerCase()) || c.phone.includes(q));
   const close = () => { setStep(1); setClientId(null); onClose(); };
-  const newClient = () => {
+  const newClient = async () => {
     const name = prompt("Nome do cliente?");
     if (!name) return;
     const id = uid();
-    setState((s) => ({ ...s, clients: [...s.clients, { id, name, phone: prompt("WhatsApp?") || "", club: false, cutsUsed: 0, cutsTotal: 0 }] }));
-    setClientId(id);
+    const phone = prompt("WhatsApp?") || "";
+    setBusy(true);
+    try { await setState((s) => ({ ...s, clients: [...s.clients, { id, name, phone, club: false, cutsUsed: 0, cutsTotal: 0 }] })); setClientId(id); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+    finally { setBusy(false); }
   };
-  const next = () => {
+  const next = async () => {
+    if (busy) return;
     if (!clientId) return toast.error("Escolha um cliente.");
+    if (!service) return toast.error("Escolha um serviço.");
     if (step === 1) return setStep(2);
-    setState((s) => ({ ...s, appointments: [...s.appointments, { id: uid(), clientId, serviceId: serviceId!, barber, date, start: time, status: "confirmado" }] }));
-    toast.success("Horário marcado!");
-    close();
+    if (!date || !time) return toast.error("Informe data e horário.");
+    setBusy(true);
+    try {
+      await setState((s) => ({ ...s, appointments: [...s.appointments, { id: uid(), clientId, serviceId, barber: barber || user?.name || "", date, start: time, status: "confirmado" }] }));
+      toast.success("Horário marcado!"); close();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+    finally { setBusy(false); }
   };
   const d = new Date(date + "T12:00");
 
@@ -66,7 +78,7 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
                   </button>
                 ))}
               </div>
-              <button onClick={newClient} className="mt-3 text-sm font-bold underline">+ Cadastrar novo cliente</button>
+              <button disabled={busy} onClick={newClient} className="mt-3 text-sm font-bold underline">+ Cadastrar novo cliente</button>
             </div>
             <div>
               <p className="mb-2 font-bold">Serviço</p>
@@ -96,7 +108,7 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
             <b>{service && brl(service.price)}</b>
           </div>
           <button onClick={step === 2 ? () => setStep(1) : close} className="h-10 rounded-lg border-2 border-foreground px-4 text-sm font-semibold">{step === 2 ? "Voltar" : "Cancelar"}</button>
-          <button onClick={next} className="h-10 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground shadow-gold">{step === 1 ? "Continuar →" : "Marcar horário"}</button>
+          <button disabled={busy} onClick={next} className="h-10 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground shadow-gold">{step === 1 ? "Continuar →" : "Marcar horário"}</button>
         </div>
       </div>
     </div>

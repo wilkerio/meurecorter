@@ -14,7 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      recorte_workspaces: {
+        Row: {
+          data: Json
+          owner_id: string
+          revision: number
+          updated_at: string
+        }
+        Insert: {
+          data?: Json
+          owner_id?: string
+          revision?: number
+          updated_at?: string
+        }
+        Update: {
+          data?: Json
+          owner_id?: string
+          revision?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

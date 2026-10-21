@@ -3,10 +3,11 @@ import { useState } from "react";
 import { Search, Plus, Users, Crown, UserPlus } from "lucide-react";
 import { Avatar, StatusPill } from "@/components/recorte/ui";
 import { setState, uid, useStore } from "@/lib/store";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/_painel/clientes/")({
-  head: () => ({ meta: [{ title: "Clientes — Recorte" }, { name: "description", content: "Todos os clientes e assinantes do Clube." }, { property: "og:title", content: "Clientes — Recorte" }, { property: "og:description", content: "Todos os clientes e assinantes do Clube." }] }),
+export const Route = createFileRoute("/_authenticated/clientes/")({
+  head: () => ({ meta: [{ title: "Clientes — Recorte" }, { name: "description", content: "Todos os clientes e assinantes do Clube." }, { property: "og:title", content: "Clientes — Recorte" }, { property: "og:description", content: "Todos os clientes e assinantes do Clube." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Clientes,
 });
 
@@ -17,9 +18,11 @@ function Clientes() {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState("Todos");
   const list = clients.filter((c) => (c.name.toLowerCase().includes(q.toLowerCase()) || c.phone.includes(q)) && (tab === "Todos" || (tab === "Clube" && c.club) || (tab === "Atrasados" && c.status === "atrasado") || (tab === "Sem plano" && !c.club)));
-  const add = () => {
+  const add = async () => {
     const name = prompt("Nome do cliente?"); if (!name) return;
-    setState((s) => ({ ...s, clients: [...s.clients, { id: uid(), name, phone: prompt("WhatsApp?") || "", club: false, cutsUsed: 0, cutsTotal: 0 }] }));
+    const phone = prompt("WhatsApp?") || "";
+    try { await setState((s) => ({ ...s, clients: [...s.clients, { id: uid(), name, phone, club: false, cutsUsed: 0, cutsTotal: 0 }] })); toast.success("Cliente cadastrado!"); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
   };
   return (
     <div className="mx-auto max-w-6xl p-5 md:p-8">
