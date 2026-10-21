@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ChevronLeft, MessageCircle, Pencil } from "lucide-react";
+import { ChevronLeft, MessageCircle, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Field, GoldButton, OutlineButton, StatusPill } from "@/components/recorte/ui";
-import { brl, setState, todayISO, uid, useStore } from "@/lib/store";
+import { brl, planTotal, setState, todayISO, uid, usageTotal, useStore, type ClubPlan } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/clube/$id")({
   head: () => ({ meta: [{ title: "Ficha do assinante — Recorte" }, { name: "description", content: "Plano, histórico e pagamentos do assinante." }, { property: "og:title", content: "Ficha do assinante — Recorte" }, { property: "og:description", content: "Plano, histórico e pagamentos do assinante." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -14,20 +15,19 @@ function Ficha() {
   const { id } = Route.useParams();
   const { clients, clubPlans, appointments, services, payments } = useStore((s) => s);
   const [editOpen, setEditOpen] = useState(false);
+  const [useOpen, setUseOpen] = useState(false);
   const c = clients.find((x) => x.id === id);
   if (!c) return <div className="p-8">Assinante não encontrado. <Link to="/clube" className="underline">Voltar</Link></div>;
   const plan = clubPlans.find((p) => p.id === c.planId);
+  const planServiceIds = plan?.services.map((s) => s.serviceId) ?? [];
   const sv = (sid: string) => services.find((s) => s.id === sid);
-  const cuts = appointments.filter((a) => a.clientId === id && plan?.serviceIds.includes(a.serviceId)).sort((a, b) => b.date.localeCompare(a.date));
+  const cuts = appointments.filter((a) => a.clientId === id && planServiceIds.includes(a.serviceId)).sort((a, b) => b.date.localeCompare(a.date));
   const pays = payments.filter((p) => p.clientId === id).sort((a, b) => b.date.localeCompare(a.date));
   const wa = `https://wa.me/55${c.phone.replace(/\D/g, "")}`;
-  const pct = plan?.cutsLimit ? Math.min(100, Math.round((c.cutsUsed / plan.cutsLimit) * 100)) : 100;
+  const total = plan ? planTotal(plan) : null;
+  const used = usageTotal(c.usage);
+  const pct = total ? Math.min(100, Math.round((used / total) * 100)) : 100;
 
-  const useToday = async () => {
-    if (plan?.cutsLimit && c.cutsUsed >= plan.cutsLimit) { toast.error("Limite de cortes do plano atingido."); return; }
-    try { await setState((s) => ({ ...s, clients: s.clients.map((x) => (x.id === id ? { ...x, cutsUsed: x.cutsUsed + 1, lastVisit: todayISO(), status: plan?.cutsLimit && x.cutsUsed + 1 >= plan.cutsLimit ? "limite" : "em_dia" } : x)) })); toast.success("Corte registrado!"); }
-    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
-  };
   const markPaid = async () => {
     if (!plan) return;
     try {
@@ -44,14 +44,19 @@ function Ficha() {
         <div className="flex-1"><h1 className="flex items-center gap-2 text-2xl font-bold">{c.name}{c.status && <StatusPill kind={c.status} />}</h1><p className="text-sm text-muted-foreground">Cliente do Clube · {c.phone}</p></div>
         <button onClick={() => setEditOpen(true)} className="flex h-9 items-center gap-1 rounded-lg border-2 border-foreground px-3 text-sm font-semibold"><Pencil className="h-4 w-4" />Editar</button>
         <a href={wa} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-1 rounded-lg border-2 border-foreground px-3 text-sm font-semibold"><MessageCircle className="h-4 w-4" />Chamar no WhatsApp</a>
-        {c.status === "atrasado" ? <GoldButton onClick={markPaid} arrow={false}>Marcar pago</GoldButton> : <GoldButton onClick={useToday} arrow={false}>Usar hoje</GoldButton>}
+        {c.status === "atrasado" ? <GoldButton onClick={markPaid} arrow={false}>Marcar pago</GoldButton> : <GoldButton onClick={() => setUseOpen(true)} arrow={false}>Usar hoje</GoldButton>}
       </header>
 
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         <div className="rounded-2xl bg-ink p-5 text-ink-foreground md:col-span-1">
           <p className="text-sm text-ink-muted">{plan?.name ?? "Sem plano"} {plan && `· ${brl(plan.price)}/mês`}</p>
-          <p className="text-xl font-bold">{plan?.cutsLimit ? `${c.cutsUsed} de ${plan.cutsLimit} cortes usados` : "Cortes ilimitados"}</p>
-          {plan?.cutsLimit && <div className="mt-3 h-1.5 rounded-full bg-sidebar-accent"><div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} /></div>}
+          <p className="text-xl font-bold">{total !== null ? `${used} de ${total} atendimentos usados` : "Atendimentos ilimitados"}</p>
+          {total !== null && <div className="mt-3 h-1.5 rounded-full bg-sidebar-accent"><div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} /></div>}
+          {plan && (
+            <ul className="mt-3 space-y-1 border-t border-ink-foreground/20 pt-3 text-xs text-ink-muted">
+              {plan.services.map((ps) => <li key={ps.serviceId} className="flex justify-between"><span>{sv(ps.serviceId)?.name ?? ps.serviceId}</span><span>{ps.limit === null ? `${c.usage?.[ps.serviceId] ?? 0} usados` : `${c.usage?.[ps.serviceId] ?? 0}/${ps.limit}`}</span></li>)}
+            </ul>
+          )}
           {c.renewDay && <p className="mt-2 text-xs text-ink-muted">Vence em dia {c.renewDay}</p>}
         </div>
         <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Próximo horário</p><p className="text-xl font-bold">{(() => { const n = appointments.filter((a) => a.clientId === id && a.date >= todayISO()).sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start))[0]; return n ? `${n.date.split("-").reverse().slice(0, 2).join("/")}, ${n.start}` : "—"; })()}</p></div>
@@ -78,6 +83,58 @@ function Ficha() {
       </div>
 
       {editOpen && <EditarAssinante clientId={id} onClose={() => setEditOpen(false)} />}
+      {useOpen && plan && <UsarHoje clientId={id} plan={plan} onClose={() => setUseOpen(false)} />}
+    </div>
+  );
+}
+
+function UsarHoje({ clientId, plan, onClose }: { clientId: string; plan: ClubPlan; onClose: () => void }) {
+  const { clients, services } = useStore((s) => s);
+  const [busy, setBusy] = useState(false);
+  const c = clients.find((x) => x.id === clientId);
+  const sv = (sid: string) => services.find((s) => s.id === sid);
+  if (!c) return null;
+
+  const use = async (serviceId: string, limit: number | null) => {
+    const usedNow = c.usage?.[serviceId] ?? 0;
+    if (limit !== null && usedNow >= limit) { toast.error("Limite desse serviço no plano já foi atingido."); return; }
+    setBusy(true);
+    try {
+      await setState((s) => ({
+        ...s,
+        clients: s.clients.map((x) => {
+          if (x.id !== clientId) return x;
+          const usage = { ...(x.usage ?? {}), [serviceId]: usedNow + 1 };
+          const total = planTotal(plan);
+          const used = usageTotal(usage);
+          return { ...x, usage, cutsUsed: used, lastVisit: todayISO(), status: total !== null && used >= total ? "limite" : "em_dia" };
+        }),
+      }));
+      toast.success("Atendimento registrado!"); onClose();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={onClose}>
+      <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between">
+          <h2 className="text-2xl font-bold">Qual serviço hoje?</h2>
+          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+        </div>
+        <div className="mt-5 space-y-2">
+          {plan.services.map((ps) => {
+            const usedNow = c.usage?.[ps.serviceId] ?? 0;
+            const atLimit = ps.limit !== null && usedNow >= ps.limit;
+            return (
+              <button key={ps.serviceId} type="button" disabled={busy || atLimit} onClick={() => void use(ps.serviceId, ps.limit)} className={cn("flex w-full items-center justify-between rounded-lg border-2 p-3 text-left text-sm", atLimit ? "border-transparent bg-muted text-muted-foreground" : "border-transparent bg-muted hover:border-foreground")}>
+                <span className="font-semibold">{sv(ps.serviceId)?.name ?? ps.serviceId}</span>
+                <span>{ps.limit === null ? `${usedNow} usados` : `${usedNow}/${ps.limit}`}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
@@ -95,7 +152,8 @@ function EditarAssinante({ clientId, onClose }: { clientId: string; onClose: () 
     const plan = clubPlans.find((p) => p.id === planId);
     setBusy(true);
     try {
-      await setState((s) => ({ ...s, clients: s.clients.map((x) => (x.id === clientId ? { ...x, planId, renewDay, ...(notes.trim() ? { notes: notes.trim() } : {}), cutsTotal: plan?.cutsLimit ?? 0 } : x)) }));
+      const total = plan ? planTotal(plan) : 0;
+      await setState((s) => ({ ...s, clients: s.clients.map((x) => (x.id === clientId ? { ...x, planId, renewDay, ...(notes.trim() ? { notes: notes.trim() } : {}), cutsTotal: total ?? 0 } : x)) }));
       toast.success("Assinatura atualizada!"); onClose();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
     finally { setBusy(false); }

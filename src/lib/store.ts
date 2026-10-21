@@ -17,8 +17,12 @@ export type Client = {
   notes?: string;
   planId?: string;
   renewDay?: number;
+  usage?: Record<string, number>;
 };
-export type ClubPlan = { id: string; name: string; price: number; cutsLimit: number | null; serviceIds: string[]; benefits?: string };
+export type PlanService = { serviceId: string; limit: number | null };
+export type ClubPlan = { id: string; name: string; price: number; services: PlanService[]; benefits?: string };
+export const planTotal = (plan: ClubPlan) => (plan.services.some((s) => s.limit === null) ? null : plan.services.reduce((n, s) => n + (s.limit ?? 0), 0));
+export const usageTotal = (usage: Record<string, number> | undefined) => Object.values(usage ?? {}).reduce((n, v) => n + v, 0);
 export type Expense = { id: string; date: string; amount: number; description: string; category: string; recurring?: boolean };
 export type PaymentMethod = "pix" | "credito" | "debito" | "dinheiro" | "fiado";
 export type Payment = { id: string; date: string; clientId: string; amount: number; method: PaymentMethod; note?: string };
@@ -70,8 +74,8 @@ export const defaultServices: Service[] = [
   { id: "s4", name: "Sobrancelha", minutes: 10, price: 15 },
 ];
 export const defaultClubPlans: ClubPlan[] = [
-  { id: "p1", name: "Plano 4 cortes", price: 89, cutsLimit: 4, serviceIds: ["s1"], benefits: "Corte toda semana · prioridade na agenda" },
-  { id: "p2", name: "Plano ilimitado", price: 129, cutsLimit: null, serviceIds: ["s1", "s2", "s3"], benefits: "Cortes e barba sem limite · prioridade na agenda" },
+  { id: "p1", name: "Plano 4 cortes", price: 89, services: [{ serviceId: "s1", limit: 4 }], benefits: "Corte toda semana · prioridade na agenda" },
+  { id: "p2", name: "Plano ilimitado", price: 129, services: [{ serviceId: "s1", limit: null }, { serviceId: "s2", limit: null }, { serviceId: "s3", limit: null }], benefits: "Cortes e barba sem limite · prioridade na agenda" },
 ];
 const empty: State = { ready: false, error: null, users: [], sessionEmail: null, services: [], clients: [], appointments: [], expenses: [], payments: [], goals: [], clubPlans: [] };
 let state: State = empty;

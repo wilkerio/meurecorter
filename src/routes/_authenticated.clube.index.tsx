@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Plus, X, Crown, MessageCircle, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, GoldButton, StatusPill } from "@/components/recorte/ui";
-import { brl, setState, todayISO, uid, useStore, type PaymentMethod } from "@/lib/store";
+import { brl, planTotal, setState, todayISO, uid, usageTotal, useStore, type PaymentMethod } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/clube/")({
@@ -68,7 +68,7 @@ function Clube() {
                     <tr key={c.id} className={cn("cursor-pointer border-t", sel === c.id && "bg-accent")} onClick={() => setSel(c.id)}>
                       <td className="p-3"><span className="flex items-center gap-3 font-semibold"><Avatar name={c.name} dark />{c.name}<span className="ml-auto md:hidden">{c.status && <StatusPill kind={c.status} />}</span></span></td>
                       <td className="hidden md:table-cell">{plan?.name ?? "—"}</td>
-                      <td className="hidden md:table-cell">{plan?.cutsLimit ? `${c.cutsUsed}/${plan.cutsLimit}` : "Ilimitado"}</td>
+                      <td className="hidden md:table-cell">{(() => { const total = plan ? planTotal(plan) : 0; return total === null ? "Ilimitado" : `${usageTotal(c.usage)}/${total}`; })()}</td>
                       <td className="hidden md:table-cell">{c.status ? <StatusPill kind={c.status} /> : "—"}</td>
                       <td className="hidden md:table-cell">{c.renewDay ? `Dia ${c.renewDay}` : "—"}</td>
                     </tr>
@@ -81,14 +81,16 @@ function Clube() {
 
         {current ? (() => {
           const plan = planOf(current);
-          const pct = plan?.cutsLimit ? Math.min(100, Math.round((current.cutsUsed / plan.cutsLimit) * 100)) : 100;
+          const total = plan ? planTotal(plan) : null;
+          const used = usageTotal(current.usage);
+          const pct = total ? Math.min(100, Math.round((used / total) * 100)) : 100;
           return (
             <aside className="h-fit rounded-2xl border bg-card p-5">
               <div className="flex items-center gap-3"><Avatar name={current.name} dark /><div><h2 className="font-bold">{current.name}</h2>{current.status && <StatusPill kind={current.status} />}</div></div>
               <div className="mt-4 rounded-xl bg-ink p-4 text-ink-foreground">
                 <p className="text-xs text-ink-muted">{plan?.name ?? "Sem plano"} · {plan ? brl(plan.price) : ""}/mês</p>
-                <p className="mt-1 font-bold">{plan?.cutsLimit ? `${current.cutsUsed} de ${plan.cutsLimit} cortes usados` : "Cortes ilimitados"}</p>
-                {plan?.cutsLimit && <div className="mt-2 h-1.5 rounded-full bg-sidebar-accent"><div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} /></div>}
+                <p className="mt-1 font-bold">{total !== null ? `${used} de ${total} atendimentos usados` : "Atendimentos ilimitados"}</p>
+                {total !== null && <div className="mt-2 h-1.5 rounded-full bg-sidebar-accent"><div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} /></div>}
               </div>
               <div className="mt-4 space-y-2">
                 <Link to="/clube/$id" params={{ id: current.id }} className="block text-center text-sm font-semibold underline">Abrir ficha completa →</Link>
@@ -129,9 +131,10 @@ function NovoAssinante({ onClose }: { onClose: () => void }) {
     if (!clientId || !plan) { toast.error("Escolha o cliente e o plano."); return; }
     setBusy(true);
     try {
+      const total = planTotal(plan);
       await setState((s) => ({
         ...s,
-        clients: s.clients.map((c) => (c.id === clientId ? { ...c, club: true, status: "em_dia", cutsUsed: 0, cutsTotal: plan.cutsLimit ?? 0, planId: plan.id, renewDay } : c)),
+        clients: s.clients.map((c) => (c.id === clientId ? { ...c, club: true, status: "em_dia", cutsUsed: 0, cutsTotal: total ?? 0, usage: {}, planId: plan.id, renewDay } : c)),
         payments: firstPaid ? [...s.payments, { id: uid(), date: todayISO(), clientId, amount: plan.price, method, note: `${plan.name} · 1ª mensalidade` }] : s.payments,
       }));
       toast.success("Assinante adicionado ao Clube!"); onClose();
@@ -166,12 +169,12 @@ function NovoAssinante({ onClose }: { onClose: () => void }) {
           <div>
             <p className="mb-2 text-sm font-medium">Plano</p>
             <div className="space-y-2">
-              {clubPlans.map((p) => (
+              {clubPlans.map((p) => { const total = planTotal(p); return (
                 <button key={p.id} type="button" onClick={() => setPlanId(p.id)} className={cn("flex w-full items-center justify-between rounded-lg border-2 p-2.5 text-left text-sm", planId === p.id ? "border-foreground" : "border-transparent bg-muted")}>
-                  <span><b>{p.name}</b><br /><span className="text-xs text-muted-foreground">{p.cutsLimit ? `${p.cutsLimit} cortes/mês` : "Ilimitado"}</span></span>
+                  <span><b>{p.name}</b><br /><span className="text-xs text-muted-foreground">{total === null ? "Ilimitado" : `${total} atendimentos/mês`}</span></span>
                   <b>{brl(p.price)}/mês</b>
                 </button>
-              ))}
+              ); })}
             </div>
           </div>
           <div>
