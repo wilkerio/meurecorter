@@ -23,6 +23,7 @@ import { Route as AuthenticatedMeuTrabalhoRouteImport } from './routes/_authenti
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated.onboarding'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated.clientes.index'
 import { Route as AuthenticatedClientesIdRouteImport } from './routes/_authenticated.clientes.$id'
+import { Route as AuthenticatedFinanceiroAReceberRouteImport } from './routes/_authenticated.financeiro.a-receber'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -96,6 +97,12 @@ const AuthenticatedClientesIdRoute = AuthenticatedClientesIdRouteImport.update({
   path: '/clientes/$id',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedFinanceiroAReceberRoute =
+  AuthenticatedFinanceiroAReceberRouteImport.update({
+    id: '/a-receber',
+    path: '/a-receber',
+    getParentRoute: () => AuthenticatedFinanceiroRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -105,11 +112,12 @@ export interface FileRoutesByFullPath {
   '/agenda': typeof AuthenticatedAgendaRoute
   '/clube': typeof AuthenticatedClubeRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
-  '/financeiro': typeof AuthenticatedFinanceiroRoute
+  '/financeiro': typeof AuthenticatedFinanceiroRouteWithChildren
   '/inicio': typeof AuthenticatedInicioRoute
   '/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/financeiro/a-receber': typeof AuthenticatedFinanceiroAReceberRoute
   '/clientes/': typeof AuthenticatedClientesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -120,11 +128,12 @@ export interface FileRoutesByTo {
   '/agenda': typeof AuthenticatedAgendaRoute
   '/clube': typeof AuthenticatedClubeRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
-  '/financeiro': typeof AuthenticatedFinanceiroRoute
+  '/financeiro': typeof AuthenticatedFinanceiroRouteWithChildren
   '/inicio': typeof AuthenticatedInicioRoute
   '/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/financeiro/a-receber': typeof AuthenticatedFinanceiroAReceberRoute
   '/clientes': typeof AuthenticatedClientesIndexRoute
 }
 export interface FileRoutesById {
@@ -137,11 +146,12 @@ export interface FileRoutesById {
   '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
   '/_authenticated/clube': typeof AuthenticatedClubeRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
-  '/_authenticated/financeiro': typeof AuthenticatedFinanceiroRoute
+  '/_authenticated/financeiro': typeof AuthenticatedFinanceiroRouteWithChildren
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/_authenticated/financeiro/a-receber': typeof AuthenticatedFinanceiroAReceberRoute
   '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
 }
 export interface FileRouteTypes {
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
     | '/meu-trabalho'
     | '/onboarding'
     | '/clientes/$id'
+    | '/financeiro/a-receber'
     | '/clientes/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/meu-trabalho'
     | '/onboarding'
     | '/clientes/$id'
+    | '/financeiro/a-receber'
     | '/clientes'
   id:
     | '__root__'
@@ -190,6 +202,7 @@ export interface FileRouteTypes {
     | '/_authenticated/meu-trabalho'
     | '/_authenticated/onboarding'
     | '/_authenticated/clientes/$id'
+    | '/_authenticated/financeiro/a-receber'
     | '/_authenticated/clientes/'
   fileRoutesById: FileRoutesById
 }
@@ -301,14 +314,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClientesIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/financeiro/a-receber': {
+      id: '/_authenticated/financeiro/a-receber'
+      path: '/a-receber'
+      fullPath: '/financeiro/a-receber'
+      preLoaderRoute: typeof AuthenticatedFinanceiroAReceberRouteImport
+      parentRoute: typeof AuthenticatedFinanceiroRoute
+    }
   }
 }
+
+interface AuthenticatedFinanceiroRouteChildren {
+  AuthenticatedFinanceiroAReceberRoute: typeof AuthenticatedFinanceiroAReceberRoute
+}
+
+const AuthenticatedFinanceiroRouteChildren: AuthenticatedFinanceiroRouteChildren =
+  {
+    AuthenticatedFinanceiroAReceberRoute: AuthenticatedFinanceiroAReceberRoute,
+  }
+
+const AuthenticatedFinanceiroRouteWithChildren =
+  AuthenticatedFinanceiroRoute._addFileChildren(
+    AuthenticatedFinanceiroRouteChildren,
+  )
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
   AuthenticatedClubeRoute: typeof AuthenticatedClubeRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
-  AuthenticatedFinanceiroRoute: typeof AuthenticatedFinanceiroRoute
+  AuthenticatedFinanceiroRoute: typeof AuthenticatedFinanceiroRouteWithChildren
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedMeuTrabalhoRoute: typeof AuthenticatedMeuTrabalhoRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
@@ -320,7 +354,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
   AuthenticatedClubeRoute: AuthenticatedClubeRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
-  AuthenticatedFinanceiroRoute: AuthenticatedFinanceiroRoute,
+  AuthenticatedFinanceiroRoute: AuthenticatedFinanceiroRouteWithChildren,
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
   AuthenticatedMeuTrabalhoRoute: AuthenticatedMeuTrabalhoRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,

@@ -16,6 +16,7 @@ export type Client = {
   lastVisit?: string;
   notes?: string;
 };
+export type Expense = { id: string; date: string; amount: number; description: string; category: string; recurring?: boolean };
 export type ApptStatus = "concluido" | "confirmado" | "pix_pendente";
 export type Appointment = {
   id: string;
@@ -44,6 +45,7 @@ export type State = {
   services: Service[];
   clients: Client[];
   appointments: Appointment[];
+  expenses: Expense[];
 };
 
 export const todayISO = () => {
@@ -58,7 +60,7 @@ export const defaultServices: Service[] = [
   { id: "s3", name: "Corte e barba", minutes: 50, price: 60 },
   { id: "s4", name: "Sobrancelha", minutes: 10, price: 15 },
 ];
-const empty: State = { ready: false, error: null, users: [], sessionEmail: null, services: [], clients: [], appointments: [] };
+const empty: State = { ready: false, error: null, users: [], sessionEmail: null, services: [], clients: [], appointments: [], expenses: [] };
 let state: State = empty;
 let ownerId: string | null = null;
 let revision = 0;
@@ -78,7 +80,7 @@ function makeUser(auth: AuthUser): User {
   };
 }
 function payload(s: State): Json {
-  return JSON.parse(JSON.stringify({ user: s.users[0], services: s.services, clients: s.clients, appointments: s.appointments }));
+  return JSON.parse(JSON.stringify({ user: s.users[0], services: s.services, clients: s.clients, appointments: s.appointments, expenses: s.expenses }));
 }
 export async function hydrateStore(force = false) {
   if (loading) return loading;
@@ -108,9 +110,9 @@ export async function hydrateStore(force = false) {
         row = result.data;
       }
       if (currentEpoch !== generation || pending > 0) return;
-      const saved = row.data as unknown as { user?: User; services?: Service[]; clients?: Client[]; appointments?: Appointment[] };
+      const saved = row.data as unknown as { user?: User; services?: Service[]; clients?: Client[]; appointments?: Appointment[]; expenses?: Expense[] };
       revision = row.revision;
-      publish({ ...empty, ready: true, sessionEmail: user.email || "", users: [{ ...(saved.user || makeUser(user)), email: user.email || "" }], services: saved.services || [], clients: saved.clients || [], appointments: saved.appointments || [] });
+      publish({ ...empty, ready: true, sessionEmail: user.email || "", users: [{ ...(saved.user || makeUser(user)), email: user.email || "" }], services: saved.services || [], clients: saved.clients || [], appointments: saved.appointments || [], expenses: saved.expenses || [] });
     } catch {
       publish({ ...state, ready: true, error: "Não foi possível carregar seus dados. Tente novamente." });
     }
