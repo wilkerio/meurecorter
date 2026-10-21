@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { MapPin, Clock, Scissors, Check, X, ChevronLeft } from "lucide-react";
+import { MapPin, Clock, Scissors, Check, X, ChevronLeft, Paperclip, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Field, GoldButton, Logo, OutlineButton } from "@/components/recorte/ui";
 import { supabase } from "@/integrations/supabase/client";
-import { brl, todayISO } from "@/lib/store";
+import { brl, todayISO, uid } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -96,21 +96,41 @@ function BookingFlow({ profile, services, barbers, onClose }: { profile: Profile
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const service = services.find((s) => s.id === serviceId);
 
-  const createRequest = async () => {
+  const next = () => {
     if (!name.trim() || !phone.trim()) { toast.error("Informe seu nome e WhatsApp."); return; }
+    setStep("pix");
+  };
+
+  const attachReceipt = async (file: File | null | undefined) => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${uid()}.${ext}`;
+      const { error } = await supabase.storage.from("comprovantes").upload(path, file, { contentType: file.type });
+      if (error) throw error;
+      setReceiptUrl(supabase.storage.from("comprovantes").getPublicUrl(path).data.publicUrl);
+      toast.success("Comprovante anexado!");
+    } catch { toast.error("Não foi possível enviar o comprovante."); }
+    finally { setUploading(false); }
+  };
+
+  const confirmPaid = async () => {
     setBusy(true);
     try {
       const { data, error } = await supabase.from("booking_requests").insert({
         owner_id: profile.owner_id, client_name: name.trim(), client_phone: phone.trim(),
         service_id: serviceId || null, service_name: service?.name ?? "Serviço", barber: barber || null,
-        date, start: time, amount: service?.price ?? 0, status: "pix_pendente",
+        date, start: time, amount: service?.price ?? 0, status: "pix_pendente", receipt_url: receiptUrl,
       }).select("id").single();
       if (error || !data) throw error ?? new Error("Falha ao enviar pedido");
       setCode(data.id.slice(0, 8).toUpperCase());
-      setStep("pix");
+      setStep("confirmado");
     } catch { toast.error("Não foi possível enviar seu pedido. Tente novamente."); }
     finally { setBusy(false); }
   };
@@ -155,7 +175,7 @@ function BookingFlow({ profile, services, barbers, onClose }: { profile: Profile
             <Field label="WhatsApp" required autoComplete="off" placeholder="(00) 00000-0000" value={phone} onChange={(e) => setPhone(e.target.value)} />
             <div className="flex gap-2">
               <OutlineButton type="button" onClick={() => setStep("detalhes")} className="flex-1 justify-center"><ChevronLeft className="h-4 w-4" />Voltar</OutlineButton>
-              <GoldButton onClick={createRequest} disabled={busy} className="flex-1 justify-center">{busy ? "Enviando…" : "Continuar"}</GoldButton>
+              <GoldButton onClick={next} className="flex-1 justify-center">Continuar</GoldButton>
             </div>
           </div>
         )}
@@ -167,8 +187,24 @@ function BookingFlow({ profile, services, barbers, onClose }: { profile: Profile
               <p className="text-xs font-semibold text-muted-foreground">CHAVE PIX ({profile.pix_type || "chave"})</p>
               <p className="mt-1 font-bold">{profile.pix_key || "Combine o pagamento direto com a barbearia"}</p>
             </div>
+            <div>
+              <p className="mb-1.5 text-sm font-medium">Comprovante (opcional)</p>
+              {receiptUrl ? (
+                <div className="flex items-center gap-2 rounded-lg border-2 border-success/50 bg-success/10 p-2.5 text-sm">
+                  <Check className="h-4 w-4 shrink-0 text-success" /><span className="flex-1 truncate">Comprovante anexado</span>
+                  <button type="button" onClick={() => setReceiptUrl(null)} className="text-xs underline">Trocar</button>
+                </div>
+              ) : (
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed p-3 text-sm text-muted-foreground hover:border-foreground/40">
+                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
+                  {uploading ? "Enviando…" : "Anexar print do Pix"}
+                  <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => void attachReceipt(e.target.files?.[0])} />
+                </label>
+              )}
+              <p className="mt-1 text-xs text-muted-foreground">Anexar o print ajuda a barbearia a confirmar mais rápido.</p>
+            </div>
             <p className="text-xs text-muted-foreground">Depois de pagar, toque no botão abaixo. A barbearia confirma seu horário assim que receber.</p>
-            <GoldButton onClick={() => setStep("confirmado")} className="w-full">Já paguei</GoldButton>
+            <GoldButton onClick={confirmPaid} disabled={busy || uploading} className="w-full">{busy ? "Enviando…" : "Já paguei"}</GoldButton>
           </div>
         )}
 

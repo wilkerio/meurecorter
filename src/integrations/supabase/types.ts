@@ -96,6 +96,7 @@ export type Database = {
           start: string
           amount: number
           status: string
+          receipt_url: string | null
           created_at: string
         }
         Insert: {
@@ -110,6 +111,7 @@ export type Database = {
           start: string
           amount?: number
           status?: string
+          receipt_url?: string | null
           created_at?: string
         }
         Update: {
@@ -124,6 +126,7 @@ export type Database = {
           start?: string
           amount?: number
           status?: string
+          receipt_url?: string | null
           created_at?: string
         }
         Relationships: []
