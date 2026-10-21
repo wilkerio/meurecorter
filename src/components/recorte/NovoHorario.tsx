@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 
 export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => void }) {
   const user = useUser();
-  const BARBERS = user ? [user.name] : [];
+  const barbers = useStore((s) => s.barbers);
+  const BARBERS = [...(user ? [user.name] : []), ...barbers.map((b) => b.name)];
   const [busy, setBusy] = useState(false);
   const clients = useStore((s) => s.clients);
   const services = useStore((s) => s.services);

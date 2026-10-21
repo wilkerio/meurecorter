@@ -1,7 +1,160 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { EmBreve } from "@/components/recorte/EmBreve";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Store, Copy, Share2, Image as ImageIcon, Plus, X, Phone, Wallet } from "lucide-react";
+import { toast } from "sonner";
+import { Avatar, Field, GoldButton, OutlineButton } from "@/components/recorte/ui";
+import { brl, setState, todayISO, uid, useStore, useUser, type Barber } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/meu-trabalho")({
-  head: () => ({ meta: [{ title: "Meu trabalho — Recorte" }, { name: "description", content: "Serviços, preços e equipe." }, { property: "og:title", content: "Meu trabalho — Recorte" }, { property: "og:description", content: "Serviços, preços e equipe." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
-  component: () => <EmBreve title="Meu trabalho" text="Serviços, preços e equipe. Esta tela chega na próxima etapa." />,
+  head: () => ({ meta: [{ title: "Meu trabalho — Recorte" }, { name: "description", content: "Perfil público, serviços e barbeiros da sua barbearia." }, { property: "og:title", content: "Meu trabalho — Recorte" }, { property: "og:description", content: "Perfil público, serviços e barbeiros." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  component: MeuTrabalho,
 });
+
+const TABS = ["Perfil público", "Barbeiros"] as const;
+const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "barbearia";
+
+function MeuTrabalho() {
+  const user = useUser();
+  const { services, barbers, appointments } = useStore((s) => s);
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Perfil público");
+  const [newBarberOpen, setNewBarberOpen] = useState(false);
+  if (!user) return null;
+  const link = `${typeof window !== "undefined" ? window.location.origin : "meurecorte.com.br"}/b/${slugify(user.shop.name || user.name)}`;
+
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(link); toast.success("Link copiado!"); }
+    catch { toast.error("Não foi possível copiar. Copie manualmente."); }
+  };
+  const shareLink = async () => {
+    if (navigator.share) { try { await navigator.share({ title: user.shop.name || "Recorte", url: link }); } catch { /* cancelado */ } }
+    else void copyLink();
+  };
+
+  const month = todayISO().slice(0, 7);
+  const thisMonth = appointments.filter((a) => a.date.startsWith(month) && a.status !== "pix_pendente");
+  const countFor = (name: string) => thisMonth.filter((a) => a.barber === name).length;
+  const maxCount = Math.max(1, ...[user.name, ...barbers.map((b) => b.name)].map(countFor));
+
+  return (
+    <div className="mx-auto max-w-5xl p-5 md:p-8">
+      <header><h1 className="text-2xl font-bold">Meu trabalho</h1></header>
+      <div className="mt-4 flex gap-2">{TABS.map((t) => <button key={t} onClick={() => setTab(t)} className={cn("rounded-full px-3 py-1.5 text-sm font-semibold", tab === t ? "bg-ink text-ink-foreground" : "bg-muted")}>{t}</button>)}</div>
+
+      {tab === "Perfil público" ? (
+        <div className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr]">
+          <div className="space-y-4">
+            <section className="rounded-2xl border bg-card p-5">
+              <div className="flex items-center gap-3">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted"><Store className="h-5 w-5" /></span>
+                <div><b className="block">{user.shop.name || "Sua barbearia"}</b><span className="text-sm text-muted-foreground">{user.shop.address || "Endereço não informado"}</span></div>
+              </div>
+              <p className="mt-3 text-sm text-muted-foreground">{user.shop.days.join(", ")} · {user.shop.open}–{user.shop.close}</p>
+              <p className="mt-4 text-xs font-semibold text-muted-foreground">LINK PÚBLICO</p>
+              <div className="mt-1 flex items-center gap-2">
+                <p className="flex-1 truncate rounded-lg bg-muted px-3 py-2 text-sm">{link}</p>
+                <button onClick={copyLink} className="flex h-9 shrink-0 items-center gap-1 rounded-lg border-2 border-foreground px-3 text-sm font-semibold"><Copy className="h-4 w-4" />Copiar</button>
+              </div>
+              <button onClick={() => toast("Página pública chega em breve.")} className="mt-3 h-10 w-full rounded-lg border-2 border-foreground text-sm font-semibold">Ver como cliente</button>
+            </section>
+
+            <section className="rounded-2xl border bg-card p-5">
+              <div className="flex items-center justify-between"><h2 className="font-bold">Serviços e preços</h2><Link to="/servicos" className="text-sm font-semibold underline">Gerenciar →</Link></div>
+              {services.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nenhum serviço cadastrado ainda.</p> : (
+                <ul className="mt-2 space-y-1.5 text-sm">
+                  {services.map((s) => <li key={s.id} className="flex justify-between"><span>{s.name} · {s.minutes} min</span><b>{brl(s.price)}</b></li>)}
+                </ul>
+              )}
+            </section>
+          </div>
+
+          <section className="h-fit rounded-2xl border bg-card p-5">
+            <div className="flex items-center justify-between"><h2 className="font-bold">Nosso trabalho</h2><button onClick={() => toast("Envio de fotos chega em breve.")} className="text-sm font-semibold underline">Adicionar foto</button></div>
+            <div className="mt-3 flex flex-col items-center gap-2 rounded-xl border border-dashed p-8 text-center text-muted-foreground">
+              <ImageIcon className="h-8 w-8" />
+              <p className="text-sm">Em breve você vai poder mostrar fotos dos seus cortes aqui.</p>
+            </div>
+            <button onClick={shareLink} className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-gold"><Share2 className="h-4 w-4" />Compartilhar meu link</button>
+          </section>
+        </div>
+      ) : (
+        <div className="mt-5">
+          <div className="grid gap-4 md:grid-cols-2">
+            <BarberCard name={user.name} phone={user.whatsapp} pixKey={user.pix.key} count={countFor(user.name)} isOwner />
+            {barbers.map((b) => <BarberCard key={b.id} name={b.name} phone={b.phone} pixKey={b.pixKey} count={countFor(b.name)} />)}
+          </div>
+
+          <section className="mt-4 rounded-2xl border bg-card p-5">
+            <h2 className="mb-3 font-bold">Atendimentos em {new Date(month + "-02").toLocaleDateString("pt-BR", { month: "long" })}</h2>
+            <div className="space-y-2">
+              {[{ name: user.name, isOwner: true }, ...barbers.map((b) => ({ name: b.name, isOwner: false }))].map((b) => {
+                const n = countFor(b.name);
+                return (
+                  <div key={b.name} className="flex items-center gap-3 text-sm">
+                    <span className="w-20 shrink-0 truncate">{b.name}</span>
+                    <div className="h-2.5 flex-1 rounded-full bg-muted"><div className={cn("h-full rounded-full", b.isOwner ? "bg-gold" : "bg-ink")} style={{ width: `${(n / maxCount) * 100}%` }} /></div>
+                    <span className="w-6 shrink-0 text-right text-xs text-muted-foreground">{n}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <button onClick={() => setNewBarberOpen(true)} className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-gold"><Plus className="h-4 w-4" />Novo barbeiro</button>
+        </div>
+      )}
+
+      {newBarberOpen && <NovoBarbeiro onClose={() => setNewBarberOpen(false)} />}
+    </div>
+  );
+}
+
+function BarberCard({ name, phone, pixKey, count, isOwner }: { name: string; phone?: string | undefined; pixKey?: string | undefined; count: number; isOwner?: boolean }) {
+  return (
+    <div className="rounded-2xl border bg-card p-5">
+      <div className="flex items-center gap-3"><Avatar name={name} dark /><div><b className="block">{name}</b><span className="text-xs text-muted-foreground">{isOwner ? "Dono" : "Barbeiro"} · {count} atendimento{count !== 1 ? "s" : ""} no mês</span></div></div>
+      <div className="mt-3 space-y-1 border-t pt-3 text-sm text-muted-foreground">
+        {phone && <p className="flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" />{phone}</p>}
+        {pixKey && <p className="flex items-center gap-1.5"><Wallet className="h-3.5 w-3.5" />Chave Pix •••• {pixKey.slice(-4)}</p>}
+        {!phone && !pixKey && <p>Sem contato cadastrado.</p>}
+      </div>
+    </div>
+  );
+}
+
+function NovoBarbeiro({ onClose }: { onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [pixKey, setPixKey] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) { toast.error("Informe o nome do barbeiro."); return; }
+    setBusy(true);
+    try {
+      const entry: Barber = { id: uid(), name: name.trim(), ...(phone.trim() ? { phone: phone.trim() } : {}), ...(pixKey.trim() ? { pixKey: pixKey.trim() } : {}) };
+      await setState((s) => ({ ...s, barbers: [...s.barbers, entry] }));
+      toast.success("Barbeiro adicionado!"); onClose();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={onClose}>
+      <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between">
+          <h2 className="text-2xl font-bold">Novo barbeiro</h2>
+          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+        </div>
+        <form onSubmit={submit} className="mt-5 space-y-4">
+          <Field label="Nome" autoFocus required autoComplete="off" placeholder="Nome do barbeiro" value={name} onChange={(e) => setName(e.target.value)} />
+          <Field label="WhatsApp (opcional)" autoComplete="off" placeholder="(00) 00000-0000" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <Field label="Chave Pix (opcional)" autoComplete="off" placeholder="Para repasse de comissão" value={pixKey} onChange={(e) => setPixKey(e.target.value)} />
+          <div className="flex gap-2">
+            <OutlineButton type="button" onClick={onClose} className="flex-1 justify-center">Cancelar</OutlineButton>
+            <GoldButton type="submit" disabled={busy} arrow={false} className="flex-1 justify-center">{busy ? "Salvando…" : "Adicionar"}</GoldButton>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

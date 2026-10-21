@@ -27,6 +27,7 @@ export type Expense = { id: string; date: string; amount: number; description: s
 export type PaymentMethod = "pix" | "credito" | "debito" | "dinheiro" | "fiado";
 export type Payment = { id: string; date: string; clientId: string; amount: number; method: PaymentMethod; note?: string };
 export type Goal = { month: string; amount: number };
+export type Barber = { id: string; name: string; phone?: string; pixKey?: string };
 export type ApptStatus = "concluido" | "confirmado" | "pix_pendente";
 export type Appointment = {
   id: string;
@@ -59,6 +60,7 @@ export type State = {
   payments: Payment[];
   goals: Goal[];
   clubPlans: ClubPlan[];
+  barbers: Barber[];
 };
 
 export const todayISO = () => {
@@ -77,7 +79,7 @@ export const defaultClubPlans: ClubPlan[] = [
   { id: "p1", name: "Plano 4 cortes", price: 89, services: [{ serviceId: "s1", limit: 4 }], benefits: "Corte toda semana · prioridade na agenda" },
   { id: "p2", name: "Plano ilimitado", price: 129, services: [{ serviceId: "s1", limit: null }, { serviceId: "s2", limit: null }, { serviceId: "s3", limit: null }], benefits: "Cortes e barba sem limite · prioridade na agenda" },
 ];
-const empty: State = { ready: false, error: null, users: [], sessionEmail: null, services: [], clients: [], appointments: [], expenses: [], payments: [], goals: [], clubPlans: [] };
+const empty: State = { ready: false, error: null, users: [], sessionEmail: null, services: [], clients: [], appointments: [], expenses: [], payments: [], goals: [], clubPlans: [], barbers: [] };
 let state: State = empty;
 let ownerId: string | null = null;
 let revision = 0;
@@ -97,7 +99,7 @@ function makeUser(auth: AuthUser): User {
   };
 }
 function payload(s: State): Json {
-  return JSON.parse(JSON.stringify({ user: s.users[0], services: s.services, clients: s.clients, appointments: s.appointments, expenses: s.expenses, payments: s.payments, goals: s.goals, clubPlans: s.clubPlans }));
+  return JSON.parse(JSON.stringify({ user: s.users[0], services: s.services, clients: s.clients, appointments: s.appointments, expenses: s.expenses, payments: s.payments, goals: s.goals, clubPlans: s.clubPlans, barbers: s.barbers }));
 }
 export async function hydrateStore(force = false) {
   if (loading) return loading;
@@ -127,9 +129,9 @@ export async function hydrateStore(force = false) {
         row = result.data;
       }
       if (currentEpoch !== generation || pending > 0) return;
-      const saved = row.data as unknown as { user?: User; services?: Service[]; clients?: Client[]; appointments?: Appointment[]; expenses?: Expense[]; payments?: Payment[]; goals?: Goal[]; clubPlans?: ClubPlan[] };
+      const saved = row.data as unknown as { user?: User; services?: Service[]; clients?: Client[]; appointments?: Appointment[]; expenses?: Expense[]; payments?: Payment[]; goals?: Goal[]; clubPlans?: ClubPlan[]; barbers?: Barber[] };
       revision = row.revision;
-      publish({ ...empty, ready: true, sessionEmail: user.email || "", users: [{ ...(saved.user || makeUser(user)), email: user.email || "" }], services: saved.services || [], clients: saved.clients || [], appointments: saved.appointments || [], expenses: saved.expenses || [], payments: saved.payments || [], goals: saved.goals || [], clubPlans: saved.clubPlans || defaultClubPlans });
+      publish({ ...empty, ready: true, sessionEmail: user.email || "", users: [{ ...(saved.user || makeUser(user)), email: user.email || "" }], services: saved.services || [], clients: saved.clients || [], appointments: saved.appointments || [], expenses: saved.expenses || [], payments: saved.payments || [], goals: saved.goals || [], clubPlans: saved.clubPlans || defaultClubPlans, barbers: saved.barbers || [] });
     } catch {
       publish({ ...state, ready: true, error: "Não foi possível carregar seus dados. Tente novamente." });
     }

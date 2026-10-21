@@ -25,7 +25,7 @@ const BORDER: Record<ApptStatus, string> = { concluido: "border-border", confirm
 
 function Agenda() {
   const user = useUser();
-  const { appointments, clients, services } = useStore((s) => s);
+  const { appointments, clients, services, barbers: teamBarbers } = useStore((s) => s);
   const [date, setDate] = useState(todayISO());
   const [filter, setFilter] = useState("Todos");
   const [sel, setSel] = useState<string | null>(null);
@@ -44,7 +44,7 @@ function Agenda() {
     catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
   };
   const week = Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() - 2 + i); return x; });
-  const barbers = [...new Set([...(user ? [user.name] : []), ...appointments.map((a) => a.barber)])];
+  const barbers = [...new Set([...(user ? [user.name] : []), ...teamBarbers.map((b) => b.name), ...appointments.map((a) => a.barber)])];
   const columns = filter === "Todos" ? barbers : [filter];
   const isToday = date === todayISO();
   const now = new Date();
