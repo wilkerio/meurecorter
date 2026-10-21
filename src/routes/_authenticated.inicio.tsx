@@ -70,7 +70,7 @@ function Inicio() {
                   <b className="block text-lg">{sv(next.serviceId)?.name ?? "Serviço"} · {nextClient?.name ?? "Cliente"}</b>
                   <span className="text-sm text-ink-muted">com {next.barber}</span>
                 </div>
-                <StatusPill kind={nextClient?.status ?? "em_dia"} />
+                <StatusPill kind={nextClient?.status ?? "em_dia"} onDark />
               </div>
             </>
           ) : (

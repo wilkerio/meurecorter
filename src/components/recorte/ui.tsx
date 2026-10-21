@@ -66,19 +66,19 @@ export function OutlineButton({ children, className, ...p }: ButtonHTMLAttribute
   );
 }
 
-export function StatusPill({ kind }: { kind: "em_dia" | "atrasado" | "limite" | "concluido" | "confirmado" | "pix_pendente" }) {
+export function StatusPill({ kind, onDark }: { kind: "em_dia" | "atrasado" | "limite" | "concluido" | "confirmado" | "pix_pendente"; onDark?: boolean }) {
   const map = {
-    em_dia: ["Em dia", "bg-success/10 text-success ring-1 ring-success/25"],
-    atrasado: ["Atrasado", "bg-destructive/10 text-destructive ring-1 ring-destructive/25"],
-    limite: ["Limite atingido", "bg-warning/15 text-foreground ring-1 ring-warning/40"],
-    concluido: ["Concluído", "bg-muted text-muted-foreground ring-1 ring-border"],
-    confirmado: ["Confirmado", "bg-success/10 text-success ring-1 ring-success/25"],
-    pix_pendente: ["Pix pendente", "bg-warning/15 text-foreground ring-1 ring-warning/40"],
+    em_dia: ["Em dia", "bg-success/10 text-success ring-1 ring-success/25", "bg-success text-white"],
+    atrasado: ["Atrasado", "bg-destructive/10 text-destructive ring-1 ring-destructive/25", "bg-destructive text-white"],
+    limite: ["Limite atingido", "bg-warning/15 text-foreground ring-1 ring-warning/40", "bg-gold text-ink"],
+    concluido: ["Concluído", "bg-muted text-muted-foreground ring-1 ring-border", "bg-white/15 text-white ring-1 ring-white/20"],
+    confirmado: ["Confirmado", "bg-success/10 text-success ring-1 ring-success/25", "bg-success text-white"],
+    pix_pendente: ["Pix pendente", "bg-warning/15 text-foreground ring-1 ring-warning/40", "bg-gold text-ink"],
   } as const;
-  const [t, c] = map[kind];
+  const [t, light, dark] = map[kind];
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", c)}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shadow-sm", onDark ? dark : light)}>
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
       {t}
     </span>
   );

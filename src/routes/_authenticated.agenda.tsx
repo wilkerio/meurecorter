@@ -75,7 +75,7 @@ function Agenda() {
       >
         <b className="block truncate">{s.name} · {client.name}</b>
         <span className={cn("block truncate", isCurrent ? "opacity-70" : "text-muted-foreground")}>{a.start} – {addMin(a.start, s.minutes)}</span>
-        <span className="mt-0.5 inline-block"><StatusPill kind={a.status} /></span>
+        <span className="mt-0.5 inline-block"><StatusPill kind={a.status} onDark={isCurrent} /></span>
       </button>
     );
   };
