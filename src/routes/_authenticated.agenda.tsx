@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Plus, Check, CalendarX } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Check, CalendarX, Scissors, CalendarClock, QrCode, X } from "lucide-react";
 import { toast } from "sonner";
 import { openNovoHorario } from "./_authenticated";
 import { Avatar, StatusPill } from "@/components/recorte/ui";
-import { setState, todayISO, useStore, useUser, type ApptStatus } from "@/lib/store";
+import { brl, setState, todayISO, useStore, useUser, type ApptStatus } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/agenda")({
@@ -52,6 +52,7 @@ function Agenda() {
   const showNowLine = isToday && nowMin >= DAY_START && nowMin <= DAY_END;
   const hours = Array.from({ length: DAY_END / 60 - DAY_START / 60 + 1 }, (_, i) => DAY_START / 60 + i);
   const concludedCount = day.filter((a) => a.status === "concluido").length;
+  const dayEarned = day.filter((a) => a.status === "concluido").reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0);
   const lunchStart = user?.shop.lunchStart ? toMin(user.shop.lunchStart) : null;
   const lunchEnd = user?.shop.lunchEnd ? toMin(user.shop.lunchEnd) : null;
   const hasLunch = lunchStart !== null && lunchEnd !== null && lunchEnd > lunchStart;
@@ -83,10 +84,19 @@ function Agenda() {
   return (
     <div className="mx-auto max-w-6xl p-5 md:p-8">
       <header className="flex flex-wrap items-center gap-3">
-        <button onClick={() => shift(-1)} className="rounded border p-1"><ChevronLeft className="h-4 w-4" /></button>
-        <button onClick={() => shift(1)} className="rounded border p-1"><ChevronRight className="h-4 w-4" /></button>
-        <button onClick={() => setDate(todayISO())} className="rounded border-2 border-foreground px-3 py-0.5 text-sm">Hoje</button>
-        <h1 className="flex-1 text-2xl font-bold first-letter:uppercase">{d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</h1>
+        <div className="flex-1">
+          <h1 className="text-2xl font-bold first-letter:uppercase md:text-3xl">{d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <span>{day.length} horário{day.length !== 1 ? "s" : ""}</span>
+            {concludedCount > 0 && <span className="flex items-center gap-1"><Check className="h-3.5 w-3.5 text-success" />{concludedCount} concluído{concludedCount !== 1 ? "s" : ""}</span>}
+            {dayEarned > 0 && <span className="font-semibold text-success">{brl(dayEarned)} faturado</span>}
+          </div>
+        </div>
+        <div className="flex items-center gap-1 rounded-lg border p-1">
+          <button onClick={() => shift(-1)} className="rounded-md p-1.5 hover:bg-muted" aria-label="Dia anterior"><ChevronLeft className="h-4 w-4" /></button>
+          <button onClick={() => setDate(todayISO())} className={cn("rounded-md px-3 py-1 text-sm font-semibold", isToday ? "bg-ink text-ink-foreground" : "hover:bg-muted")}>Hoje</button>
+          <button onClick={() => shift(1)} className="rounded-md p-1.5 hover:bg-muted" aria-label="Próximo dia"><ChevronRight className="h-4 w-4" /></button>
+        </div>
         <div className="hidden overflow-hidden rounded-lg border md:flex">
           <span className="bg-ink px-3 py-1.5 text-sm font-semibold text-ink-foreground">Dia</span>
           <span title="Em breve" className="cursor-not-allowed px-3 py-1.5 text-sm text-muted-foreground/50">Semana</span>
@@ -153,18 +163,28 @@ function Agenda() {
         </div>
 
         {/* Mobile: simple list */}
-        <ul className="space-y-2 md:hidden">
-          {day.length === 0 && <li className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">Nenhum horário neste dia.</li>}
+        <ul className="space-y-2.5 md:hidden">
+          {day.length === 0 && (
+            <li className="flex flex-col items-center rounded-2xl border border-dashed p-8 text-center text-muted-foreground">
+              <CalendarX className="h-8 w-8" />
+              <p className="mt-3 font-semibold text-foreground">Nenhum horário neste dia</p>
+              <button onClick={openNovoHorario} className="mt-4 h-10 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-gold">+ Novo horário</button>
+            </li>
+          )}
           {day.map((a) => {
             const s = sv(a.serviceId);
             const client = cl(a.clientId);
             if (!s || !client) return null;
+            const isDark = a.status === "confirmado";
             return (
               <li key={a.id}>
-                <button onClick={() => setSel(a.id)} className={cn("flex w-full items-center gap-4 rounded-xl border-2 p-3 text-left", current?.id === a.id ? "border-foreground" : "border-transparent", a.status === "concluido" ? "bg-muted text-muted-foreground" : a.status === "confirmado" ? "bg-ink text-ink-foreground" : "bg-accent")}>
-                  <span className="w-12 text-sm font-semibold">{a.start}</span>
-                  <span className="flex-1 text-sm"><b>{s.name} · {client.name}</b><br /><span className="text-xs opacity-70">{a.start} – {addMin(a.start, s.minutes)} · com {a.barber}</span></span>
-                  <StatusPill kind={a.status} />
+                <button onClick={() => setSel(a.id)} className={cn("flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left shadow-sm transition-colors", current?.id === a.id ? "border-gold" : "border-transparent", a.status === "concluido" ? "bg-muted text-muted-foreground" : isDark ? "bg-ink text-ink-foreground" : "bg-card")}>
+                  <Avatar name={client.name} dark={isDark} />
+                  <span className="flex-1 min-w-0 text-sm">
+                    <b className="block truncate">{s.name} · {client.name}</b>
+                    <span className={cn("block text-xs", isDark ? "opacity-70" : "text-muted-foreground")}>{a.start} – {addMin(a.start, s.minutes)} · {a.barber}</span>
+                  </span>
+                  <StatusPill kind={a.status} onDark={isDark} />
                 </button>
               </li>
             );
@@ -175,20 +195,31 @@ function Agenda() {
           const c = cl(current.clientId); const s = sv(current.serviceId);
           if (!c || !s) return null;
           return (
-            <aside className="h-fit rounded-2xl border bg-card p-5">
-              <p className="text-sm text-muted-foreground">Detalhes do horário</p>
-              <h2 className="mt-1 text-2xl font-bold">{s.name} · {c.name}</h2>
-              <p className="text-sm text-muted-foreground">{current.start} – {addMin(current.start, s.minutes)} · com {current.barber}</p>
-              <div className="mt-2"><StatusPill kind={current.status} /></div>
-              <dl className="mt-4 space-y-2 border-t pt-4 text-sm">
-                <Row k="Cliente" v={c.name} /><Row k="Serviço" v={`${s.name} · ${s.minutes} min`} />
-                {c.club && <Row k="Clube" v={`${c.cutsUsed} de ${c.cutsTotal} cortes usados`} />}
-              </dl>
-              <div className="mt-5 space-y-2">
-                {current.status === "pix_pendente" && <button onClick={() => void setStatus(current.id, "confirmado")} className="h-10 w-full rounded-lg border-2 border-foreground text-sm font-semibold">Confirmar Pix</button>}
-                {current.status !== "concluido" && <button onClick={() => void setStatus(current.id, "concluido")} className="h-10 w-full rounded-lg bg-primary text-sm font-bold text-primary-foreground">Iniciar atendimento</button>}
-                <button onClick={openNovoHorario} className="h-10 w-full rounded-lg border-2 border-foreground text-sm font-semibold">Remarcar</button>
-                <button onClick={() => cancel(current.id)} className="w-full text-center text-sm underline">Cancelar horário</button>
+            <aside className="h-fit overflow-hidden rounded-2xl border bg-card">
+              <div className="relative bg-ink p-5 text-ink-foreground">
+                <div className="gold-line absolute top-4 right-0 h-px w-2/3 -rotate-6 opacity-60" />
+                <div className="flex items-start justify-between">
+                  <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">Detalhes do horário</p>
+                  <StatusPill kind={current.status} onDark />
+                </div>
+                <div className="mt-3 flex items-center gap-3">
+                  <Avatar name={c.name} dark />
+                  <div><h2 className="text-xl font-bold">{c.name}</h2><p className="text-sm text-ink-muted">{s.name}</p></div>
+                </div>
+                <p className="mt-3 flex items-center gap-1.5 text-sm text-ink-muted"><CalendarClock className="h-4 w-4" />{current.start} – {addMin(current.start, s.minutes)} · com {current.barber}</p>
+              </div>
+              <div className="p-5">
+                <dl className="space-y-2 text-sm">
+                  <Row k="Serviço" v={`${s.name} · ${s.minutes} min`} />
+                  <Row k="Valor" v={brl(current.price ?? s.price)} />
+                  {c.club && <Row k="Clube" v={`${c.cutsUsed} de ${c.cutsTotal} cortes usados`} />}
+                </dl>
+                <div className="mt-5 space-y-2">
+                  {current.status === "pix_pendente" && <button onClick={() => void setStatus(current.id, "confirmado")} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border-2 border-foreground text-sm font-semibold hover:bg-foreground hover:text-background"><QrCode className="h-4 w-4" />Confirmar Pix</button>}
+                  {current.status !== "concluido" && <button onClick={() => void setStatus(current.id, "concluido")} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-bold text-primary-foreground shadow-gold"><Scissors className="h-4 w-4" />Iniciar atendimento</button>}
+                  <button onClick={openNovoHorario} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border-2 border-foreground text-sm font-semibold hover:bg-foreground hover:text-background"><CalendarClock className="h-4 w-4" />Remarcar</button>
+                  <button onClick={() => cancel(current.id)} className="flex h-10 w-full items-center justify-center gap-1 text-center text-sm text-destructive underline"><X className="h-3.5 w-3.5" />Cancelar horário</button>
+                </div>
               </div>
             </aside>
           );
