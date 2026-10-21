@@ -32,12 +32,15 @@ const NAV = [
 export const novoHorarioEvent = "recorte:novo-horario";
 export const openNovoHorario = () => window.dispatchEvent(new Event(novoHorarioEvent));
 
+const MORE = [...NAV.slice(4), { to: "/configuracoes", label: "Configurações", icon: Settings }] as const;
+
 function Painel() {
   const user = useUser();
   const nav = useNavigate();
   const { ready, error } = useStore((s) => s);
   const pathname = useLocation({ select: (l) => l.pathname });
   const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
     if (ready && user && !user.onboarded && pathname !== "/onboarding") void nav({ to: "/onboarding" });
   }, [ready, user, nav, pathname]);
@@ -79,10 +82,28 @@ function Painel() {
             <I className="h-5 w-5" />{label}
           </Link>
         ))}
-        <Link to="/configuracoes" className="flex flex-col items-center gap-0.5 text-[11px] text-muted-foreground" activeProps={{ className: "!text-foreground" }}>
+        <button onClick={() => setMoreOpen(true)} className="flex flex-col items-center gap-0.5 text-[11px] text-muted-foreground">
           <MoreHorizontal className="h-5 w-5" />Mais
-        </Link>
+        </button>
       </nav>
+
+      {moreOpen && (
+        <div className="fixed inset-0 z-40 flex items-end bg-ink/60 md:hidden" onClick={() => setMoreOpen(false)}>
+          <div className="w-full rounded-t-2xl bg-card p-4 pb-8" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-muted" />
+            <nav className="space-y-1">
+              {MORE.map(({ to, label, icon: I }) => (
+                <Link key={to} to={to} onClick={() => setMoreOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium" activeProps={{ className: "bg-accent" }}>
+                  <I className="h-5 w-5" />{label}
+                </Link>
+              ))}
+              <button onClick={() => { setMoreOpen(false); void logout().then(() => nav({ to: "/entrar" })).catch((e) => toast.error(e.message)); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-destructive">
+                <LogOut className="h-5 w-5" />Sair
+              </button>
+            </nav>
+          </div>
+        </div>
+      )}
 
       <NovoHorario open={open} onClose={() => setOpen(false)} />
     </div>
