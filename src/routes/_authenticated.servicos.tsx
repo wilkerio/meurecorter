@@ -1,9 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Plus, X, Scissors, Pencil, Trash2, Clock } from "lucide-react";
+import { useRef, useState } from "react";
+import { Plus, X, Scissors, Pencil, Trash2, Clock, Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Field, GoldButton, OutlineButton } from "@/components/recorte/ui";
 import { brl, setState, uid, useStore, type Service } from "@/lib/store";
+import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
+
+const GALLERY: { label: string; url: string }[] = [
+  { label: "Corte masculino", url: "https://source.unsplash.com/200x200/?mens,haircut" },
+  { label: "Degradê", url: "https://source.unsplash.com/200x200/?fade,haircut" },
+  { label: "Barba", url: "https://source.unsplash.com/200x200/?beard,barber" },
+  { label: "Coloração", url: "https://source.unsplash.com/200x200/?hair,color" },
+  { label: "Descoloração", url: "https://source.unsplash.com/200x200/?bleached,hair" },
+  { label: "Corte infantil", url: "https://source.unsplash.com/200x200/?kids,haircut" },
+  { label: "Sobrancelha", url: "https://source.unsplash.com/200x200/?eyebrow" },
+  { label: "Corte feminino", url: "https://source.unsplash.com/200x200/?womens,haircut" },
+];
 
 export const Route = createFileRoute("/_authenticated/servicos")({
   head: () => ({ meta: [{ title: "Serviços — Recorte" }, { name: "description", content: "Serviços, duração e preço da sua barbearia." }, { property: "og:title", content: "Serviços — Recorte" }, { property: "og:description", content: "Serviços, duração e preço." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -40,7 +53,7 @@ function Servicos() {
           <ul>
             {services.map((s) => (
               <li key={s.id} className="flex items-center gap-3 border-t p-4 first:border-t-0">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted"><Scissors className="h-4 w-4" /></span>
+                {s.image ? <img src={s.image} alt={s.name} className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted"><Scissors className="h-4 w-4" /></span>}
                 <div className="flex-1"><b className="block">{s.name}</b><span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{s.minutes} min</span></div>
                 <b className="text-lg">{brl(s.price)}</b>
                 <button onClick={() => setEditing(s)} className="rounded-full border p-2" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
@@ -74,14 +87,33 @@ function ServicoForm({ service, onClose }: { service: Service | null; onClose: (
   const [name, setName] = useState(service?.name ?? "");
   const [minutes, setMinutes] = useState(service ? String(service.minutes) : "30");
   const [price, setPrice] = useState(service ? String(service.price) : "");
+  const [image, setImage] = useState(service?.image ?? "");
+  const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const uploadOwn = async (file: File | null | undefined) => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Sessão expirada.");
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${user.id}/servico-${uid()}.${ext}`;
+      const { error } = await supabase.storage.from("portfolio").upload(path, file, { contentType: file.type });
+      if (error) throw error;
+      setImage(supabase.storage.from("portfolio").getPublicUrl(path).data.publicUrl);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível enviar a imagem."); }
+    finally { setUploading(false); if (fileInput.current) fileInput.current.value = ""; }
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const m = Number(minutes); const p = Number(price.replace(",", "."));
     if (!name.trim() || !Number.isFinite(m) || m <= 0 || !Number.isFinite(p) || p < 0) { toast.error("Preencha nome, duração e preço corretamente."); return; }
     setBusy(true);
     try {
-      const entry: Service = { id: service?.id ?? uid(), name: name.trim(), minutes: m, price: p };
+      const entry: Service = { id: service?.id ?? uid(), name: name.trim(), minutes: m, price: p, ...(image ? { image } : {}) };
       await setState((s) => ({ ...s, services: service ? s.services.map((x) => (x.id === service.id ? entry : x)) : [...s.services, entry] }));
       toast.success(service ? "Serviço atualizado!" : "Serviço criado!"); onClose();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
@@ -100,6 +132,29 @@ function ServicoForm({ service, onClose }: { service: Service | null; onClose: (
             <Field label="Duração (min)" type="number" min={5} step={5} required value={minutes} onChange={(e) => setMinutes(e.target.value)} />
             <Field label="Preço (R$)" type="number" min={0} step="1" required placeholder="40" value={price} onChange={(e) => setPrice(e.target.value)} />
           </div>
+
+          <div>
+            <p className="mb-2 text-sm font-medium">Imagem do serviço</p>
+            <div className="flex items-center gap-3">
+              {image ? <img src={image} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" /> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-muted"><Scissors className="h-5 w-5 text-muted-foreground" /></span>}
+              <div className="flex-1 space-y-1">
+                <button type="button" onClick={() => fileInput.current?.click()} disabled={uploading} className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-foreground text-sm font-semibold disabled:opacity-60">
+                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}{uploading ? "Enviando…" : "Enviar minha foto"}
+                </button>
+                <input ref={fileInput} type="file" accept="image/*" hidden onChange={(e) => void uploadOwn(e.target.files?.[0])} />
+                {image && <button type="button" onClick={() => setImage("")} className="w-full text-center text-xs text-muted-foreground underline">Remover imagem</button>}
+              </div>
+            </div>
+            <p className="mb-1.5 mt-3 text-xs font-medium text-muted-foreground">OU ESCOLHA DO BANCO DE IMAGENS</p>
+            <div className="grid grid-cols-4 gap-2">
+              {GALLERY.map((g) => (
+                <button key={g.url} type="button" onClick={() => setImage(g.url)} title={g.label} className={cn("aspect-square overflow-hidden rounded-lg ring-2", image === g.url ? "ring-gold" : "ring-transparent hover:ring-border")}>
+                  <img src={g.url} alt={g.label} className="h-full w-full object-cover" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="flex gap-2">
             <OutlineButton type="button" onClick={onClose} className="flex-1 justify-center">Cancelar</OutlineButton>
             <GoldButton type="submit" disabled={busy} arrow={false} className="flex-1 justify-center">{busy ? "Salvando…" : "Salvar serviço"}</GoldButton>

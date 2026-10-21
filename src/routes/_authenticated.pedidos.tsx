@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Avatar } from "@/components/recorte/ui";
 import { supabase } from "@/integrations/supabase/client";
 import { brl, setState, uid, useStore, type ApptStatus } from "@/lib/store";
+
+const toMin = (t: string) => { const [h = 0, m = 0] = t.split(":").map(Number); return h * 60 + m; };
 import type { Tables } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/_authenticated/pedidos")({
@@ -15,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/pedidos")({
 type BookingRequest = Tables<"booking_requests">;
 
 function Pedidos() {
-  const { clients } = useStore((s) => s);
+  const { clients, appointments, services } = useStore((s) => s);
   const [requests, setRequests] = useState<BookingRequest[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -28,6 +30,16 @@ function Pedidos() {
   useEffect(() => { load(); }, []);
 
   const accept = async (r: BookingRequest) => {
+    const duration = services.find((s) => s.id === r.service_id)?.minutes ?? 30;
+    const start = toMin(r.start);
+    const end = start + duration;
+    const clash = appointments.some((a) => {
+      if (a.barber !== (r.barber ?? "") || a.date !== r.date) return false;
+      const aStart = toMin(a.start);
+      const aEnd = aStart + (services.find((x) => x.id === a.serviceId)?.minutes ?? 30);
+      return start < aEnd && aStart < end;
+    });
+    if (clash && !confirm(`${r.barber || "O barbeiro"} já tem horário marcado nesse período. Aceitar mesmo assim?`)) return;
     setBusyId(r.id);
     try {
       let clientId = clients.find((c) => c.phone === r.client_phone)?.id ?? null;

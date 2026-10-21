@@ -5,6 +5,8 @@ import { Avatar, StatusPill, Field } from "./ui";
 import { brl, setState, todayISO, uid, useStore, useUser } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
+const toMin = (t: string) => { const [h = 0, m = 0] = t.split(":").map(Number); return h * 60 + m; };
+
 
 
 export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -14,6 +16,7 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
   const [busy, setBusy] = useState(false);
   const clients = useStore((s) => s.clients);
   const services = useStore((s) => s.services);
+  const appointments = useStore((s) => s.appointments);
   const [step, setStep] = useState(1);
   const [q, setQ] = useState("");
   const [clientId, setClientId] = useState<string | null>(null);
@@ -46,6 +49,17 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
     if (!service) return toast.error("Escolha um serviço.");
     if (step === 1) return setStep(2);
     if (!date || !time) return toast.error("Informe data e horário.");
+    const usedBarber = barber || user?.name || "";
+    const start = toMin(time);
+    const end = start + service.minutes;
+    const clash = appointments.some((a) => {
+      if (a.barber !== usedBarber || a.date !== date) return false;
+      const s = services.find((x) => x.id === a.serviceId);
+      const aStart = toMin(a.start);
+      const aEnd = aStart + (s?.minutes ?? 30);
+      return start < aEnd && aStart < end;
+    });
+    if (clash) return toast.error(`${usedBarber} já tem horário marcado nesse período. Escolha outro horário.`);
     setBusy(true);
     try {
       await setState((s) => ({ ...s, appointments: [...s.appointments, { id: uid(), clientId, serviceId, barber: barber || user?.name || "", date, start: time, status: "confirmado", price: finalPrice }] }));

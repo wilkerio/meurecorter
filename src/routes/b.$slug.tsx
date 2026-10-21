@@ -14,7 +14,7 @@ export const Route = createFileRoute("/b/$slug")({
 });
 
 type Profile = Tables<"public_profiles">;
-type Service = { id: string; name: string; minutes: number; price: number };
+type Service = { id: string; name: string; minutes: number; price: number; image?: string };
 
 function PublicProfile() {
   const { slug } = Route.useParams();
@@ -35,7 +35,7 @@ function PublicProfile() {
 
   const services = (profile.services as unknown as Service[]) ?? [];
   const barbers = (profile.barbers as unknown as string[]) ?? [];
-  const photos = (profile.photos as unknown as string[]) ?? [];
+  const photos = ((profile.photos as unknown as (string | { url: string; label?: string })[]) ?? []).map((p) => (typeof p === "string" ? { url: p } : p));
   const days = (profile.days as unknown as string[]) ?? [];
 
   return (
@@ -70,7 +70,14 @@ function PublicProfile() {
         {photos.length > 0 && (
           <section className="mt-5 rounded-2xl border bg-card p-5">
             <h2 className="mb-3 font-bold">Nosso trabalho</h2>
-            <div className="grid grid-cols-3 gap-2">{photos.map((p) => <img key={p} src={p} alt="Trabalho da barbearia" className="aspect-square rounded-lg object-cover ring-1 ring-border transition-transform hover:scale-[1.03]" loading="lazy" />)}</div>
+            <div className="grid grid-cols-3 gap-3">
+              {photos.map((p) => (
+                <div key={p.url}>
+                  <img src={p.url} alt={p.label || "Trabalho da barbearia"} className="aspect-square w-full rounded-lg object-cover ring-1 ring-border transition-transform hover:scale-[1.03]" loading="lazy" />
+                  {p.label && <p className="mt-1 truncate text-center text-xs text-muted-foreground">{p.label}</p>}
+                </div>
+              ))}
+            </div>
           </section>
         )}
 

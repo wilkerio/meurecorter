@@ -3,7 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import type { User as AuthUser } from "@supabase/supabase-js";
 import type { Json } from "@/integrations/supabase/types";
 
-export type Service = { id: string; name: string; minutes: number; price: number };
+export type Service = { id: string; name: string; minutes: number; price: number; image?: string };
+export type ShopPhoto = { url: string; label?: string };
+export const normalizePhoto = (p: string | ShopPhoto): ShopPhoto => (typeof p === "string" ? { url: p } : p);
 export type PlanStatus = "em_dia" | "atrasado" | "limite";
 export type Client = {
   id: string;
@@ -45,7 +47,7 @@ export type User = {
   whatsapp: string;
   mode: "solo" | "team";
   onboarded: boolean;
-  shop: { name: string; address: string; days: string[]; open: string; close: string; lunchStart?: string; lunchEnd?: string; photos?: string[] };
+  shop: { name: string; address: string; days: string[]; open: string; close: string; lunchStart?: string; lunchEnd?: string; photos?: ShopPhoto[] };
   pix: { type: string; key: string };
 };
 export type State = {
@@ -131,7 +133,8 @@ export async function hydrateStore(force = false) {
       if (currentEpoch !== generation || pending > 0) return;
       const saved = row.data as unknown as { user?: User; services?: Service[]; clients?: Client[]; appointments?: Appointment[]; expenses?: Expense[]; payments?: Payment[]; goals?: Goal[]; clubPlans?: ClubPlan[]; barbers?: Barber[] };
       revision = row.revision;
-      const next = { ...empty, ready: true, sessionEmail: user.email || "", users: [{ ...(saved.user || makeUser(user)), email: user.email || "" }], services: saved.services || [], clients: saved.clients || [], appointments: saved.appointments || [], expenses: saved.expenses || [], payments: saved.payments || [], goals: saved.goals || [], clubPlans: saved.clubPlans || defaultClubPlans, barbers: saved.barbers || [] };
+      const savedUser = saved.user || makeUser(user);
+      const next = { ...empty, ready: true, sessionEmail: user.email || "", users: [{ ...savedUser, email: user.email || "", shop: { ...savedUser.shop, photos: (savedUser.shop.photos ?? []).map(normalizePhoto) } }], services: saved.services || [], clients: saved.clients || [], appointments: saved.appointments || [], expenses: saved.expenses || [], payments: saved.payments || [], goals: saved.goals || [], clubPlans: saved.clubPlans || defaultClubPlans, barbers: saved.barbers || [] };
       publish(next);
       void syncPublicProfile(user.id, next);
     } catch {

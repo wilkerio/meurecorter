@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Store, Copy, Share2, Image as ImageIcon, Plus, X, Phone, Wallet, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Field, GoldButton, OutlineButton } from "@/components/recorte/ui";
-import { brl, setState, slugify, todayISO, uid, useStore, useUser, type Barber } from "@/lib/store";
+import { brl, setState, slugify, todayISO, uid, useStore, useUser, type Barber, type ShopPhoto } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -43,14 +43,14 @@ function MeuTrabalho() {
     if (!authUser) { toast.error("Sessão expirada. Entre novamente."); return; }
     setUploading(true);
     try {
-      const uploaded: string[] = [];
+      const uploaded: ShopPhoto[] = [];
       for (const file of Array.from(files)) {
         if (file.size > MAX_PHOTO_MB * 1024 * 1024) { toast.error(`${file.name} passa de ${MAX_PHOTO_MB}MB.`); continue; }
         const ext = file.name.split(".").pop() || "jpg";
         const path = `${authUser.id}/${uid()}.${ext}`;
         const { error } = await supabase.storage.from("portfolio").upload(path, file, { contentType: file.type });
         if (error) { toast.error(`Não foi possível enviar ${file.name}.`); continue; }
-        uploaded.push(supabase.storage.from("portfolio").getPublicUrl(path).data.publicUrl);
+        uploaded.push({ url: supabase.storage.from("portfolio").getPublicUrl(path).data.publicUrl });
       }
       if (uploaded.length > 0) {
         await setState((s) => ({ ...s, users: s.users.map((u) => ({ ...u, shop: { ...u.shop, photos: [...(u.shop.photos ?? []), ...uploaded] } })) }));
@@ -64,9 +64,14 @@ function MeuTrabalho() {
     try {
       const path = url.split("/portfolio/")[1];
       if (path) await supabase.storage.from("portfolio").remove([decodeURIComponent(path)]);
-      await setState((s) => ({ ...s, users: s.users.map((u) => ({ ...u, shop: { ...u.shop, photos: (u.shop.photos ?? []).filter((p) => p !== url) } })) }));
+      await setState((s) => ({ ...s, users: s.users.map((u) => ({ ...u, shop: { ...u.shop, photos: (u.shop.photos ?? []).filter((p) => p.url !== url) } })) }));
       toast.success("Foto removida.");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível remover."); }
+  };
+
+  const renamePhoto = async (url: string, label: string) => {
+    try { await setState((s) => ({ ...s, users: s.users.map((u) => ({ ...u, shop: { ...u.shop, photos: (u.shop.photos ?? []).map((p) => (p.url === url ? { ...p, ...(label.trim() ? { label: label.trim() } : {}) } : p)) } })) })); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar o nome."); }
   };
 
   const copyLink = async () => {
@@ -127,14 +132,22 @@ function MeuTrabalho() {
                 <p className="text-sm">Mostre fotos dos seus cortes pros clientes. Toque pra adicionar.</p>
               </button>
             ) : (
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {photos.map((url) => (
-                  <div key={url} className="group relative aspect-square overflow-hidden rounded-lg bg-muted">
-                    <img src={url} alt="Trabalho da barbearia" className="h-full w-full object-cover" loading="lazy" />
-                    <button onClick={() => void removePhoto(url)} aria-label="Remover foto" className="absolute top-1 right-1 rounded-full bg-ink/80 p-1 text-ink-foreground opacity-0 transition-opacity group-hover:opacity-100"><X className="h-3 w-3" /></button>
+              <div className="mt-3 grid grid-cols-3 gap-3">
+                {photos.map((p) => (
+                  <div key={p.url} className="group">
+                    <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
+                      <img src={p.url} alt={p.label || "Trabalho da barbearia"} className="h-full w-full object-cover" loading="lazy" />
+                      <button onClick={() => void removePhoto(p.url)} aria-label="Remover foto" className="absolute top-1 right-1 rounded-full bg-ink/80 p-1 text-ink-foreground opacity-0 transition-opacity group-hover:opacity-100"><X className="h-3 w-3" /></button>
+                    </div>
+                    <input
+                      defaultValue={p.label ?? ""}
+                      onBlur={(e) => { if (e.target.value !== (p.label ?? "")) void renamePhoto(p.url, e.target.value); }}
+                      placeholder="Ex.: Degradê"
+                      className="mt-1 w-full rounded-md border border-transparent bg-transparent px-1 py-0.5 text-center text-xs outline-none placeholder:text-muted-foreground/60 hover:border-border focus:border-gold focus:bg-card"
+                    />
                   </div>
                 ))}
-                <button onClick={() => fileInput.current?.click()} disabled={uploading} className="flex aspect-square items-center justify-center rounded-lg border border-dashed text-muted-foreground hover:border-foreground/40 disabled:opacity-60"><Plus className="h-5 w-5" /></button>
+                <button onClick={() => fileInput.current?.click()} disabled={uploading} className="flex aspect-square items-center justify-center self-start rounded-lg border border-dashed text-muted-foreground hover:border-foreground/40 disabled:opacity-60"><Plus className="h-5 w-5" /></button>
               </div>
             )}
             <button onClick={shareLink} className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-gold"><Share2 className="h-4 w-4" />Compartilhar meu link</button>
