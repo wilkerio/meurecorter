@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, X, AlertCircle, Target, Search } from "lucide-react";
+import { Plus, X, AlertCircle, Target, Search, Wallet, TrendingDown, TrendingUp, Banknote, CreditCard, Landmark, HandCoins, ArrowUpRight, QrCode as QrCodeIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Field, GoldButton } from "@/components/recorte/ui";
 import { brl, setState, todayISO, uid, useStore, type Client, type PaymentMethod } from "@/lib/store";
@@ -22,6 +22,7 @@ const METHODS: { v: PaymentMethod; label: string }[] = [
   { v: "fiado", label: "Fiado" },
 ];
 const methodLabel = (m: PaymentMethod) => METHODS.find((x) => x.v === m)?.label ?? m;
+const METHOD_ICON: Record<PaymentMethod, typeof Banknote> = { pix: QrCodeIcon, credito: CreditCard, debito: Landmark, dinheiro: Banknote, fiado: HandCoins };
 const monthKey = () => todayISO().slice(0, 7);
 
 const rangeStart = (period: Period) => {
@@ -117,9 +118,22 @@ function Financeiro() {
       </header>
 
       <div className="mt-5 grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Entradas</p><p className="text-2xl font-bold">{brl(income)}</p></div>
-        <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Despesas</p><p className="text-2xl font-bold">{brl(spent)}</p></div>
-        <div className="rounded-2xl bg-ink p-5 text-ink-foreground"><p className="text-sm text-ink-muted">Lucro estimado</p><p className="text-2xl font-bold text-gold">{brl(profit)}</p></div>
+        <div className="rounded-2xl border bg-card p-5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-success/15 text-success"><TrendingUp className="h-4 w-4" /></span>
+          <p className="mt-3 text-sm text-muted-foreground">Entradas</p>
+          <p className="font-display text-2xl font-bold tracking-tight">{brl(income)}</p>
+        </div>
+        <div className="rounded-2xl border bg-card p-5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10 text-destructive"><TrendingDown className="h-4 w-4" /></span>
+          <p className="mt-3 text-sm text-muted-foreground">Despesas</p>
+          <p className="font-display text-2xl font-bold tracking-tight">{brl(spent)}</p>
+        </div>
+        <div className="relative overflow-hidden rounded-2xl bg-ink p-5 text-ink-foreground">
+          <div className="gold-line absolute top-4 right-0 h-px w-2/3 -rotate-6 opacity-60" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 text-gold"><Wallet className="h-4 w-4" /></span>
+          <p className="mt-3 text-sm text-ink-muted">Lucro estimado</p>
+          <p className="font-display text-2xl font-bold tracking-tight text-gold">{brl(profit)}</p>
+        </div>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-3">
@@ -192,10 +206,17 @@ function Financeiro() {
         <h2 className="mb-3 font-bold">Formas de recebimento</h2>
         {methodTotal === 0 ? <p className="text-sm text-muted-foreground">Nenhum recebimento manual registrado no período. Use "Registrar recebimento" abaixo.</p> : (
           <>
-            <div className="grid gap-3 sm:grid-cols-4">
-              {methodBreakdown.map((m) => (
-                <div key={m.v} className="rounded-xl bg-muted p-3"><p className="text-xs text-muted-foreground">{m.label}</p><p className="font-bold">{brl(m.total)}</p></div>
-              ))}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {methodBreakdown.map((m) => {
+                const Icon = METHOD_ICON[m.v];
+                return (
+                  <div key={m.v} className="rounded-xl bg-muted p-3">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-card text-foreground"><Icon className="h-4 w-4" /></span>
+                    <p className="mt-2 text-xs text-muted-foreground">{m.label}</p>
+                    <p className="font-bold">{brl(m.total)}</p>
+                  </div>
+                );
+              })}
             </div>
             <p className="mt-3 text-sm text-muted-foreground">Crédito + Débito: <b className="text-foreground">{brl(cardTotal)}</b></p>
           </>
@@ -203,32 +224,37 @@ function Financeiro() {
       </section>
 
       {pendingPix.length > 0 && (
-        <button onClick={() => setPixOpen(true)} className="mt-4 flex w-full items-center justify-between rounded-xl bg-warning/20 px-4 py-3 text-left text-sm">
-          <span className="flex items-center gap-2 font-semibold"><AlertCircle className="h-4 w-4" />{pendingPix.length} Pix pra confirmar · {brl(pendingTotal)}</span>
-          <span className="font-bold underline">Confirmar →</span>
+        <button onClick={() => setPixOpen(true)} className="mt-4 flex w-full items-center justify-between rounded-xl bg-warning/15 px-4 py-3 text-left text-sm ring-1 ring-warning/30">
+          <span className="flex items-center gap-3 font-semibold"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-warning/25"><AlertCircle className="h-4 w-4" /></span>{pendingPix.length} Pix pra confirmar · {brl(pendingTotal)}</span>
+          <span className="flex shrink-0 items-center gap-1 font-bold underline">Confirmar<ArrowUpRight className="h-3.5 w-3.5" /></span>
         </button>
       )}
 
       <Link to="/financeiro/a-receber" className="mt-4 flex items-center justify-between rounded-2xl border bg-card p-5">
-        <div><p className="text-sm text-muted-foreground">A receber</p><p className="text-xl font-bold">{brl(pendingTotal)}</p><p className="text-xs text-muted-foreground">{pendingClients} cliente(s)</p></div>
-        <span className="text-sm font-semibold underline">Ver detalhes →</span>
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted"><HandCoins className="h-4 w-4" /></span>
+          <div><p className="text-sm text-muted-foreground">A receber</p><p className="text-xl font-bold">{brl(pendingTotal)}</p><p className="text-xs text-muted-foreground">{pendingClients} cliente(s)</p></div>
+        </div>
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold underline">Ver detalhes<ArrowUpRight className="h-3.5 w-3.5" /></span>
       </Link>
 
       <section className="mt-6 rounded-2xl border bg-card p-5">
         <h2 className="mb-3 font-bold">Últimas movimentações</h2>
         {moves.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">Nenhuma movimentação neste período.</p> : (
-          <table className="w-full text-sm">
-            <thead className="hidden text-left text-xs text-muted-foreground md:table-header-group"><tr><th className="py-2">Data</th><th>Movimentação</th><th className="text-right">Valor</th></tr></thead>
-            <tbody>
-              {moves.map((m) => (
-                <tr key={m.id} className="border-t">
-                  <td className="py-2 text-muted-foreground">{m.date.split("-").reverse().slice(0, 2).join("/")}</td>
-                  <td>{m.label}</td>
-                  <td className={cn("text-right font-semibold", m.kind === "in" ? "text-success" : "text-destructive")}>{m.kind === "in" ? "+" : "−"}{brl(Math.abs(m.amount))}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="divide-y">
+            {moves.map((m) => (
+              <li key={m.id} className="flex items-center gap-3 py-2.5 text-sm">
+                <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full", m.kind === "in" ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive")}>
+                  {m.kind === "in" ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{m.label}</span>
+                  <span className="text-xs text-muted-foreground">{m.date.split("-").reverse().slice(0, 2).join("/")}</span>
+                </span>
+                <b className={cn("shrink-0", m.kind === "in" ? "text-success" : "text-destructive")}>{m.kind === "in" ? "+" : "−"}{brl(Math.abs(m.amount))}</b>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
