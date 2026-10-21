@@ -15,7 +15,6 @@ import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated.agenda'
-import { Route as AuthenticatedClubeRouteImport } from './routes/_authenticated.clube'
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated.configuracoes'
 import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authenticated.financeiro'
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated.inicio'
@@ -23,6 +22,9 @@ import { Route as AuthenticatedMeuTrabalhoRouteImport } from './routes/_authenti
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated.onboarding'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated.clientes.index'
 import { Route as AuthenticatedClientesIdRouteImport } from './routes/_authenticated.clientes.$id'
+import { Route as AuthenticatedClubeIndexRouteImport } from './routes/_authenticated.clube.index'
+import { Route as AuthenticatedClubeIdRouteImport } from './routes/_authenticated.clube.$id'
+import { Route as AuthenticatedClubePlanosRouteImport } from './routes/_authenticated.clube.planos'
 import { Route as AuthenticatedFinanceiroAReceberRouteImport } from './routes/_authenticated.financeiro.a-receber'
 
 const IndexRoute = IndexRouteImport.update({
@@ -52,11 +54,6 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
   id: '/agenda',
   path: '/agenda',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedClubeRoute = AuthenticatedClubeRouteImport.update({
-  id: '/clube',
-  path: '/clube',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedConfiguracoesRoute =
@@ -97,6 +94,22 @@ const AuthenticatedClientesIdRoute = AuthenticatedClientesIdRouteImport.update({
   path: '/clientes/$id',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedClubeIndexRoute = AuthenticatedClubeIndexRouteImport.update({
+  id: '/clube/',
+  path: '/clube/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedClubeIdRoute = AuthenticatedClubeIdRouteImport.update({
+  id: '/clube/$id',
+  path: '/clube/$id',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedClubePlanosRoute =
+  AuthenticatedClubePlanosRouteImport.update({
+    id: '/clube/planos',
+    path: '/clube/planos',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedFinanceiroAReceberRoute =
   AuthenticatedFinanceiroAReceberRouteImport.update({
     id: '/a-receber',
@@ -110,15 +123,17 @@ export interface FileRoutesByFullPath {
   '/esqueci-senha': typeof EsqueciSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/agenda': typeof AuthenticatedAgendaRoute
-  '/clube': typeof AuthenticatedClubeRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/financeiro': typeof AuthenticatedFinanceiroRouteWithChildren
   '/inicio': typeof AuthenticatedInicioRoute
   '/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/clube/$id': typeof AuthenticatedClubeIdRoute
+  '/clube/planos': typeof AuthenticatedClubePlanosRoute
   '/financeiro/a-receber': typeof AuthenticatedFinanceiroAReceberRoute
   '/clientes/': typeof AuthenticatedClientesIndexRoute
+  '/clube/': typeof AuthenticatedClubeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -126,15 +141,17 @@ export interface FileRoutesByTo {
   '/esqueci-senha': typeof EsqueciSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/agenda': typeof AuthenticatedAgendaRoute
-  '/clube': typeof AuthenticatedClubeRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/financeiro': typeof AuthenticatedFinanceiroRouteWithChildren
   '/inicio': typeof AuthenticatedInicioRoute
   '/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/clube/$id': typeof AuthenticatedClubeIdRoute
+  '/clube/planos': typeof AuthenticatedClubePlanosRoute
   '/financeiro/a-receber': typeof AuthenticatedFinanceiroAReceberRoute
   '/clientes': typeof AuthenticatedClientesIndexRoute
+  '/clube': typeof AuthenticatedClubeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -144,15 +161,17 @@ export interface FileRoutesById {
   '/esqueci-senha': typeof EsqueciSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
-  '/_authenticated/clube': typeof AuthenticatedClubeRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/_authenticated/financeiro': typeof AuthenticatedFinanceiroRouteWithChildren
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/_authenticated/clube/$id': typeof AuthenticatedClubeIdRoute
+  '/_authenticated/clube/planos': typeof AuthenticatedClubePlanosRoute
   '/_authenticated/financeiro/a-receber': typeof AuthenticatedFinanceiroAReceberRoute
   '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
+  '/_authenticated/clube/': typeof AuthenticatedClubeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -162,15 +181,17 @@ export interface FileRouteTypes {
     | '/esqueci-senha'
     | '/reset-password'
     | '/agenda'
-    | '/clube'
     | '/configuracoes'
     | '/financeiro'
     | '/inicio'
     | '/meu-trabalho'
     | '/onboarding'
     | '/clientes/$id'
+    | '/clube/$id'
+    | '/clube/planos'
     | '/financeiro/a-receber'
     | '/clientes/'
+    | '/clube/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -178,15 +199,17 @@ export interface FileRouteTypes {
     | '/esqueci-senha'
     | '/reset-password'
     | '/agenda'
-    | '/clube'
     | '/configuracoes'
     | '/financeiro'
     | '/inicio'
     | '/meu-trabalho'
     | '/onboarding'
     | '/clientes/$id'
+    | '/clube/$id'
+    | '/clube/planos'
     | '/financeiro/a-receber'
     | '/clientes'
+    | '/clube'
   id:
     | '__root__'
     | '/'
@@ -195,15 +218,17 @@ export interface FileRouteTypes {
     | '/esqueci-senha'
     | '/reset-password'
     | '/_authenticated/agenda'
-    | '/_authenticated/clube'
     | '/_authenticated/configuracoes'
     | '/_authenticated/financeiro'
     | '/_authenticated/inicio'
     | '/_authenticated/meu-trabalho'
     | '/_authenticated/onboarding'
     | '/_authenticated/clientes/$id'
+    | '/_authenticated/clube/$id'
+    | '/_authenticated/clube/planos'
     | '/_authenticated/financeiro/a-receber'
     | '/_authenticated/clientes/'
+    | '/_authenticated/clube/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -258,13 +283,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAgendaRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/clube': {
-      id: '/_authenticated/clube'
-      path: '/clube'
-      fullPath: '/clube'
-      preLoaderRoute: typeof AuthenticatedClubeRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/configuracoes': {
       id: '/_authenticated/configuracoes'
       path: '/configuracoes'
@@ -314,6 +332,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClientesIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/clube/': {
+      id: '/_authenticated/clube/'
+      path: '/clube'
+      fullPath: '/clube/'
+      preLoaderRoute: typeof AuthenticatedClubeIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/clube/$id': {
+      id: '/_authenticated/clube/$id'
+      path: '/clube/$id'
+      fullPath: '/clube/$id'
+      preLoaderRoute: typeof AuthenticatedClubeIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/clube/planos': {
+      id: '/_authenticated/clube/planos'
+      path: '/clube/planos'
+      fullPath: '/clube/planos'
+      preLoaderRoute: typeof AuthenticatedClubePlanosRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/financeiro/a-receber': {
       id: '/_authenticated/financeiro/a-receber'
       path: '/a-receber'
@@ -340,26 +379,30 @@ const AuthenticatedFinanceiroRouteWithChildren =
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
-  AuthenticatedClubeRoute: typeof AuthenticatedClubeRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
   AuthenticatedFinanceiroRoute: typeof AuthenticatedFinanceiroRouteWithChildren
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedMeuTrabalhoRoute: typeof AuthenticatedMeuTrabalhoRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedClientesIdRoute: typeof AuthenticatedClientesIdRoute
+  AuthenticatedClubeIdRoute: typeof AuthenticatedClubeIdRoute
+  AuthenticatedClubePlanosRoute: typeof AuthenticatedClubePlanosRoute
   AuthenticatedClientesIndexRoute: typeof AuthenticatedClientesIndexRoute
+  AuthenticatedClubeIndexRoute: typeof AuthenticatedClubeIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
-  AuthenticatedClubeRoute: AuthenticatedClubeRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
   AuthenticatedFinanceiroRoute: AuthenticatedFinanceiroRouteWithChildren,
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
   AuthenticatedMeuTrabalhoRoute: AuthenticatedMeuTrabalhoRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedClientesIdRoute: AuthenticatedClientesIdRoute,
+  AuthenticatedClubeIdRoute: AuthenticatedClubeIdRoute,
+  AuthenticatedClubePlanosRoute: AuthenticatedClubePlanosRoute,
   AuthenticatedClientesIndexRoute: AuthenticatedClientesIndexRoute,
+  AuthenticatedClubeIndexRoute: AuthenticatedClubeIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

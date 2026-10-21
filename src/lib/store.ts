@@ -15,8 +15,14 @@ export type Client = {
   cutsTotal: number;
   lastVisit?: string;
   notes?: string;
+  planId?: string;
+  renewDay?: number;
 };
+export type ClubPlan = { id: string; name: string; price: number; cutsLimit: number | null; serviceIds: string[]; benefits?: string };
 export type Expense = { id: string; date: string; amount: number; description: string; category: string; recurring?: boolean };
+export type PaymentMethod = "pix" | "credito" | "debito" | "dinheiro" | "fiado";
+export type Payment = { id: string; date: string; clientId: string; amount: number; method: PaymentMethod; note?: string };
+export type Goal = { month: string; amount: number };
 export type ApptStatus = "concluido" | "confirmado" | "pix_pendente";
 export type Appointment = {
   id: string;
@@ -46,6 +52,9 @@ export type State = {
   clients: Client[];
   appointments: Appointment[];
   expenses: Expense[];
+  payments: Payment[];
+  goals: Goal[];
+  clubPlans: ClubPlan[];
 };
 
 export const todayISO = () => {
@@ -60,7 +69,11 @@ export const defaultServices: Service[] = [
   { id: "s3", name: "Corte e barba", minutes: 50, price: 60 },
   { id: "s4", name: "Sobrancelha", minutes: 10, price: 15 },
 ];
-const empty: State = { ready: false, error: null, users: [], sessionEmail: null, services: [], clients: [], appointments: [], expenses: [] };
+export const defaultClubPlans: ClubPlan[] = [
+  { id: "p1", name: "Plano 4 cortes", price: 89, cutsLimit: 4, serviceIds: ["s1"], benefits: "Corte toda semana · prioridade na agenda" },
+  { id: "p2", name: "Plano ilimitado", price: 129, cutsLimit: null, serviceIds: ["s1", "s2", "s3"], benefits: "Cortes e barba sem limite · prioridade na agenda" },
+];
+const empty: State = { ready: false, error: null, users: [], sessionEmail: null, services: [], clients: [], appointments: [], expenses: [], payments: [], goals: [], clubPlans: [] };
 let state: State = empty;
 let ownerId: string | null = null;
 let revision = 0;
@@ -80,7 +93,7 @@ function makeUser(auth: AuthUser): User {
   };
 }
 function payload(s: State): Json {
-  return JSON.parse(JSON.stringify({ user: s.users[0], services: s.services, clients: s.clients, appointments: s.appointments, expenses: s.expenses }));
+  return JSON.parse(JSON.stringify({ user: s.users[0], services: s.services, clients: s.clients, appointments: s.appointments, expenses: s.expenses, payments: s.payments, goals: s.goals, clubPlans: s.clubPlans }));
 }
 export async function hydrateStore(force = false) {
   if (loading) return loading;
@@ -102,7 +115,7 @@ export async function hydrateStore(force = false) {
       let { data: row, error: readError } = await supabase.from("recorte_workspaces").select("data, revision").eq("owner_id", user.id).maybeSingle();
       if (readError) throw readError;
       if (!row) {
-        const initial: State = { ...empty, ready: true, sessionEmail: user.email || "", users: [makeUser(user)] };
+        const initial: State = { ...empty, ready: true, sessionEmail: user.email || "", users: [makeUser(user)], clubPlans: defaultClubPlans };
         const { error: insertError } = await supabase.from("recorte_workspaces").upsert({ owner_id: user.id, data: payload(initial) }, { onConflict: "owner_id", ignoreDuplicates: true });
         if (insertError) throw insertError;
         const result = await supabase.from("recorte_workspaces").select("data, revision").eq("owner_id", user.id).single();
@@ -110,9 +123,9 @@ export async function hydrateStore(force = false) {
         row = result.data;
       }
       if (currentEpoch !== generation || pending > 0) return;
-      const saved = row.data as unknown as { user?: User; services?: Service[]; clients?: Client[]; appointments?: Appointment[]; expenses?: Expense[] };
+      const saved = row.data as unknown as { user?: User; services?: Service[]; clients?: Client[]; appointments?: Appointment[]; expenses?: Expense[]; payments?: Payment[]; goals?: Goal[]; clubPlans?: ClubPlan[] };
       revision = row.revision;
-      publish({ ...empty, ready: true, sessionEmail: user.email || "", users: [{ ...(saved.user || makeUser(user)), email: user.email || "" }], services: saved.services || [], clients: saved.clients || [], appointments: saved.appointments || [], expenses: saved.expenses || [] });
+      publish({ ...empty, ready: true, sessionEmail: user.email || "", users: [{ ...(saved.user || makeUser(user)), email: user.email || "" }], services: saved.services || [], clients: saved.clients || [], appointments: saved.appointments || [], expenses: saved.expenses || [], payments: saved.payments || [], goals: saved.goals || [], clubPlans: saved.clubPlans || defaultClubPlans });
     } catch {
       publish({ ...state, ready: true, error: "Não foi possível carregar seus dados. Tente novamente." });
     }

@@ -2,8 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft, MessageCircle, Plus } from "lucide-react";
 import { openNovoHorario } from "./_authenticated";
 import { Avatar, StatusPill } from "@/components/recorte/ui";
-import { toast } from "sonner";
-import { brl, setState, useStore } from "@/lib/store";
+import { brl, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/_authenticated/clientes/$id")({
   head: () => ({ meta: [{ title: "Ficha do cliente — Recorte" }, { name: "description", content: "Histórico, plano e preferências do cliente." }, { property: "og:title", content: "Ficha do cliente — Recorte" }, { property: "og:description", content: "Histórico, plano e preferências do cliente." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -36,7 +35,7 @@ function Ficha() {
           <p className="text-sm text-ink-muted">{c.club ? "Plano 4 cortes" : "Plano"}</p>
           <p className="text-xl font-bold">{c.club ? `${c.cutsUsed} de ${c.cutsTotal} cortes usados` : "Sem plano"}</p>
           {c.club && <div className="mt-3 h-1.5 rounded-full bg-sidebar-accent"><div className="h-full rounded-full bg-gold" style={{ width: `${(c.cutsUsed / c.cutsTotal) * 100}%` }} /></div>}
-          {!c.club && <button onClick={() => void setState((s) => ({ ...s, clients: s.clients.map((x) => (x.id === id ? { ...x, club: true, status: "em_dia", cutsTotal: 4 } : x)) })).catch((e) => toast.error(e.message))} className="mt-3 rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground">Adicionar ao Clube</button>}
+          {!c.club && <Link to="/clube" className="mt-3 inline-block rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground">Adicionar ao Clube</Link>}
         </div>
         <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Último atendimento</p><p className="text-xl font-bold">{c.lastVisit ?? "—"}</p></div>
         <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Preferências</p><p className="text-sm font-semibold">{c.notes ?? "Nenhuma anotação"}</p></div>
