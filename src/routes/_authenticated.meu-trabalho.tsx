@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Store, Copy, Share2, Image as ImageIcon, Plus, X, Phone, Wallet, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Field, GoldButton, OutlineButton } from "@/components/recorte/ui";
-import { brl, setState, todayISO, uid, useStore, useUser, type Barber } from "@/lib/store";
+import { brl, setState, slugify, todayISO, uid, useStore, useUser, type Barber } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +15,6 @@ export const Route = createFileRoute("/_authenticated/meu-trabalho")({
 });
 
 const TABS = ["Perfil público", "Barbeiros"] as const;
-const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "barbearia";
 
 function MeuTrabalho() {
   const user = useUser();
@@ -23,9 +22,19 @@ function MeuTrabalho() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Perfil público");
   const [newBarberOpen, setNewBarberOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [slug, setSlug] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user: authUser } }) => {
+      if (!authUser) return;
+      supabase.from("public_profiles").select("slug").eq("owner_id", authUser.id).maybeSingle().then(({ data }) => {
+        setSlug(data?.slug ?? `${slugify(user?.shop.name || user?.name || "barbearia")}-${authUser.id.slice(0, 6)}`);
+      });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   if (!user) return null;
-  const link = `${typeof window !== "undefined" ? window.location.origin : "meurecorte.com.br"}/b/${slugify(user.shop.name || user.name)}`;
+  const link = `${typeof window !== "undefined" ? window.location.origin : "meurecorte.com.br"}/b/${slug ?? "…"}`;
   const photos = user.shop.photos ?? [];
 
   const addPhotos = async (files: FileList | null) => {
@@ -93,7 +102,7 @@ function MeuTrabalho() {
                 <p className="flex-1 truncate rounded-lg bg-muted px-3 py-2 text-sm">{link}</p>
                 <button onClick={copyLink} className="flex h-9 shrink-0 items-center gap-1 rounded-lg border-2 border-foreground px-3 text-sm font-semibold"><Copy className="h-4 w-4" />Copiar</button>
               </div>
-              <button onClick={() => toast("Página pública chega em breve.")} className="mt-3 h-10 w-full rounded-lg border-2 border-foreground text-sm font-semibold">Ver como cliente</button>
+              <a href={link} target="_blank" rel="noreferrer" className="mt-3 block h-10 w-full rounded-lg border-2 border-foreground py-2.5 text-center text-sm font-semibold">Ver como cliente</a>
             </section>
 
             <section className="rounded-2xl border bg-card p-5">

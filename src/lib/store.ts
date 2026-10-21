@@ -138,6 +138,21 @@ export async function hydrateStore(force = false) {
   })().finally(() => { loading = null; });
   return loading;
 }
+export const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "barbearia";
+async function syncPublicProfile(owner: string, s: State) {
+  const u = s.users[0];
+  if (!u) return;
+  try {
+    const payload = {
+      name: u.shop.name, address: u.shop.address, days: u.shop.days, open: u.shop.open, close: u.shop.close,
+      services: s.services as unknown as Json, barbers: s.barbers.map((b) => b.name) as unknown as Json, photos: (u.shop.photos ?? []) as unknown as Json,
+      pix_type: u.pix.type, pix_key: u.pix.key, updated_at: new Date().toISOString(),
+    };
+    const { data: existing } = await supabase.from("public_profiles").select("slug").eq("owner_id", owner).maybeSingle();
+    if (existing) await supabase.from("public_profiles").update(payload).eq("owner_id", owner);
+    else await supabase.from("public_profiles").insert({ owner_id: owner, slug: `${slugify(u.shop.name || u.name)}-${owner.slice(0, 6)}`, ...payload });
+  } catch { /* best-effort: public profile sync must never break the main save */ }
+}
 export function clearStore() { generation++; ownerId = null; revision = 0; publish({ ...empty, ready: true }); }
 export function setState(fn: (s: State) => State): Promise<void> {
   const owner = ownerId;
@@ -152,6 +167,7 @@ export function setState(fn: (s: State) => State): Promise<void> {
     if (epoch !== generation) return;
     revision = data.revision;
     publish({ ...next, error: null });
+    void syncPublicProfile(owner, next);
   });
   queue = operation.catch(() => {});
   return operation.finally(() => { pending--; });

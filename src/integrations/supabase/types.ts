@@ -35,12 +35,108 @@ export type Database = {
         }
         Relationships: []
       }
+      public_profiles: {
+        Row: {
+          owner_id: string
+          slug: string
+          name: string
+          address: string
+          days: Json
+          open: string
+          close: string
+          services: Json
+          barbers: Json
+          photos: Json
+          pix_type: string
+          pix_key: string
+          updated_at: string
+        }
+        Insert: {
+          owner_id: string
+          slug: string
+          name?: string
+          address?: string
+          days?: Json
+          open?: string
+          close?: string
+          services?: Json
+          barbers?: Json
+          photos?: Json
+          pix_type?: string
+          pix_key?: string
+          updated_at?: string
+        }
+        Update: {
+          owner_id?: string
+          slug?: string
+          name?: string
+          address?: string
+          days?: Json
+          open?: string
+          close?: string
+          services?: Json
+          barbers?: Json
+          photos?: Json
+          pix_type?: string
+          pix_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      booking_requests: {
+        Row: {
+          id: string
+          owner_id: string
+          client_name: string
+          client_phone: string
+          service_id: string | null
+          service_name: string
+          barber: string | null
+          date: string
+          start: string
+          amount: number
+          status: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          owner_id: string
+          client_name: string
+          client_phone: string
+          service_id?: string | null
+          service_name: string
+          barber?: string | null
+          date: string
+          start: string
+          amount?: number
+          status?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          owner_id?: string
+          client_name?: string
+          client_phone?: string
+          service_id?: string | null
+          service_name?: string
+          barber?: string | null
+          date?: string
+          start?: string
+          amount?: number
+          status?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_member_portal: {
+        Args: { p_slug: string; p_phone: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

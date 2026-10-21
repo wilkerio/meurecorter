@@ -20,7 +20,10 @@ import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authentic
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated.inicio'
 import { Route as AuthenticatedMeuTrabalhoRouteImport } from './routes/_authenticated.meu-trabalho'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated.onboarding'
+import { Route as AuthenticatedPedidosRouteImport } from './routes/_authenticated.pedidos'
 import { Route as AuthenticatedServicosRouteImport } from './routes/_authenticated.servicos'
+import { Route as BSlugRouteImport } from './routes/b.$slug'
+import { Route as PortalSlugRouteImport } from './routes/portal.$slug'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated.clientes.index'
 import { Route as AuthenticatedClientesIdRouteImport } from './routes/_authenticated.clientes.$id'
 import { Route as AuthenticatedClubeIndexRouteImport } from './routes/_authenticated.clube.index'
@@ -84,10 +87,25 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedPedidosRoute = AuthenticatedPedidosRouteImport.update({
+  id: '/pedidos',
+  path: '/pedidos',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedServicosRoute = AuthenticatedServicosRouteImport.update({
   id: '/servicos',
   path: '/servicos',
   getParentRoute: () => AuthenticatedRoute,
+} as any)
+const BSlugRoute = BSlugRouteImport.update({
+  id: '/b/$slug',
+  path: '/b/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalSlugRoute = PortalSlugRouteImport.update({
+  id: '/portal/$slug',
+  path: '/portal/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedClientesIndexRoute =
   AuthenticatedClientesIndexRouteImport.update({
@@ -134,7 +152,10 @@ export interface FileRoutesByFullPath {
   '/inicio': typeof AuthenticatedInicioRoute
   '/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/pedidos': typeof AuthenticatedPedidosRoute
   '/servicos': typeof AuthenticatedServicosRoute
+  '/b/$slug': typeof BSlugRoute
+  '/portal/$slug': typeof PortalSlugRoute
   '/clientes/$id': typeof AuthenticatedClientesIdRoute
   '/clube/$id': typeof AuthenticatedClubeIdRoute
   '/clube/planos': typeof AuthenticatedClubePlanosRoute
@@ -153,7 +174,10 @@ export interface FileRoutesByTo {
   '/inicio': typeof AuthenticatedInicioRoute
   '/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/pedidos': typeof AuthenticatedPedidosRoute
   '/servicos': typeof AuthenticatedServicosRoute
+  '/b/$slug': typeof BSlugRoute
+  '/portal/$slug': typeof PortalSlugRoute
   '/clientes/$id': typeof AuthenticatedClientesIdRoute
   '/clube/$id': typeof AuthenticatedClubeIdRoute
   '/clube/planos': typeof AuthenticatedClubePlanosRoute
@@ -174,7 +198,10 @@ export interface FileRoutesById {
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/pedidos': typeof AuthenticatedPedidosRoute
   '/_authenticated/servicos': typeof AuthenticatedServicosRoute
+  '/b/$slug': typeof BSlugRoute
+  '/portal/$slug': typeof PortalSlugRoute
   '/_authenticated/clientes/$id': typeof AuthenticatedClientesIdRoute
   '/_authenticated/clube/$id': typeof AuthenticatedClubeIdRoute
   '/_authenticated/clube/planos': typeof AuthenticatedClubePlanosRoute
@@ -195,7 +222,10 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/meu-trabalho'
     | '/onboarding'
+    | '/pedidos'
     | '/servicos'
+    | '/b/$slug'
+    | '/portal/$slug'
     | '/clientes/$id'
     | '/clube/$id'
     | '/clube/planos'
@@ -214,7 +244,10 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/meu-trabalho'
     | '/onboarding'
+    | '/pedidos'
     | '/servicos'
+    | '/b/$slug'
+    | '/portal/$slug'
     | '/clientes/$id'
     | '/clube/$id'
     | '/clube/planos'
@@ -234,7 +267,10 @@ export interface FileRouteTypes {
     | '/_authenticated/inicio'
     | '/_authenticated/meu-trabalho'
     | '/_authenticated/onboarding'
+    | '/_authenticated/pedidos'
     | '/_authenticated/servicos'
+    | '/b/$slug'
+    | '/portal/$slug'
     | '/_authenticated/clientes/$id'
     | '/_authenticated/clube/$id'
     | '/_authenticated/clube/planos'
@@ -249,6 +285,8 @@ export interface RootRouteChildren {
   CadastroRoute: typeof CadastroRoute
   EsqueciSenhaRoute: typeof EsqueciSenhaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  BSlugRoute: typeof BSlugRoute
+  PortalSlugRoute: typeof PortalSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -330,12 +368,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/pedidos': {
+      id: '/_authenticated/pedidos'
+      path: '/pedidos'
+      fullPath: '/pedidos'
+      preLoaderRoute: typeof AuthenticatedPedidosRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/servicos': {
       id: '/_authenticated/servicos'
       path: '/servicos'
       fullPath: '/servicos'
       preLoaderRoute: typeof AuthenticatedServicosRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/b/$slug': {
+      id: '/b/$slug'
+      path: '/b/$slug'
+      fullPath: '/b/$slug'
+      preLoaderRoute: typeof BSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/$slug': {
+      id: '/portal/$slug'
+      path: '/portal/$slug'
+      fullPath: '/portal/$slug'
+      preLoaderRoute: typeof PortalSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/clientes/': {
       id: '/_authenticated/clientes/'
@@ -403,6 +462,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedMeuTrabalhoRoute: typeof AuthenticatedMeuTrabalhoRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedPedidosRoute: typeof AuthenticatedPedidosRoute
   AuthenticatedServicosRoute: typeof AuthenticatedServicosRoute
   AuthenticatedClientesIdRoute: typeof AuthenticatedClientesIdRoute
   AuthenticatedClubeIdRoute: typeof AuthenticatedClubeIdRoute
@@ -418,6 +478,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
   AuthenticatedMeuTrabalhoRoute: AuthenticatedMeuTrabalhoRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedPedidosRoute: AuthenticatedPedidosRoute,
   AuthenticatedServicosRoute: AuthenticatedServicosRoute,
   AuthenticatedClientesIdRoute: AuthenticatedClientesIdRoute,
   AuthenticatedClubeIdRoute: AuthenticatedClubeIdRoute,
@@ -436,6 +497,8 @@ const rootRouteChildren: RootRouteChildren = {
   CadastroRoute: CadastroRoute,
   EsqueciSenhaRoute: EsqueciSenhaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  BSlugRoute: BSlugRoute,
+  PortalSlugRoute: PortalSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
