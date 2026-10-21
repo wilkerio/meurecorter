@@ -45,7 +45,7 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
         <div className="flex items-start justify-between">
           <div>
             <h2 className="text-2xl font-bold">Novo horário</h2>
-            <p className="text-sm text-muted-foreground capitalize">{d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
+            <p className="text-sm text-muted-foreground first-letter:uppercase">{d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
           </div>
           <button onClick={close} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>

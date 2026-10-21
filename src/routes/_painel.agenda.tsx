@@ -36,7 +36,7 @@ function Agenda() {
         <button onClick={() => shift(-1)} className="rounded border p-1"><ChevronLeft className="h-4 w-4" /></button>
         <button onClick={() => shift(1)} className="rounded border p-1"><ChevronRight className="h-4 w-4" /></button>
         <button onClick={() => setDate(todayISO())} className="rounded border-2 border-foreground px-3 py-0.5 text-sm">Hoje</button>
-        <h1 className="flex-1 text-2xl font-bold capitalize">{d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</h1>
+        <h1 className="flex-1 text-2xl font-bold first-letter:uppercase">{d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</h1>
         <button onClick={openNovoHorario} className="hidden h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground md:flex"><Plus className="h-4 w-4" />Novo horário</button>
       </header>
 

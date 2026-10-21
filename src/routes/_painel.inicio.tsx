@@ -31,7 +31,7 @@ function Inicio() {
       <header className="flex flex-wrap items-center gap-4">
         <div className="flex-1">
           <h1 className="text-2xl font-bold">{greet()}, {user.name}</h1>
-          <p className="text-sm text-muted-foreground capitalize">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
+          <p className="text-sm text-muted-foreground first-letter:uppercase">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
         <Link to="/clientes" className="order-last flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm text-muted-foreground md:order-none md:w-72"><Search className="h-4 w-4" />Buscar cliente ou telefone</Link>
         <Bell className="h-5 w-5" />
