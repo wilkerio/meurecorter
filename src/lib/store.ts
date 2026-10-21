@@ -131,7 +131,9 @@ export async function hydrateStore(force = false) {
       if (currentEpoch !== generation || pending > 0) return;
       const saved = row.data as unknown as { user?: User; services?: Service[]; clients?: Client[]; appointments?: Appointment[]; expenses?: Expense[]; payments?: Payment[]; goals?: Goal[]; clubPlans?: ClubPlan[]; barbers?: Barber[] };
       revision = row.revision;
-      publish({ ...empty, ready: true, sessionEmail: user.email || "", users: [{ ...(saved.user || makeUser(user)), email: user.email || "" }], services: saved.services || [], clients: saved.clients || [], appointments: saved.appointments || [], expenses: saved.expenses || [], payments: saved.payments || [], goals: saved.goals || [], clubPlans: saved.clubPlans || defaultClubPlans, barbers: saved.barbers || [] });
+      const next = { ...empty, ready: true, sessionEmail: user.email || "", users: [{ ...(saved.user || makeUser(user)), email: user.email || "" }], services: saved.services || [], clients: saved.clients || [], appointments: saved.appointments || [], expenses: saved.expenses || [], payments: saved.payments || [], goals: saved.goals || [], clubPlans: saved.clubPlans || defaultClubPlans, barbers: saved.barbers || [] };
+      publish(next);
+      void syncPublicProfile(user.id, next);
     } catch {
       publish({ ...state, ready: true, error: "Não foi possível carregar seus dados. Tente novamente." });
     }
@@ -148,10 +150,13 @@ async function syncPublicProfile(owner: string, s: State) {
       services: s.services as unknown as Json, barbers: s.barbers.map((b) => b.name) as unknown as Json, photos: (u.shop.photos ?? []) as unknown as Json,
       pix_type: u.pix.type, pix_key: u.pix.key, updated_at: new Date().toISOString(),
     };
-    const { data: existing } = await supabase.from("public_profiles").select("slug").eq("owner_id", owner).maybeSingle();
-    if (existing) await supabase.from("public_profiles").update(payload).eq("owner_id", owner);
-    else await supabase.from("public_profiles").insert({ owner_id: owner, slug: `${slugify(u.shop.name || u.name)}-${owner.slice(0, 6)}`, ...payload });
-  } catch { /* best-effort: public profile sync must never break the main save */ }
+    const { data: existing, error: readError } = await supabase.from("public_profiles").select("slug").eq("owner_id", owner).maybeSingle();
+    if (readError) throw readError;
+    const { error: writeError } = existing
+      ? await supabase.from("public_profiles").update(payload).eq("owner_id", owner)
+      : await supabase.from("public_profiles").insert({ owner_id: owner, slug: `${slugify(u.shop.name || u.name)}-${owner.slice(0, 6)}`, ...payload });
+    if (writeError) throw writeError;
+  } catch (e) { console.error("[public_profile sync]", e); /* best-effort: must never break the main save */ }
 }
 export function clearStore() { generation++; ownerId = null; revision = 0; publish({ ...empty, ready: true }); }
 export function setState(fn: (s: State) => State): Promise<void> {
