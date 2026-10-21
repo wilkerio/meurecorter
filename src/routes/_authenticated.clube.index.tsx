@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Plus, X, Crown, MessageCircle, Search } from "lucide-react";
 import { toast } from "sonner";
-import { Avatar, GoldButton, StatusPill } from "@/components/recorte/ui";
+import { Avatar, GoldButton, Sheet, StatusPill } from "@/components/recorte/ui";
+import { ClubMemberDetailContent } from "@/components/recorte/ClubMemberDetail";
 import { brl, planTotal, setState, todayISO, uid, usageTotal, useStore, type PaymentMethod } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,7 @@ function Clube() {
   const [sel, setSel] = useState<string | null>(null);
   const [newOpen, setNewOpen] = useState(false);
   const [chargeFor, setChargeFor] = useState<string | null>(null);
+  const [fichaFor, setFichaFor] = useState<string | null>(null);
 
   const subs = clients.filter((c) => c.club);
   const list = subs.filter((c) => tab === "Todos" || (tab === "Em dia" && c.status === "em_dia") || (tab === "Atrasados" && c.status === "atrasado") || (tab === "Limite" && c.status === "limite"));
@@ -93,7 +95,7 @@ function Clube() {
                 {total !== null && <div className="mt-2 h-1.5 rounded-full bg-sidebar-accent"><div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} /></div>}
               </div>
               <div className="mt-4 space-y-2">
-                <Link to="/clube/$id" params={{ id: current.id }} className="block text-center text-sm font-semibold underline">Abrir ficha completa →</Link>
+                <button onClick={() => setFichaFor(current.id)} className="block w-full text-center text-sm font-semibold underline">Abrir ficha completa →</button>
                 {current.status === "atrasado" && <GoldButton onClick={() => setChargeFor(current.id)} arrow={false} className="w-full">Cobrar</GoldButton>}
               </div>
             </aside>
@@ -109,6 +111,7 @@ function Clube() {
 
       {newOpen && <NovoAssinante onClose={() => setNewOpen(false)} />}
       {chargeFor && <Cobrar clientId={chargeFor} onClose={() => setChargeFor(null)} />}
+      {fichaFor && <Sheet onClose={() => setFichaFor(null)}><ClubMemberDetailContent id={fichaFor} onClose={() => setFichaFor(null)} /></Sheet>}
     </div>
   );
 }

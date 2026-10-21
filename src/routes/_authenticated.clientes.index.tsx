@@ -1,7 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search, Plus, Users, Crown, Clock3, MessageCircle, UserX, X, User, Phone } from "lucide-react";
-import { Avatar, StatusPill, GoldButton, Field } from "@/components/recorte/ui";
+import { Avatar, StatusPill, GoldButton, Field, Sheet } from "@/components/recorte/ui";
+import { ClientDetailContent } from "@/components/recorte/ClientDetail";
 import { setState, todayISO, uid, useStore } from "@/lib/store";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ function Clientes() {
   const [tab, setTab] = useState("Todos");
   const [sel, setSel] = useState<string | null>(null);
   const [newOpen, setNewOpen] = useState(false);
+  const [fichaFor, setFichaFor] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
   const [newPhone, setNewPhone] = useState("");
   const [savingNew, setSavingNew] = useState(false);
@@ -100,7 +102,7 @@ function Clientes() {
                 <GoldButton onClick={openNovoHorario} arrow={false} className="w-full">Agendar</GoldButton>
                 <a href={wa} target="_blank" rel="noreferrer" className="flex h-10 w-full items-center justify-center gap-1 rounded-lg border-2 border-foreground text-sm font-semibold"><MessageCircle className="h-4 w-4" />Chamar no WhatsApp</a>
               </div>
-              <Link to="/clientes/$id" params={{ id: current.id }} className="mt-4 block text-center text-sm font-semibold underline">Abrir ficha completa →</Link>
+              <button onClick={() => setFichaFor(current.id)} className="mt-4 block w-full text-center text-sm font-semibold underline">Abrir ficha completa →</button>
             </aside>
           );
         })() : (
@@ -127,6 +129,7 @@ function Clientes() {
           </div>
         </div>
       )}
+      {fichaFor && <Sheet onClose={() => setFichaFor(null)}><ClientDetailContent id={fichaFor} onClose={() => setFichaFor(null)} /></Sheet>}
     </div>
   );
 }

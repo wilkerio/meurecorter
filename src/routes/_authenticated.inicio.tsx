@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { Search, Bell, CalendarDays, Wallet, Crown, Check, Plus } from "lucide-react";
-import { toast } from "sonner";
 import { openNovoHorario } from "./_authenticated";
-import { StatusPill } from "@/components/recorte/ui";
+import { Sheet, StatusPill } from "@/components/recorte/ui";
+import { ClientDetailContent } from "@/components/recorte/ClientDetail";
 import { brl, todayISO, useStore, useUser } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ const nowHM = () => { const d = new Date(); return `${String(d.getHours()).padSt
 function Inicio() {
   const user = useUser();
   const { appointments, clients, services } = useStore((s) => s);
+  const [fichaFor, setFichaFor] = useState<string | null>(null);
   const today = appointments.filter((a) => a.date === todayISO()).sort((a, b) => a.start.localeCompare(b.start));
   const next = today.find((a) => a.status !== "concluido" && a.start >= nowHM()) ?? today.find((a) => a.status !== "concluido");
   const cl = (id: string) => clients.find((c) => c.id === id);
@@ -73,11 +75,12 @@ function Inicio() {
           <h2 className="mb-3 font-bold">Precisa de atenção</h2>
           <div className="space-y-3">
             {late.length > 0 && <Alert kind="atrasado" title={late.map((c) => c.name).join(", ")} sub={`${late.length} assinante(s) do Clube`} action="Cobrar" onClick={() => { const c = late[0]; if (c?.phone) window.open(`https://wa.me/55${c.phone.replace(/\D/g, "")}`, "_blank", "noopener,noreferrer"); }} />}
-            {limit.length > 0 && <Alert kind="limite" title={limit.map((c) => c.name).join(", ")} sub="Usou todos os cortes do plano" action="Ver ficha" to={limit[0]?.id} />}
+            {limit.length > 0 && <Alert kind="limite" title={limit.map((c) => c.name).join(", ")} sub="Usou todos os cortes do plano" action="Ver ficha" onClick={() => setFichaFor(limit[0]?.id ?? null)} />}
           </div>
         </section>
       </div>
       <button onClick={openNovoHorario} className="mt-6 flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-primary font-bold text-primary-foreground shadow-gold md:hidden"><Plus className="h-4 w-4" />Novo horário</button>
+      {fichaFor && <Sheet onClose={() => setFichaFor(null)}><ClientDetailContent id={fichaFor} onClose={() => setFichaFor(null)} /></Sheet>}
     </div>
   );
 }
@@ -90,12 +93,11 @@ function Stat({ icon, label, value, sub, className }: { icon: React.ReactNode; l
   );
 }
 
-function Alert({ kind, title, sub, action, onClick, to }: { kind: "atrasado" | "limite"; title: string; sub: string; action: string; onClick?: () => void; to?: string }) {
+function Alert({ kind, title, sub, action, onClick }: { kind: "atrasado" | "limite"; title: string; sub: string; action: string; onClick?: () => void }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border p-3">
       <div className="flex-1"><StatusPill kind={kind} /><p className="mt-1 text-sm font-bold">{title}</p><p className="text-xs text-muted-foreground">{sub}</p></div>
-      {to ? <Link to="/clientes/$id" params={{ id: to }} className="rounded-lg border-2 border-foreground px-3 py-1 text-sm font-semibold">{action}</Link>
-        : <button onClick={onClick} className="rounded-lg border-2 border-foreground px-3 py-1 text-sm font-semibold">{action}</button>}
+      <button onClick={onClick} className="rounded-lg border-2 border-foreground px-3 py-1 text-sm font-semibold">{action}</button>
     </div>
   );
 }

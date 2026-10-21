@@ -91,3 +91,13 @@ export function Avatar({ name, dark }: { name: string; dark?: boolean }) {
     </span>
   );
 }
+
+export function Sheet({ onClose, children, className }: { onClose: () => void; children: ReactNode; className?: string }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={onClose}>
+      <div className={cn("relative flex w-full flex-col overflow-auto bg-card md:max-h-[90vh] md:w-full md:max-w-3xl md:rounded-2xl", className)} onClick={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>
+  );
+}
