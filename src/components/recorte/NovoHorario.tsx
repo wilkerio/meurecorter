@@ -5,7 +5,7 @@ import { Avatar, StatusPill, Field } from "./ui";
 import { brl, setState, todayISO, uid, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-const BARBERS = ["João", "Bia"];
+const BARBERS: string[] = ["João", "Bia"];
 
 export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => void }) {
   const clients = useStore((s) => s.clients);
@@ -13,8 +13,8 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
   const [step, setStep] = useState(1);
   const [q, setQ] = useState("");
   const [clientId, setClientId] = useState<string | null>(null);
-  const [serviceId, setServiceId] = useState(services[0]?.id);
-  const [barber, setBarber] = useState(BARBERS[0]);
+  const [serviceId, setServiceId] = useState<string>(services[0]?.id ?? "s1");
+  const [barber, setBarber] = useState<string>("João");
   const [date, setDate] = useState(todayISO());
   const [time, setTime] = useState("17:30");
   if (!open) return null;

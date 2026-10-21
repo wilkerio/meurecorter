@@ -71,7 +71,7 @@ function Inicio() {
           <h2 className="mb-3 font-bold">Precisa de atenção</h2>
           <div className="space-y-3">
             {late.length > 0 && <Alert kind="atrasado" title={late.map((c) => c.name).join(", ")} sub={`${late.length} assinante(s) do Clube`} action="Cobrar" onClick={() => toast.success("Cobrança enviada no WhatsApp")} />}
-            {limit.length > 0 && <Alert kind="limite" title={limit.map((c) => c.name).join(", ")} sub="Usou todos os cortes do plano" action="Ver ficha" to={limit[0].id} />}
+            {limit.length > 0 && <Alert kind="limite" title={limit.map((c) => c.name).join(", ")} sub="Usou todos os cortes do plano" action="Ver ficha" to={limit[0]!.id} />}
           </div>
         </section>
       </div>

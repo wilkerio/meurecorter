@@ -25,7 +25,7 @@ function Login() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const err = login(email, pw);
-    if (err) return toast.error(err);
+    if (err) { toast.error(err); return; }
     const s = getState();
     const u = s.users.find((x) => x.email === s.sessionEmail);
     nav({ to: u?.onboarded ? "/inicio" : "/onboarding" });

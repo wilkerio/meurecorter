@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_painel/agenda")({
 });
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const addMin = (t: string, m: number) => { const [h, mm] = t.split(":").map(Number); const x = h * 60 + mm + m; return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
+const addMin = (t: string, m: number) => { const [h = 0, mm = 0] = t.split(":").map(Number); const x = h * 60 + mm + m; return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
 
 function Agenda() {
   const { appointments, clients, services } = useStore((s) => s);

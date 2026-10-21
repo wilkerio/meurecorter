@@ -27,10 +27,10 @@ function Signup() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (f.password.length < 8) return toast.error("A senha precisa ter no mínimo 8 caracteres.");
-    if (!terms) return toast.error("Aceite os termos para continuar.");
+    if (f.password.length < 8) { toast.error("A senha precisa ter no mínimo 8 caracteres."); return; }
+    if (!terms) { toast.error("Aceite os termos para continuar."); return; }
     const err = signup({ ...f, mode });
-    if (err) return toast.error(err);
+    if (err) { toast.error(err); return; }
     nav({ to: "/onboarding" });
   };
   const opt = (v: "solo" | "team", icon: React.ReactNode, label: string) => (
