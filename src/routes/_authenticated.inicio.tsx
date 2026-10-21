@@ -1,9 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Search, Bell, CalendarDays, Wallet, Crown, Check, Plus } from "lucide-react";
+import { CalendarDays, Wallet, Crown, Check, Plus } from "lucide-react";
 import { openNovoHorario } from "./_authenticated";
 import { Sheet, StatusPill } from "@/components/recorte/ui";
 import { ClientDetailContent } from "@/components/recorte/ClientDetail";
+import { HeaderSearch } from "@/components/recorte/HeaderSearch";
+import { NotificationBell } from "@/components/recorte/NotificationBell";
 import { brl, todayISO, useStore, useUser } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -36,8 +38,8 @@ function Inicio() {
           <h1 className="text-2xl font-bold">{greet()}, {user.name}</h1>
           <p className="text-sm text-muted-foreground first-letter:uppercase">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
-        <Link to="/clientes" className="order-last flex h-10 w-full items-center gap-2 rounded-lg border px-3 text-sm text-muted-foreground md:order-none md:w-72"><Search className="h-4 w-4" />Buscar cliente ou telefone</Link>
-        <span className="relative"><Bell className="h-5 w-5" /><span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-gold" /></span>
+        <HeaderSearch className="order-last w-full md:order-none md:w-72" />
+        <NotificationBell />
         <button onClick={openNovoHorario} className="hidden h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground md:flex"><Plus className="h-4 w-4" />Novo horário</button>
       </header>
 
