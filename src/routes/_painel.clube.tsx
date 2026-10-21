@@ -1,0 +1,7 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { EmBreve } from "@/components/recorte/EmBreve";
+
+export const Route = createFileRoute("/_painel/clube")({
+  head: () => ({ meta: [{ title: "Clube — Recorte" }, { name: "description", content: "Planos de assinatura e assinantes." }, { property: "og:title", content: "Clube — Recorte" }, { property: "og:description", content: "Planos de assinatura e assinantes." }] }),
+  component: () => <EmBreve title="Clube" text="Planos de assinatura e assinantes. Esta tela chega na próxima etapa." />,
+});

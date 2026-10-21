@@ -1,0 +1,93 @@
+import { useState, type ReactNode, type InputHTMLAttributes, type ButtonHTMLAttributes } from "react";
+import { Eye, EyeOff, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 44" className={className} aria-hidden>
+      <path d="M2 2h20c9 0 15 5 15 13 0 6-3 10-8 12l10 15H27l-9-13h-4v13H2z" fill="currentColor" />
+      <path d="M2 26 L36 12 L36 17 L14 27 v15 H2z" className="fill-gold" />
+      <path d="M14 13h8c3 0 5 1 5 4" fill="none" />
+    </svg>
+  );
+}
+
+export function Logo({ withText = true, className }: { withText?: boolean; className?: string }) {
+  return (
+    <div className={cn("flex items-center gap-2 text-ink-foreground", className)}>
+      <LogoMark className="h-9 w-8" />
+      {withText && <span className="font-display text-2xl font-bold tracking-wide">RECORTE</span>}
+    </div>
+  );
+}
+
+export function Field({ label, icon, password, className, ...props }: InputHTMLAttributes<HTMLInputElement> & { label?: string; icon?: ReactNode; password?: boolean }) {
+  const [show, setShow] = useState(false);
+  return (
+    <label className={cn("block", className)}>
+      {label && <span className="mb-1.5 block text-sm text-foreground">{label}</span>}
+      <span className="flex h-12 items-center gap-3 rounded-xl border-2 border-transparent bg-field px-4 focus-within:border-foreground">
+        {icon && <span className="text-foreground/80 [&_svg]:h-5 [&_svg]:w-5">{icon}</span>}
+        <input
+          {...props}
+          type={password ? (show ? "text" : "password") : props.type}
+          className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
+        />
+        {password && (
+          <button type="button" onClick={() => setShow(!show)} aria-label="Mostrar senha">
+            {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+          </button>
+        )}
+      </span>
+    </label>
+  );
+}
+
+export function GoldButton({ children, className, arrow = true, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { arrow?: boolean }) {
+  return (
+    <button
+      {...p}
+      className={cn(
+        "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 font-display text-base font-bold text-primary-foreground shadow-gold transition hover:brightness-105 active:scale-[.99] disabled:opacity-60",
+        className,
+      )}
+    >
+      {children}
+      {arrow && <ChevronRight className="h-4 w-4" />}
+    </button>
+  );
+}
+
+export function OutlineButton({ children, className, ...p }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button {...p} className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-lg border-2 border-foreground bg-card px-4 text-sm font-semibold hover:bg-muted", className)}>
+      {children}
+    </button>
+  );
+}
+
+export function StatusPill({ kind }: { kind: "em_dia" | "atrasado" | "limite" | "concluido" | "confirmado" | "pix_pendente" }) {
+  const map = {
+    em_dia: ["Em dia", "bg-success/15 text-success"],
+    atrasado: ["Atrasado", "bg-destructive/15 text-destructive"],
+    limite: ["Limite atingido", "bg-warning/20 text-foreground"],
+    concluido: ["Concluído", "bg-muted text-muted-foreground"],
+    confirmado: ["Confirmado", "bg-success/15 text-success"],
+    pix_pendente: ["Pix pendente", "bg-warning/20 text-foreground"],
+  } as const;
+  const [t, c] = map[kind];
+  return (
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium", c)}>
+      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      {t}
+    </span>
+  );
+}
+
+export function Avatar({ name, dark }: { name: string; dark?: boolean }) {
+  return (
+    <span className={cn("inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold", dark ? "bg-ink text-ink-foreground" : "bg-muted text-foreground")}>
+      {name[0]}
+    </span>
+  );
+}

@@ -1,0 +1,75 @@
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Home, CalendarDays, Users, Wallet, Crown, Scissors, Settings, LogOut, MoreHorizontal } from "lucide-react";
+import { Logo } from "@/components/recorte/ui";
+import { NovoHorario } from "@/components/recorte/NovoHorario";
+import { logout, useUser } from "@/lib/store";
+
+export const Route = createFileRoute("/_painel")({ component: Painel });
+
+const NAV = [
+  { to: "/inicio", label: "Início", icon: Home },
+  { to: "/agenda", label: "Agenda", icon: CalendarDays },
+  { to: "/clientes", label: "Clientes", icon: Users },
+  { to: "/financeiro", label: "Financeiro", icon: Wallet },
+  { to: "/clube", label: "Clube", icon: Crown },
+  { to: "/meu-trabalho", label: "Meu trabalho", icon: Scissors },
+] as const;
+
+export const novoHorarioEvent = "recorte:novo-horario";
+export const openNovoHorario = () => window.dispatchEvent(new Event(novoHorarioEvent));
+
+function Painel() {
+  const user = useUser();
+  const nav = useNavigate();
+  const [ready, setReady] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    if (ready && !user) nav({ to: "/" });
+  }, [ready, user, nav]);
+  useEffect(() => {
+    const h = () => setOpen(true);
+    window.addEventListener(novoHorarioEvent, h);
+    return () => window.removeEventListener(novoHorarioEvent, h);
+  }, []);
+  if (!ready || !user) return null;
+
+  return (
+    <div className="min-h-screen bg-background md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar p-4 text-sidebar-foreground md:flex">
+        <Logo className="mb-8 px-2 [&_span]:text-xl" />
+        <nav className="space-y-1">
+          {NAV.map(({ to, label, icon: I }) => (
+            <Link key={to} to={to} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted hover:bg-sidebar-accent" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground font-semibold" }}>
+              <I className="h-4 w-4" />{label}
+            </Link>
+          ))}
+          <Link to="/configuracoes" className="mt-4 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted hover:bg-sidebar-accent" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground" }}>
+            <Settings className="h-4 w-4" />Configurações
+          </Link>
+        </nav>
+        <div className="mt-auto flex items-center gap-3 rounded-xl bg-sidebar-accent p-3">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-foreground font-bold text-ink">{user.name[0]}</span>
+          <div className="flex-1 text-sm"><b className="block">{user.name}</b><span className="text-xs text-ink-muted">Recorte Pro</span></div>
+          <button onClick={() => { logout(); nav({ to: "/" }); }} aria-label="Sair"><LogOut className="h-4 w-4 text-ink-muted" /></button>
+        </div>
+      </aside>
+
+      <main className="min-w-0 flex-1 pb-24 md:pb-0"><Outlet /></main>
+
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card py-2 md:hidden">
+        {[NAV[0], NAV[1], NAV[2], NAV[3]].map(({ to, label, icon: I }) => (
+          <Link key={to} to={to} className="flex flex-col items-center gap-0.5 text-[11px] text-muted-foreground" activeProps={{ className: "!text-foreground font-semibold" }}>
+            <I className="h-5 w-5" />{label}
+          </Link>
+        ))}
+        <Link to="/configuracoes" className="flex flex-col items-center gap-0.5 text-[11px] text-muted-foreground" activeProps={{ className: "!text-foreground" }}>
+          <MoreHorizontal className="h-5 w-5" />Mais
+        </Link>
+      </nav>
+
+      <NovoHorario open={open} onClose={() => setOpen(false)} />
+    </div>
+  );
+}
