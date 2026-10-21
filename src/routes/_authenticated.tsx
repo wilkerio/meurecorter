@@ -57,18 +57,23 @@ function Painel() {
     <div className="min-h-screen bg-background md:flex">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar p-4 text-sidebar-foreground md:flex">
         <Logo className="mb-8 px-2 [&_span]:text-xl" />
-        <nav className="space-y-1">
+        <nav className="space-y-0.5">
           {NAV.map(({ to, label, icon: I }) => (
-            <Link key={to} to={to} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted hover:bg-sidebar-accent" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground font-semibold" }}>
-              <I className="h-4 w-4" />{label}
+            <Link key={to} to={to} className="relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground font-semibold [&_svg]:text-gold" }}>
+              {({ isActive }: { isActive?: boolean }) => (
+                <>
+                  {isActive && <span className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-gold" />}
+                  <I className="h-4 w-4" />{label}
+                </>
+              )}
             </Link>
           ))}
-          <Link to="/configuracoes" className="mt-4 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted hover:bg-sidebar-accent" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground" }}>
+          <Link to="/configuracoes" className="relative mt-4 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground [&_svg]:text-gold" }}>
             <Settings className="h-4 w-4" />Configurações
           </Link>
         </nav>
-        <div className="mt-auto flex items-center gap-3 rounded-xl bg-sidebar-accent p-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-foreground font-bold text-ink">{user.name[0]}</span>
+        <div className="mt-auto flex items-center gap-3 rounded-xl bg-sidebar-accent p-3 ring-1 ring-white/5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-gold to-gold/70 font-bold text-ink">{user.name[0]}</span>
           <div className="flex-1 text-sm"><b className="block">{user.name}</b><span className="text-xs text-ink-muted">Recorte Pro</span></div>
           <button onClick={() => void logout().then(() => nav({ to: "/entrar" })).catch((e) => toast.error(e.message))} aria-label="Sair"><LogOut className="h-4 w-4 text-ink-muted" /></button>
         </div>

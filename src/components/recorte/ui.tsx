@@ -48,7 +48,7 @@ export function GoldButton({ children, className, arrow = true, ...p }: ButtonHT
     <button
       {...p}
       className={cn(
-        "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 font-display text-base font-bold text-primary-foreground shadow-gold transition hover:brightness-105 active:scale-[.99] disabled:opacity-60",
+        "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 font-display text-base font-bold tracking-tight text-primary-foreground shadow-gold transition-all duration-150 hover:-translate-y-px hover:shadow-lg hover:brightness-105 active:translate-y-0 active:scale-[.98] disabled:translate-y-0 disabled:opacity-60 disabled:shadow-none",
         className,
       )}
     >
@@ -60,7 +60,7 @@ export function GoldButton({ children, className, arrow = true, ...p }: ButtonHT
 
 export function OutlineButton({ children, className, ...p }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...p} className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-lg border-2 border-foreground bg-card px-4 text-sm font-semibold hover:bg-muted", className)}>
+    <button {...p} className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-lg border-2 border-foreground bg-card px-4 text-sm font-semibold transition-colors hover:bg-foreground hover:text-background", className)}>
       {children}
     </button>
   );
@@ -68,16 +68,16 @@ export function OutlineButton({ children, className, ...p }: ButtonHTMLAttribute
 
 export function StatusPill({ kind }: { kind: "em_dia" | "atrasado" | "limite" | "concluido" | "confirmado" | "pix_pendente" }) {
   const map = {
-    em_dia: ["Em dia", "bg-success/15 text-success"],
-    atrasado: ["Atrasado", "bg-destructive/15 text-destructive"],
-    limite: ["Limite atingido", "bg-warning/20 text-foreground"],
-    concluido: ["Concluído", "bg-muted text-muted-foreground"],
-    confirmado: ["Confirmado", "bg-success/15 text-success"],
-    pix_pendente: ["Pix pendente", "bg-warning/20 text-foreground"],
+    em_dia: ["Em dia", "bg-success/10 text-success ring-1 ring-success/25"],
+    atrasado: ["Atrasado", "bg-destructive/10 text-destructive ring-1 ring-destructive/25"],
+    limite: ["Limite atingido", "bg-warning/15 text-foreground ring-1 ring-warning/40"],
+    concluido: ["Concluído", "bg-muted text-muted-foreground ring-1 ring-border"],
+    confirmado: ["Confirmado", "bg-success/10 text-success ring-1 ring-success/25"],
+    pix_pendente: ["Pix pendente", "bg-warning/15 text-foreground ring-1 ring-warning/40"],
   } as const;
   const [t, c] = map[kind];
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium", c)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", c)}>
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
       {t}
     </span>
@@ -86,7 +86,7 @@ export function StatusPill({ kind }: { kind: "em_dia" | "atrasado" | "limite" | 
 
 export function Avatar({ name, dark }: { name: string; dark?: boolean }) {
   return (
-    <span className={cn("inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold", dark ? "bg-ink text-ink-foreground" : "bg-muted text-foreground")}>
+    <span className={cn("inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ring-1 ring-black/5", dark ? "bg-gradient-to-br from-ink to-ink/80 text-ink-foreground" : "bg-gradient-to-br from-muted to-muted/70 text-foreground")}>
       {name[0]}
     </span>
   );
