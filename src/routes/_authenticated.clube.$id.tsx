@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ChevronLeft, MessageCircle, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Field, GoldButton, OutlineButton, StatusPill } from "@/components/recorte/ui";
-import { brl, planTotal, setState, todayISO, uid, usageTotal, useStore, type ClubPlan } from "@/lib/store";
+import { brl, planTotal, setState, todayISO, uid, usageTotal, useStore, useUser, type ClubPlan } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/clube/$id")({
@@ -27,6 +27,7 @@ function Ficha() {
   const total = plan ? planTotal(plan) : null;
   const used = usageTotal(c.usage);
   const pct = total ? Math.min(100, Math.round((used / total) * 100)) : 100;
+  const lifetime = appointments.filter((a) => a.clientId === id && a.status !== "pix_pendente").reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0) + payments.filter((p) => p.clientId === id && p.method !== "fiado").reduce((n, p) => n + p.amount, 0);
 
   const markPaid = async () => {
     if (!plan) return;
@@ -47,7 +48,7 @@ function Ficha() {
         {c.status === "atrasado" ? <GoldButton onClick={markPaid} arrow={false}>Marcar pago</GoldButton> : <GoldButton onClick={() => setUseOpen(true)} arrow={false}>Usar hoje</GoldButton>}
       </header>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
+      <div className="mt-6 grid gap-4 md:grid-cols-4">
         <div className="rounded-2xl bg-ink p-5 text-ink-foreground md:col-span-1">
           <p className="text-sm text-ink-muted">{plan?.name ?? "Sem plano"} {plan && `· ${brl(plan.price)}/mês`}</p>
           <p className="text-xl font-bold">{total !== null ? `${used} de ${total} atendimentos usados` : "Atendimentos ilimitados"}</p>
@@ -61,6 +62,7 @@ function Ficha() {
         </div>
         <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Próximo horário</p><p className="text-xl font-bold">{(() => { const n = appointments.filter((a) => a.clientId === id && a.date >= todayISO()).sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start))[0]; return n ? `${n.date.split("-").reverse().slice(0, 2).join("/")}, ${n.start}` : "—"; })()}</p></div>
         <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Última visita</p><p className="text-xl font-bold">{c.lastVisit ?? "—"}</p></div>
+        <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Total trazido</p><p className="text-xl font-bold text-gold">{brl(lifetime)}</p></div>
       </div>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
@@ -90,6 +92,7 @@ function Ficha() {
 
 function UsarHoje({ clientId, plan, onClose }: { clientId: string; plan: ClubPlan; onClose: () => void }) {
   const { clients, services } = useStore((s) => s);
+  const user = useUser();
   const [busy, setBusy] = useState(false);
   const c = clients.find((x) => x.id === clientId);
   const sv = (sid: string) => services.find((s) => s.id === sid);
@@ -100,16 +103,18 @@ function UsarHoje({ clientId, plan, onClose }: { clientId: string; plan: ClubPla
     if (limit !== null && usedNow >= limit) { toast.error("Limite desse serviço no plano já foi atingido."); return; }
     setBusy(true);
     try {
-      await setState((s) => ({
-        ...s,
-        clients: s.clients.map((x) => {
-          if (x.id !== clientId) return x;
-          const usage = { ...(x.usage ?? {}), [serviceId]: usedNow + 1 };
-          const total = planTotal(plan);
-          const used = usageTotal(usage);
-          return { ...x, usage, cutsUsed: used, lastVisit: todayISO(), status: total !== null && used >= total ? "limite" : "em_dia" };
-        }),
-      }));
+      const now = new Date();
+      const start = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      await setState((s) => {
+        const usage = { ...(c.usage ?? {}), [serviceId]: usedNow + 1 };
+        const total = planTotal(plan);
+        const used = usageTotal(usage);
+        return {
+          ...s,
+          clients: s.clients.map((x) => (x.id === clientId ? { ...x, usage, cutsUsed: used, lastVisit: todayISO(), status: total !== null && used >= total ? "limite" : "em_dia" } : x)),
+          appointments: [...s.appointments, { id: uid(), clientId, serviceId, barber: user?.name ?? "", date: todayISO(), start, status: "concluido", price: 0 }],
+        };
+      });
       toast.success("Atendimento registrado!"); onClose();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
     finally { setBusy(false); }

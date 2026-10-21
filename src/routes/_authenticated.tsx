@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate, redirect, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Home, CalendarDays, Users, Wallet, Crown, Scissors, Settings, LogOut, MoreHorizontal } from "lucide-react";
+import { Home, CalendarDays, Users, Wallet, Crown, Scissors, Briefcase, Settings, LogOut, MoreHorizontal } from "lucide-react";
 import { Logo } from "@/components/recorte/ui";
 import { NovoHorario } from "@/components/recorte/NovoHorario";
 import { logout, useUser, useStore, hydrateStore } from "@/lib/store";
@@ -24,7 +24,8 @@ const NAV = [
   { to: "/clientes", label: "Clientes", icon: Users },
   { to: "/financeiro", label: "Financeiro", icon: Wallet },
   { to: "/clube", label: "Clube", icon: Crown },
-  { to: "/meu-trabalho", label: "Meu trabalho", icon: Scissors },
+  { to: "/servicos", label: "Serviços", icon: Scissors },
+  { to: "/meu-trabalho", label: "Meu trabalho", icon: Briefcase },
 ] as const;
 
 export const novoHorarioEvent = "recorte:novo-horario";

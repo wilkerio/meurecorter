@@ -1,0 +1,111 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Plus, X, Scissors, Pencil, Trash2, Clock } from "lucide-react";
+import { toast } from "sonner";
+import { Field, GoldButton, OutlineButton } from "@/components/recorte/ui";
+import { brl, setState, uid, useStore, type Service } from "@/lib/store";
+
+export const Route = createFileRoute("/_authenticated/servicos")({
+  head: () => ({ meta: [{ title: "Serviços — Recorte" }, { name: "description", content: "Serviços, duração e preço da sua barbearia." }, { property: "og:title", content: "Serviços — Recorte" }, { property: "og:description", content: "Serviços, duração e preço." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  component: Servicos,
+});
+
+function Servicos() {
+  const { services, clubPlans } = useStore((s) => s);
+  const [editing, setEditing] = useState<Service | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [removing, setRemoving] = useState<Service | null>(null);
+  const usedInPlan = (id: string) => clubPlans.some((p) => p.services.some((s) => s.serviceId === id));
+
+  const remove = async (s: Service) => {
+    try { await setState((st) => ({ ...st, services: st.services.filter((x) => x.id !== s.id) })); toast.success("Serviço removido."); setRemoving(null); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl p-5 md:p-8">
+      <header className="flex flex-wrap items-center gap-3">
+        <div className="flex-1"><h1 className="text-2xl font-bold">Serviços</h1><p className="text-sm text-muted-foreground">{services.length} serviço{services.length !== 1 ? "s" : ""} cadastrado{services.length !== 1 ? "s" : ""}</p></div>
+        <button onClick={() => setCreating(true)} className="flex h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-gold"><Plus className="h-4 w-4" />Novo serviço</button>
+      </header>
+
+      <div className="mt-5 overflow-hidden rounded-2xl border bg-card">
+        {services.length === 0 ? (
+          <div className="flex flex-col items-center p-10 text-center text-muted-foreground">
+            <Scissors className="h-8 w-8" />
+            <p className="mt-3 font-semibold text-foreground">Nenhum serviço ainda</p>
+            <p className="mt-1 text-sm">Cadastre os serviços que você oferece.</p>
+          </div>
+        ) : (
+          <ul>
+            {services.map((s) => (
+              <li key={s.id} className="flex items-center gap-3 border-t p-4 first:border-t-0">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted"><Scissors className="h-4 w-4" /></span>
+                <div className="flex-1"><b className="block">{s.name}</b><span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{s.minutes} min</span></div>
+                <b className="text-lg">{brl(s.price)}</b>
+                <button onClick={() => setEditing(s)} className="rounded-full border p-2" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
+                <button onClick={() => setRemoving(s)} className="rounded-full border p-2 text-destructive" aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {(editing || creating) && <ServicoForm service={editing} onClose={() => { setEditing(null); setCreating(false); }} />}
+
+      {removing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-6" onClick={() => setRemoving(null)}>
+          <div className="w-full max-w-sm rounded-2xl bg-card p-6" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-xl font-bold">Excluir {removing.name}?</h2>
+            {usedInPlan(removing.id) && <p className="mt-2 text-sm text-destructive">Esse serviço está incluído em um plano do Clube. Removê-lo pode afetar os assinantes.</p>}
+            <p className="mt-2 text-sm text-muted-foreground">Agendamentos antigos continuam no histórico.</p>
+            <div className="mt-5 flex gap-2">
+              <OutlineButton onClick={() => setRemoving(null)} className="flex-1 justify-center">Cancelar</OutlineButton>
+              <button onClick={() => void remove(removing)} className="flex-1 rounded-lg bg-destructive text-sm font-bold text-destructive-foreground">Excluir</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ServicoForm({ service, onClose }: { service: Service | null; onClose: () => void }) {
+  const [name, setName] = useState(service?.name ?? "");
+  const [minutes, setMinutes] = useState(service ? String(service.minutes) : "30");
+  const [price, setPrice] = useState(service ? String(service.price) : "");
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const m = Number(minutes); const p = Number(price.replace(",", "."));
+    if (!name.trim() || !Number.isFinite(m) || m <= 0 || !Number.isFinite(p) || p < 0) { toast.error("Preencha nome, duração e preço corretamente."); return; }
+    setBusy(true);
+    try {
+      const entry: Service = { id: service?.id ?? uid(), name: name.trim(), minutes: m, price: p };
+      await setState((s) => ({ ...s, services: service ? s.services.map((x) => (x.id === service.id ? entry : x)) : [...s.services, entry] }));
+      toast.success(service ? "Serviço atualizado!" : "Serviço criado!"); onClose();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={onClose}>
+      <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between">
+          <h2 className="text-2xl font-bold">{service ? "Editar serviço" : "Novo serviço"}</h2>
+          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+        </div>
+        <form onSubmit={submit} className="mt-5 space-y-4">
+          <Field label="Nome" autoFocus required autoComplete="off" placeholder="Ex.: Corte" value={name} onChange={(e) => setName(e.target.value)} />
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Duração (min)" type="number" min={5} step={5} required value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+            <Field label="Preço (R$)" type="number" min={0} step="1" required placeholder="40" value={price} onChange={(e) => setPrice(e.target.value)} />
+          </div>
+          <div className="flex gap-2">
+            <OutlineButton type="button" onClick={onClose} className="flex-1 justify-center">Cancelar</OutlineButton>
+            <GoldButton type="submit" disabled={busy} arrow={false} className="flex-1 justify-center">{busy ? "Salvando…" : "Salvar serviço"}</GoldButton>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

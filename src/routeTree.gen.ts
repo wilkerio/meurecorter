@@ -20,6 +20,7 @@ import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authentic
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated.inicio'
 import { Route as AuthenticatedMeuTrabalhoRouteImport } from './routes/_authenticated.meu-trabalho'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated.onboarding'
+import { Route as AuthenticatedServicosRouteImport } from './routes/_authenticated.servicos'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated.clientes.index'
 import { Route as AuthenticatedClientesIdRouteImport } from './routes/_authenticated.clientes.$id'
 import { Route as AuthenticatedClubeIndexRouteImport } from './routes/_authenticated.clube.index'
@@ -83,6 +84,11 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedServicosRoute = AuthenticatedServicosRouteImport.update({
+  id: '/servicos',
+  path: '/servicos',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedClientesIndexRoute =
   AuthenticatedClientesIndexRouteImport.update({
     id: '/clientes/',
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/inicio': typeof AuthenticatedInicioRoute
   '/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/servicos': typeof AuthenticatedServicosRoute
   '/clientes/$id': typeof AuthenticatedClientesIdRoute
   '/clube/$id': typeof AuthenticatedClubeIdRoute
   '/clube/planos': typeof AuthenticatedClubePlanosRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/inicio': typeof AuthenticatedInicioRoute
   '/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/servicos': typeof AuthenticatedServicosRoute
   '/clientes/$id': typeof AuthenticatedClientesIdRoute
   '/clube/$id': typeof AuthenticatedClubeIdRoute
   '/clube/planos': typeof AuthenticatedClubePlanosRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/servicos': typeof AuthenticatedServicosRoute
   '/_authenticated/clientes/$id': typeof AuthenticatedClientesIdRoute
   '/_authenticated/clube/$id': typeof AuthenticatedClubeIdRoute
   '/_authenticated/clube/planos': typeof AuthenticatedClubePlanosRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/meu-trabalho'
     | '/onboarding'
+    | '/servicos'
     | '/clientes/$id'
     | '/clube/$id'
     | '/clube/planos'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/meu-trabalho'
     | '/onboarding'
+    | '/servicos'
     | '/clientes/$id'
     | '/clube/$id'
     | '/clube/planos'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/_authenticated/inicio'
     | '/_authenticated/meu-trabalho'
     | '/_authenticated/onboarding'
+    | '/_authenticated/servicos'
     | '/_authenticated/clientes/$id'
     | '/_authenticated/clube/$id'
     | '/_authenticated/clube/planos'
@@ -318,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/servicos': {
+      id: '/_authenticated/servicos'
+      path: '/servicos'
+      fullPath: '/servicos'
+      preLoaderRoute: typeof AuthenticatedServicosRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/clientes/': {
       id: '/_authenticated/clientes/'
       path: '/clientes'
@@ -384,6 +403,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedMeuTrabalhoRoute: typeof AuthenticatedMeuTrabalhoRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedServicosRoute: typeof AuthenticatedServicosRoute
   AuthenticatedClientesIdRoute: typeof AuthenticatedClientesIdRoute
   AuthenticatedClubeIdRoute: typeof AuthenticatedClubeIdRoute
   AuthenticatedClubePlanosRoute: typeof AuthenticatedClubePlanosRoute
@@ -398,6 +418,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
   AuthenticatedMeuTrabalhoRoute: AuthenticatedMeuTrabalhoRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedServicosRoute: AuthenticatedServicosRoute,
   AuthenticatedClientesIdRoute: AuthenticatedClientesIdRoute,
   AuthenticatedClubeIdRoute: AuthenticatedClubeIdRoute,
   AuthenticatedClubePlanosRoute: AuthenticatedClubePlanosRoute,
