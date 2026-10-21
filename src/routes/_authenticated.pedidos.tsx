@@ -75,7 +75,7 @@ function Pedidos() {
     <div className="mx-auto max-w-4xl p-5 md:p-8">
       <header><h1 className="text-2xl font-bold">Pedidos</h1><p className="text-sm text-muted-foreground">Agendamentos vindos da sua página pública.</p></header>
 
-      <label className="mt-4 flex h-10 items-center gap-2 rounded-lg border px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por código, nome ou telefone" className="w-full bg-transparent text-sm outline-none" /></label>
+      <label className="mt-4 flex h-10 items-center gap-2 rounded-lg border px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por código, nome ou telefone" className="w-full bg-transparent text-base outline-none md:text-sm" /></label>
 
       <div className="mt-4 overflow-hidden rounded-2xl border bg-card">
         {requests === null ? (

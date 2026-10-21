@@ -150,7 +150,7 @@ function NovoAssinante({ onClose }: { onClose: () => void }) {
       <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <h2 className="text-2xl font-bold">Novo assinante</h2>
-          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
         <div className="mt-5 space-y-4">
           <div>
@@ -161,7 +161,7 @@ function NovoAssinante({ onClose }: { onClose: () => void }) {
               </button>
             ) : (
               <div>
-                <label className="flex h-11 items-center gap-2 rounded-lg border px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente" className="w-full bg-transparent text-sm outline-none" /></label>
+                <label className="flex h-11 items-center gap-2 rounded-lg border px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente" className="w-full bg-transparent text-base outline-none md:text-sm" /></label>
                 <div className="mt-2 max-h-32 space-y-1 overflow-auto">
                   {filtered.map((c) => <button key={c.id} type="button" onClick={() => setClientId(c.id)} className="flex w-full items-center gap-2 rounded-lg bg-muted p-2 text-left text-sm"><Avatar name={c.name} dark />{c.name}</button>)}
                   {filtered.length === 0 && <p className="p-2 text-sm text-muted-foreground">Nenhum cliente disponível.</p>}
@@ -228,7 +228,7 @@ function Cobrar({ clientId, onClose }: { clientId: string; onClose: () => void }
       <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <h2 className="text-2xl font-bold">Cobrar {c.name}</h2>
-          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
         <div className="mt-2"><StatusPill kind="atrasado" /></div>
         <p className="mt-3 text-sm text-muted-foreground">{msg}</p>

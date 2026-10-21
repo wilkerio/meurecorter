@@ -241,7 +241,7 @@ function Financeiro() {
           <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between">
               <div><h2 className="text-2xl font-bold">Confirmar Pix</h2><p className="text-sm text-muted-foreground">{pendingPix.length} pra confirmar</p></div>
-              <button onClick={() => setPixOpen(false)} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+              <button onClick={() => setPixOpen(false)} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">O Recorte não acessa seu dinheiro. Confirme aqui quando o Pix cair na sua conta.</p>
             <ul className="mt-4 space-y-2">
@@ -286,7 +286,7 @@ function NovaDespesa({ onClose }: { onClose: () => void }) {
       <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <h2 className="text-2xl font-bold">Lançar despesa</h2>
-          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
         <form onSubmit={submit} className="mt-5 space-y-4">
           <Field label="Valor" type="number" min={0} step="0.01" autoFocus required placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} />
@@ -337,7 +337,7 @@ function RegistrarRecebimento({ clients, onClose }: { clients: Client[]; onClose
       <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <h2 className="text-2xl font-bold">Registrar recebimento</h2>
-          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
         <form onSubmit={submit} className="mt-5 space-y-4">
           {client ? (
@@ -346,7 +346,7 @@ function RegistrarRecebimento({ clients, onClose }: { clients: Client[]; onClose
             </button>
           ) : (
             <div>
-              <label className="flex h-11 items-center gap-2 rounded-lg border px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente ou telefone" className="w-full bg-transparent text-sm outline-none" /></label>
+              <label className="flex h-11 items-center gap-2 rounded-lg border px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente ou telefone" className="w-full bg-transparent text-base outline-none md:text-sm" /></label>
               <div className="mt-2 max-h-40 space-y-1 overflow-auto">
                 {filtered.map((c) => (
                   <button key={c.id} type="button" onClick={() => setClientId(c.id)} className="flex w-full items-center gap-2 rounded-lg bg-muted p-2 text-left text-sm"><Avatar name={c.name} dark />{c.name}</button>
@@ -392,7 +392,7 @@ function DefinirMeta({ current, onClose }: { current?: number | undefined; onClo
       <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <h2 className="text-2xl font-bold">Meta do mês</h2>
-          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
         <p className="mt-1 text-sm text-muted-foreground">Quanto você quer faturar este mês? A gente mostra quantos cortes faltam pra chegar lá.</p>
         <form onSubmit={submit} className="mt-5 space-y-4">

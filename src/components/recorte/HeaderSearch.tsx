@@ -33,8 +33,8 @@ export function HeaderSearch({ className }: { className?: string }) {
             <ul>
               {results.map((c) => (
                 <li key={c.id}>
-                  <button onClick={() => { setFichaFor(c.id); setOpen(false); setQ(""); }} className="flex w-full items-center gap-2 p-2.5 text-left text-sm hover:bg-muted">
-                    <Avatar name={c.name} dark /><span className="flex-1 truncate">{c.name}</span>{c.status && <StatusPill kind={c.status} />}
+                  <button onClick={() => { setFichaFor(c.id); setOpen(false); setQ(""); }} className="flex w-full min-w-0 items-center gap-2 p-2.5 text-left text-sm hover:bg-muted">
+                    <Avatar name={c.name} dark /><span className="min-w-0 flex-1 truncate">{c.name}</span>{c.status && <StatusPill kind={c.status} />}
                   </button>
                 </li>
               ))}

@@ -8,14 +8,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
 const GALLERY: { label: string; url: string }[] = [
-  { label: "Corte masculino", url: "https://source.unsplash.com/200x200/?mens,haircut" },
-  { label: "Degradê", url: "https://source.unsplash.com/200x200/?fade,haircut" },
-  { label: "Barba", url: "https://source.unsplash.com/200x200/?beard,barber" },
-  { label: "Coloração", url: "https://source.unsplash.com/200x200/?hair,color" },
-  { label: "Descoloração", url: "https://source.unsplash.com/200x200/?bleached,hair" },
-  { label: "Corte infantil", url: "https://source.unsplash.com/200x200/?kids,haircut" },
-  { label: "Sobrancelha", url: "https://source.unsplash.com/200x200/?eyebrow" },
-  { label: "Corte feminino", url: "https://source.unsplash.com/200x200/?womens,haircut" },
+  { label: "Corte masculino", url: "https://picsum.photos/seed/recorte-corte-masculino/200" },
+  { label: "Degradê", url: "https://picsum.photos/seed/recorte-degrade/200" },
+  { label: "Barba", url: "https://picsum.photos/seed/recorte-barba/200" },
+  { label: "Coloração", url: "https://picsum.photos/seed/recorte-coloracao/200" },
+  { label: "Descoloração", url: "https://picsum.photos/seed/recorte-descoloracao/200" },
+  { label: "Corte infantil", url: "https://picsum.photos/seed/recorte-infantil/200" },
+  { label: "Sobrancelha", url: "https://picsum.photos/seed/recorte-sobrancelha/200" },
+  { label: "Corte feminino", url: "https://picsum.photos/seed/recorte-feminino/200" },
 ];
 
 export const Route = createFileRoute("/_authenticated/servicos")({
@@ -124,7 +124,7 @@ function ServicoForm({ service, onClose }: { service: Service | null; onClose: (
       <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <h2 className="text-2xl font-bold">{service ? "Editar serviço" : "Novo serviço"}</h2>
-          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
         <form onSubmit={submit} className="mt-5 space-y-4">
           <Field label="Nome" autoFocus required autoComplete="off" placeholder="Ex.: Corte" value={name} onChange={(e) => setName(e.target.value)} />

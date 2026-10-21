@@ -153,7 +153,7 @@ function BookingFlow({ profile, services, barbers, onClose }: { profile: Profile
       <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-md md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <h2 className="text-2xl font-bold">{step === "pix" ? "Pagar com Pix" : step === "confirmado" ? "Pedido enviado" : "Agendar horário"}</h2>
-          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
 
         {step === "detalhes" && (
@@ -203,9 +203,9 @@ function BookingFlow({ profile, services, barbers, onClose }: { profile: Profile
             <div>
               <p className="mb-1.5 text-sm font-medium">Comprovante (opcional)</p>
               {receiptUrl ? (
-                <div className="flex items-center gap-2 rounded-lg border-2 border-success/50 bg-success/10 p-2.5 text-sm">
-                  <Check className="h-4 w-4 shrink-0 text-success" /><span className="flex-1 truncate">Comprovante anexado</span>
-                  <button type="button" onClick={() => setReceiptUrl(null)} className="text-xs underline">Trocar</button>
+                <div className="flex min-w-0 items-center gap-2 rounded-lg border-2 border-success/50 bg-success/10 p-2.5 text-sm">
+                  <Check className="h-4 w-4 shrink-0 text-success" /><span className="min-w-0 flex-1 truncate">Comprovante anexado</span>
+                  <button type="button" onClick={() => setReceiptUrl(null)} className="shrink-0 text-xs underline">Trocar</button>
                 </div>
               ) : (
                 <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed p-3 text-sm text-muted-foreground hover:border-foreground/40">

@@ -16,7 +16,7 @@ export function ClientDetailContent({ id, onClose }: { id: string; onClose?: () 
 
   return (
     <div className="p-5 md:p-6">
-      {onClose && <button onClick={onClose} className="absolute top-4 right-4 rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>}
+      {onClose && <button onClick={onClose} className="absolute top-4 right-4 rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>}
       <header className="flex flex-wrap items-center gap-3 pr-8">
         <Avatar name={c.name} dark />
         <div className="flex-1"><h1 className="flex items-center gap-2 text-2xl font-bold">{c.name}{c.status && <StatusPill kind={c.status} />}</h1><p className="text-sm text-muted-foreground">{c.club ? "Cliente do Clube" : "Sem plano"} · {c.phone}</p></div>

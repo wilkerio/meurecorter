@@ -77,7 +77,7 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
             <h2 className="text-2xl font-bold">Novo horário</h2>
             <p className="text-sm text-muted-foreground first-letter:uppercase">{d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
           </div>
-          <button onClick={close} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button onClick={close} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
         <div className="mt-4 h-1.5 rounded-full bg-muted"><div className={cn("h-full rounded-full bg-gold transition-all", step === 1 ? "w-1/2" : "w-full")} /></div>
         <p className="mt-2 text-center text-sm text-muted-foreground">Passo {step} de 2</p>
@@ -86,7 +86,7 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
           <div className="mt-4 grid gap-6 md:grid-cols-2">
             <div>
               <p className="mb-2 font-bold">Cliente</p>
-              <label className="flex h-10 items-center gap-2 rounded-lg border-2 border-foreground px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente ou telefone" className="w-full bg-transparent text-sm outline-none" /></label>
+              <label className="flex h-10 items-center gap-2 rounded-lg border-2 border-foreground px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente ou telefone" className="w-full bg-transparent text-base outline-none md:text-sm" /></label>
               <div className="mt-3 max-h-64 space-y-2 overflow-auto">
                 {filtered.map((c) => (
                   <button key={c.id} onClick={() => setClientId(c.id)} className={cn("flex w-full items-center gap-3 rounded-lg border-2 p-2 text-left", clientId === c.id ? "border-foreground" : "border-transparent bg-muted")}>

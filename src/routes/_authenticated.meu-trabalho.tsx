@@ -219,7 +219,7 @@ function NovoBarbeiro({ onClose }: { onClose: () => void }) {
       <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <h2 className="text-2xl font-bold">Novo barbeiro</h2>
-          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
         <form onSubmit={submit} className="mt-5 space-y-4">
           <Field label="Nome" autoFocus required autoComplete="off" placeholder="Nome do barbeiro" value={name} onChange={(e) => setName(e.target.value)} />

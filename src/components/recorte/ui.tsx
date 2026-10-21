@@ -31,7 +31,7 @@ export function Field({ label, icon, password, className, ...props }: InputHTMLA
         <input
           {...props}
           type={password ? (show ? "text" : "password") : props.type}
-          className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground/70"
+          className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground/70 md:text-[15px]"
         />
         {password && (
           <button type="button" onClick={() => setShow(!show)} aria-label="Mostrar senha" className="shrink-0 text-muted-foreground hover:text-foreground">

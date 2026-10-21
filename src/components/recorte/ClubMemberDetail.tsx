@@ -32,7 +32,7 @@ export function ClubMemberDetailContent({ id, onClose }: { id: string; onClose?:
 
   return (
     <div className="p-5 md:p-6">
-      {onClose && <button onClick={onClose} className="absolute top-4 right-4 rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>}
+      {onClose && <button onClick={onClose} className="absolute top-4 right-4 rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>}
       <header className="flex flex-wrap items-center gap-3 pr-8">
         <Avatar name={c.name} dark />
         <div className="flex-1"><h1 className="flex items-center gap-2 text-2xl font-bold">{c.name}{c.status && <StatusPill kind={c.status} />}</h1><p className="text-sm text-muted-foreground">Cliente do Clube · {c.phone}</p></div>
@@ -118,7 +118,7 @@ function UsarHoje({ clientId, plan, onClose }: { clientId: string; plan: ClubPla
       <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <h2 className="text-2xl font-bold">Qual serviço hoje?</h2>
-          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
         <div className="mt-5 space-y-2">
           {plan.services.map((ps) => {

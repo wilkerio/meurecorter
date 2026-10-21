@@ -34,7 +34,7 @@ function Planos() {
             <div key={p.id} className="rounded-2xl border bg-card p-5">
               <div className="flex items-start justify-between">
                 <div><p className="text-sm text-muted-foreground">Plano</p><h2 className="text-xl font-bold">{p.name}</h2></div>
-                <button onClick={() => setEditing(p)} className="rounded-full border p-1.5" aria-label="Editar plano"><Pencil className="h-4 w-4" /></button>
+                <button onClick={() => setEditing(p)} className="rounded-full border p-2" aria-label="Editar plano"><Pencil className="h-4 w-4" /></button>
               </div>
               <p className="mt-2 text-2xl font-bold">{brl(p.price)}<span className="text-sm font-normal text-muted-foreground">/mês</span></p>
               <p className="mt-1 text-sm text-muted-foreground">{total === null ? "Cortes ilimitados" : `${total} atendimento${total !== 1 ? "s" : ""}/mês`} · {subsOf(p.id)} assinante{subsOf(p.id) !== 1 ? "s" : ""}</p>
@@ -95,7 +95,7 @@ function PlanoForm({ plan, onClose }: { plan: ClubPlan | null; onClose: () => vo
       <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <h2 className="text-2xl font-bold">{plan ? "Editar plano" : "Novo plano"}</h2>
-          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
         <form onSubmit={submit} className="mt-5 space-y-4">
           <Field label="Nome" autoFocus required autoComplete="off" placeholder="Ex.: Plano 4 cortes" value={name} onChange={(e) => setName(e.target.value)} />

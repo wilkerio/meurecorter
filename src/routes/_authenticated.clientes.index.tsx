@@ -54,7 +54,7 @@ function Clientes() {
         <Card icon={<Crown />} label="No Clube" v={clients.filter((c) => c.club).length} />
         <Card icon={<Clock3 />} label="Sem visita há 30 dias" v={noVisit30} />
       </div>
-      <label className="mt-5 flex h-10 items-center gap-2 rounded-lg border px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nome ou telefone" className="w-full bg-transparent text-sm outline-none" /></label>
+      <label className="mt-5 flex h-10 items-center gap-2 rounded-lg border px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nome ou telefone" className="w-full bg-transparent text-base outline-none md:text-sm" /></label>
       <div className="mt-3 flex gap-2">{TABS.map((t) => <button key={t} onClick={() => setTab(t)} className={cn("rounded-full px-3 py-1 text-sm", tab === t ? "bg-ink text-ink-foreground" : "bg-muted")}>{t}</button>)}</div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-[1.6fr_1fr]">
@@ -119,7 +119,7 @@ function Clientes() {
           <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between">
               <h2 className="text-2xl font-bold">Novo cliente</h2>
-              <button onClick={() => setNewOpen(false)} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+              <button onClick={() => setNewOpen(false)} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
             </div>
             <form onSubmit={add} className="mt-5 space-y-4">
               <Field label="Nome" icon={<User />} autoFocus required autoComplete="off" placeholder="Nome do cliente" value={newName} onChange={(e) => setNewName(e.target.value)} />
