@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.user) throw redirect({ to: "/" });
+    if (!session?.user) throw redirect({ to: "/entrar" });
     await hydrateStore();
   },
   component: Painel,
@@ -67,7 +67,7 @@ function Painel() {
         <div className="mt-auto flex items-center gap-3 rounded-xl bg-sidebar-accent p-3">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-foreground font-bold text-ink">{user.name[0]}</span>
           <div className="flex-1 text-sm"><b className="block">{user.name}</b><span className="text-xs text-ink-muted">Recorte Pro</span></div>
-          <button onClick={() => void logout().then(() => nav({ to: "/" })).catch((e) => toast.error(e.message))} aria-label="Sair"><LogOut className="h-4 w-4 text-ink-muted" /></button>
+          <button onClick={() => void logout().then(() => nav({ to: "/entrar" })).catch((e) => toast.error(e.message))} aria-label="Sair"><LogOut className="h-4 w-4 text-ink-muted" /></button>
         </div>
       </aside>
 

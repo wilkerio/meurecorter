@@ -86,7 +86,7 @@ function Signup() {
         </label>
         <GoldButton type="submit" disabled={busy} className="w-full">{busy ? "Criando conta…" : "Criar conta"}</GoldButton>
       </form>}
-      <p className="mt-6 border-t border-border/60 pt-5 text-center text-muted-foreground">Já tem conta? <Link to="/" className="font-bold text-foreground underline underline-offset-2">Entrar</Link></p>
+      <p className="mt-6 border-t border-border/60 pt-5 text-center text-muted-foreground">Já tem conta? <Link to="/entrar" className="font-bold text-foreground underline underline-offset-2">Entrar</Link></p>
     </AuthShell>
   );
 }

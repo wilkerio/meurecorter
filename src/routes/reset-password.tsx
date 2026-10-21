@@ -33,6 +33,6 @@ function ResetPassword() {
   };
   return <AuthShell title={<>Todo mês,<br />um recorte.</>} subtitle="Sua barbearia no Recorte.">
     <h2 className="text-3xl font-bold">Nova senha</h2>
-    {done ? <p role="status" className="mt-6">Senha alterada. <Link to="/" className="underline">Entrar no Recorte</Link></p> : recovery ? <form onSubmit={submit} className="mt-6 space-y-4"><Field label="Nova senha" password required value={password} onChange={(e) => setPassword(e.target.value)} /><Field label="Confirmar senha" password required value={confirm} onChange={(e) => setConfirm(e.target.value)} /><GoldButton type="submit" disabled={busy}>{busy ? "Salvando…" : "Salvar nova senha"}</GoldButton></form> : <p className="mt-6">Abra o link recebido por e-mail. <Link to="/esqueci-senha" className="underline">Solicitar outro link</Link></p>}
+    {done ? <p role="status" className="mt-6">Senha alterada. <Link to="/entrar" className="underline">Entrar no Recorte</Link></p> : recovery ? <form onSubmit={submit} className="mt-6 space-y-4"><Field label="Nova senha" password required value={password} onChange={(e) => setPassword(e.target.value)} /><Field label="Confirmar senha" password required value={confirm} onChange={(e) => setConfirm(e.target.value)} /><GoldButton type="submit" disabled={busy}>{busy ? "Salvando…" : "Salvar nova senha"}</GoldButton></form> : <p className="mt-6">Abra o link recebido por e-mail. <Link to="/esqueci-senha" className="underline">Solicitar outro link</Link></p>}
   </AuthShell>;
 }

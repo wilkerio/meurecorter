@@ -35,7 +35,7 @@ function Forgot() {
   };
   return (
     <AuthShell title={<>Todo mês,<br />um recorte.</>} subtitle="Agenda, clientes e dinheiro da sua barbearia, no celular e no computador.">
-      <Link to="/" className="mb-6 inline-flex items-center gap-2 text-sm"><ArrowLeft className="h-4 w-4" />Voltar para o login</Link>
+      <Link to="/entrar" className="mb-6 inline-flex items-center gap-2 text-sm"><ArrowLeft className="h-4 w-4" />Voltar para o login</Link>
       <div className="text-center">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-gold bg-accent"><LockKeyhole className="h-7 w-7" /></div>
         <h2 className="mt-4 text-2xl font-bold">Esqueceu a senha?</h2>
@@ -49,7 +49,7 @@ function Forgot() {
           <GoldButton type="submit" disabled={busy} className="w-full">{busy ? "Enviando…" : "Enviar link"}</GoldButton>
         </form>
       )}
-      <p className="mt-5 text-center text-muted-foreground">Lembrou a senha? <Link to="/" className="font-bold text-foreground underline">Entrar</Link></p>
+      <p className="mt-5 text-center text-muted-foreground">Lembrou a senha? <Link to="/entrar" className="font-bold text-foreground underline">Entrar</Link></p>
     </AuthShell>
   );
 }

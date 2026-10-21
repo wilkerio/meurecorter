@@ -97,3 +97,11 @@
 @utility gold-line {
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
+
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-reduce\:transition-none { transition: none !important; }
+}
