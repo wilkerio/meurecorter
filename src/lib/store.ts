@@ -1,4 +1,7 @@
 import { useSyncExternalStore } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import type { User as AuthUser } from "@supabase/supabase-js";
+import type { Json } from "@/integrations/supabase/types";
 
 export type Service = { id: string; name: string; minutes: number; price: number };
 export type PlanStatus = "em_dia" | "atrasado" | "limite";
@@ -26,7 +29,6 @@ export type Appointment = {
 export type User = {
   name: string;
   email: string;
-  password: string;
   whatsapp: string;
   mode: "solo" | "team";
   onboarded: boolean;
@@ -34,6 +36,8 @@ export type User = {
   pix: { type: string; key: string };
 };
 export type State = {
+  ready: boolean;
+  error: string | null;
   users: User[];
   sessionEmail: string | null;
   services: Service[];
@@ -45,103 +49,107 @@ export const todayISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-export const uid = () => Math.random().toString(36).slice(2, 10);
+export const uid = () => crypto.randomUUID();
 export const brl = (n: number) => `R$ ${n.toLocaleString("pt-BR")}`;
-
-function seed(): State {
-  const t = todayISO();
+export const defaultServices: Service[] = [
+  { id: "s1", name: "Corte", minutes: 30, price: 40 },
+  { id: "s2", name: "Barba", minutes: 20, price: 25 },
+  { id: "s3", name: "Corte e barba", minutes: 50, price: 60 },
+  { id: "s4", name: "Sobrancelha", minutes: 10, price: 15 },
+];
+const empty: State = { ready: false, error: null, users: [], sessionEmail: null, services: [], clients: [], appointments: [] };
+let state: State = empty;
+let ownerId: string | null = null;
+let revision = 0;
+let generation = 0;
+let pending = 0;
+let queue: Promise<unknown> = Promise.resolve();
+let loading: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+function publish(next: State) { state = next; listeners.forEach((l) => l()); }
+function makeUser(auth: AuthUser): User {
   return {
-    users: [
-      {
-        name: "Rafael",
-        email: "rafael@recorte.com",
-        password: "12345678",
-        whatsapp: "(11) 99999-0000",
-        mode: "team",
-        onboarded: true,
-        shop: { name: "Barbearia do Rafael", address: "Rua Augusta, 100", days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], open: "09:00", close: "19:00" },
-        pix: { type: "Celular", key: "(11) 99999-0000" },
-      },
-    ],
-    sessionEmail: null,
-    services: [
-      { id: "s1", name: "Corte", minutes: 30, price: 40 },
-      { id: "s2", name: "Barba", minutes: 20, price: 25 },
-      { id: "s3", name: "Corte e barba", minutes: 50, price: 60 },
-      { id: "s4", name: "Sobrancelha", minutes: 10, price: 15 },
-    ],
-    clients: [
-      { id: "c1", name: "Lucas", phone: "(11) 98888-1111", club: true, status: "em_dia", cutsUsed: 2, cutsTotal: 4, lastVisit: "13/10", notes: "Degradê baixo, barba aparada" },
-      { id: "c2", name: "Marcos", phone: "(11) 98888-2222", club: true, status: "atrasado", cutsUsed: 1, cutsTotal: 4, lastVisit: "02/10" },
-      { id: "c3", name: "Pedro", phone: "(11) 98888-3333", club: true, status: "limite", cutsUsed: 4, cutsTotal: 4, lastVisit: "Hoje" },
-      { id: "c4", name: "Ana", phone: "(11) 98888-4444", club: true, status: "em_dia", cutsUsed: 1, cutsTotal: 4, lastVisit: "17/10" },
-      { id: "c5", name: "Davi", phone: "(11) 98888-5555", club: false, cutsUsed: 0, cutsTotal: 0, lastVisit: "Hoje" },
-      { id: "c6", name: "Bruno", phone: "(11) 98888-6666", club: false, cutsUsed: 0, cutsTotal: 0, lastVisit: "06/10" },
-      { id: "c7", name: "Thiago", phone: "(11) 98888-7777", club: true, status: "em_dia", cutsUsed: 3, cutsTotal: 4, lastVisit: "15/10" },
-    ],
-    appointments: [
-      { id: "a1", clientId: "c5", serviceId: "s1", barber: "João", date: t, start: "09:00", status: "concluido" },
-      { id: "a2", clientId: "c4", serviceId: "s2", barber: "Bia", date: t, start: "10:00", status: "concluido" },
-      { id: "a3", clientId: "c3", serviceId: "s3", barber: "João", date: t, start: "11:00", status: "concluido" },
-      { id: "a4", clientId: "c1", serviceId: "s1", barber: "João", date: t, start: "14:30", status: "confirmado" },
-      { id: "a5", clientId: "c2", serviceId: "s2", barber: "Bia", date: t, start: "15:30", status: "pix_pendente" },
-      { id: "a6", clientId: "c6", serviceId: "s1", barber: "João", date: t, start: "16:30", status: "confirmado" },
-    ],
+    name: auth.user_metadata.name || auth.email?.split("@")[0] || "Barbeiro",
+    email: auth.email || "", whatsapp: auth.user_metadata.whatsapp || "",
+    mode: auth.user_metadata.mode === "team" ? "team" : "solo", onboarded: false,
+    shop: { name: "", address: "", days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], open: "09:00", close: "19:00" },
+    pix: { type: "Celular", key: "" },
   };
 }
-
-const KEY = "recorte-state-v1";
-let state: State = seed();
-let loaded = false;
-const listeners = new Set<() => void>();
-
-function load() {
-  if (loaded || typeof window === "undefined") return;
-  loaded = true;
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) state = JSON.parse(raw);
-  } catch {}
+function payload(s: State): Json {
+  return JSON.parse(JSON.stringify({ user: s.users[0], services: s.services, clients: s.clients, appointments: s.appointments }));
 }
-
-export function setState(fn: (s: State) => State) {
-  load();
-  state = fn(state);
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
-  listeners.forEach((l) => l());
+export async function hydrateStore() {
+  if (loading) return loading;
+  loading = (async () => {
+    const epoch = generation;
+    try {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (epoch !== generation) return;
+      if (error || !user) {
+        ownerId = null; publish({ ...empty, ready: true }); return;
+      }
+      if (ownerId !== user.id) { generation++; ownerId = user.id; publish(empty); }
+      const currentEpoch = generation;
+      let { data: row, error: readError } = await supabase.from("recorte_workspaces").select("data, revision").eq("owner_id", user.id).maybeSingle();
+      if (readError) throw readError;
+      if (!row) {
+        const initial: State = { ...empty, ready: true, sessionEmail: user.email || "", users: [makeUser(user)] };
+        const { error: insertError } = await supabase.from("recorte_workspaces").upsert({ owner_id: user.id, data: payload(initial) }, { onConflict: "owner_id", ignoreDuplicates: true });
+        if (insertError) throw insertError;
+        const result = await supabase.from("recorte_workspaces").select("data, revision").eq("owner_id", user.id).single();
+        if (result.error) throw result.error;
+        row = result.data;
+      }
+      if (currentEpoch !== generation || pending > 0) return;
+      const saved = row.data as unknown as { user?: User; services?: Service[]; clients?: Client[]; appointments?: Appointment[] };
+      revision = row.revision;
+      publish({ ...empty, ready: true, sessionEmail: user.email || "", users: [{ ...(saved.user || makeUser(user)), email: user.email || "" }], services: saved.services || [], clients: saved.clients || [], appointments: saved.appointments || [] });
+    } catch {
+      publish({ ...state, ready: true, error: "Não foi possível carregar seus dados. Tente novamente." });
+    }
+  })().finally(() => { loading = null; });
+  return loading;
 }
-export function getState() { load(); return state; }
-
-const serverSnap = seed();
+export function clearStore() { generation++; ownerId = null; revision = 0; publish({ ...empty, ready: true }); }
+export function setState(fn: (s: State) => State): Promise<void> {
+  const owner = ownerId;
+  const epoch = generation;
+  pending++;
+  const operation = queue.then(async () => {
+    if (!owner || owner !== ownerId || epoch !== generation) throw new Error("Entre na sua conta para salvar.");
+    const next = fn(state);
+    const { data, error } = await supabase.from("recorte_workspaces").update({ data: payload(next), revision: revision + 1, updated_at: new Date().toISOString() }).eq("owner_id", owner).eq("revision", revision).select("revision").maybeSingle();
+    if (error) throw new Error("Não foi possível salvar. Verifique sua conexão e tente novamente.");
+    if (!data) throw new Error("Os dados mudaram em outro dispositivo. Atualize a página e tente novamente.");
+    if (epoch !== generation) return;
+    revision = data.revision;
+    publish({ ...next, error: null });
+  });
+  queue = operation.catch(() => {});
+  return operation.finally(() => { pending--; });
+}
+export function getState() { return state; }
 export function useStore<T>(sel: (s: State) => T): T {
-  return useSyncExternalStore(
-    (l) => { listeners.add(l); return () => listeners.delete(l); },
-    () => sel(getState()),
-    () => sel(serverSnap),
-  );
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => sel(state), () => sel(empty));
 }
-
-export function useUser() {
-  return useStore((s) => s.users.find((u) => u.email === s.sessionEmail) ?? null);
+export function useUser() { return useStore((s) => s.users.find((u) => u.email === s.sessionEmail) ?? null); }
+export function updateUser(patch: Partial<User>) { return setState((s) => ({ ...s, users: s.users.map((u) => ({ ...u, ...patch })) })); }
+export async function login(email: string, password: string): Promise<string | null> {
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+  if (error) return error.message === "Email not confirmed" ? "Confirme seu e-mail antes de entrar." : "E-mail ou senha incorretos.";
+  await hydrateStore();
+  return state.error;
 }
-
-export function updateUser(patch: Partial<User>) {
-  setState((s) => ({ ...s, users: s.users.map((u) => (u.email === s.sessionEmail ? { ...u, ...patch } : u)) }));
+export async function signup(u: { name: string; email: string; password: string; whatsapp: string; mode: "solo" | "team" }) {
+  const { data, error } = await supabase.auth.signUp({ email: u.email.trim(), password: u.password, options: { emailRedirectTo: window.location.origin, data: { name: u.name, whatsapp: u.whatsapp, mode: u.mode } } });
+  if (error) return { error: error.message, confirmed: false };
+  if (data.session) await hydrateStore();
+  return { error: null, confirmed: Boolean(data.session) };
 }
-
-export function login(email: string, password: string): string | null {
-  const u = getState().users.find((x) => x.email.toLowerCase() === email.trim().toLowerCase());
-  if (!u || u.password !== password) return "E-mail ou senha incorretos.";
-  setState((s) => ({ ...s, sessionEmail: u.email }));
-  return null;
+export async function logout() {
+  await queue;
+  const { error } = await supabase.auth.signOut();
+  if (error) throw new Error("Não foi possível sair. Tente novamente.");
+  clearStore();
 }
-export function signup(u: Omit<User, "onboarded" | "shop" | "pix">): string | null {
-  if (getState().users.some((x) => x.email.toLowerCase() === u.email.toLowerCase())) return "Este e-mail já tem conta.";
-  setState((s) => ({
-    ...s,
-    sessionEmail: u.email,
-    users: [...s.users, { ...u, onboarded: false, shop: { name: "", address: "", days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], open: "09:00", close: "19:00" }, pix: { type: "Celular", key: "" } }],
-  }));
-  return null;
-}
-export function logout() { setState((s) => ({ ...s, sessionEmail: null })); }

@@ -5,7 +5,7 @@ import { Field, LogoMark, OutlineButton } from "@/components/recorte/ui";
 import { setState, updateUser, useStore, useUser, brl, uid } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/onboarding")({
+export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({
     meta: [
       { title: "Configurar painel — Recorte" },

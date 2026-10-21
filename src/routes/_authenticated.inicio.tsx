@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Bell, CalendarDays, Wallet, Crown, Check, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { openNovoHorario } from "./_painel";
+import { openNovoHorario } from "./_authenticated";
 import { StatusPill } from "@/components/recorte/ui";
 import { brl, todayISO, useStore, useUser } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/_painel/inicio")({
+export const Route = createFileRoute("/_authenticated/inicio")({
   head: () => ({ meta: [{ title: "Início — Recorte" }, { name: "description", content: "Resumo do dia da sua barbearia." }, { property: "og:title", content: "Início — Recorte" }, { property: "og:description", content: "Resumo do dia da sua barbearia." }] }),
   component: Inicio,
 });

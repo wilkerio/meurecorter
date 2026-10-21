@@ -5,7 +5,7 @@ import { Logo } from "@/components/recorte/ui";
 import { NovoHorario } from "@/components/recorte/NovoHorario";
 import { logout, useUser } from "@/lib/store";
 
-export const Route = createFileRoute("/_painel")({ component: Painel });
+export const Route = createFileRoute("/_authenticated")({ component: Painel });
 
 const NAV = [
   { to: "/inicio", label: "Início", icon: Home },

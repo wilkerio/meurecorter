@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft, MessageCircle, Plus } from "lucide-react";
-import { openNovoHorario } from "./_painel";
+import { openNovoHorario } from "./_authenticated";
 import { Avatar, StatusPill } from "@/components/recorte/ui";
 import { brl, setState, useStore } from "@/lib/store";
 
-export const Route = createFileRoute("/_painel/clientes/$id")({
+export const Route = createFileRoute("/_authenticated/clientes/$id")({
   head: () => ({ meta: [{ title: "Ficha do cliente — Recorte" }, { name: "description", content: "Histórico, plano e preferências do cliente." }, { property: "og:title", content: "Ficha do cliente — Recorte" }, { property: "og:description", content: "Histórico, plano e preferências do cliente." }] }),
   component: Ficha,
 });
