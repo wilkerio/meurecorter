@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CalendarDays, Wallet, Crown, Check, Plus } from "lucide-react";
+import { CalendarDays, Wallet, Crown, Check, Plus, ArrowUpRight } from "lucide-react";
 import { openNovoHorario } from "./_authenticated";
-import { Sheet, StatusPill } from "@/components/recorte/ui";
+import { Avatar, Sheet, StatusPill } from "@/components/recorte/ui";
 import { ClientDetailContent } from "@/components/recorte/ClientDetail";
 import { HeaderSearch } from "@/components/recorte/HeaderSearch";
 import { NotificationBell } from "@/components/recorte/NotificationBell";
@@ -25,60 +25,97 @@ function Inicio() {
   const next = today.find((a) => a.status !== "concluido" && a.start >= nowHM()) ?? today.find((a) => a.status !== "concluido");
   const cl = (id: string) => clients.find((c) => c.id === id);
   const sv = (id: string) => services.find((s) => s.id === id);
+  const doneCount = today.filter((a) => a.status === "concluido").length;
+  const dayPct = today.length > 0 ? Math.round((doneCount / today.length) * 100) : 0;
   const earned = today.filter((a) => a.status === "concluido").reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0);
   const club = clients.filter((c) => c.club);
   const late = clients.filter((c) => c.status === "atrasado");
   const limit = clients.filter((c) => c.status === "limite");
+  const nextClient = next ? cl(next.clientId) : null;
 
   if (!user) return null;
   return (
     <div className="mx-auto max-w-6xl p-5 md:p-8">
       <header className="flex flex-wrap items-center gap-4">
         <div className="flex-1">
-          <h1 className="text-2xl font-bold">{greet()}, {user.name}</h1>
+          <span className="text-xs font-bold tracking-widest text-gold uppercase">{greet()}</span>
+          <h1 className="text-2xl font-bold md:text-3xl">{user.name}</h1>
           <p className="text-sm text-muted-foreground first-letter:uppercase">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
         <HeaderSearch className="order-last w-full md:order-none md:w-72" />
         <NotificationBell />
-        <button onClick={openNovoHorario} className="hidden h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground md:flex"><Plus className="h-4 w-4" />Novo horário</button>
+        <button onClick={openNovoHorario} className="hidden h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-gold md:flex"><Plus className="h-4 w-4" />Novo horário</button>
       </header>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
-        <div className="relative col-span-full overflow-hidden rounded-2xl bg-ink p-5 text-ink-foreground md:col-span-1">
-          <div className="gold-line absolute top-6 right-0 h-px w-2/3 -rotate-12 opacity-70" />
-          <p className="text-sm text-ink-muted">Próximo horário</p>
-          {next ? <>
-            <p className="font-display text-5xl font-bold">{next.start}</p>
-            <div className="mt-1 flex items-end justify-between"><p><b>{sv(next.serviceId)?.name ?? "Serviço"} · {cl(next.clientId)?.name ?? "Cliente"}</b><br /><span className="text-sm text-ink-muted">com {next.barber}</span></p>{<StatusPill kind={cl(next.clientId)?.status ?? "em_dia"} />}</div>
-          </> : <p className="mt-2 text-xl font-bold">Sem horários restantes</p>}
+      <div className="mt-6 grid gap-4 md:grid-cols-[1.7fr_1fr]">
+        {/* Hero: próximo horário */}
+        <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-ink-foreground md:p-8">
+          <div className="gold-line absolute top-10 right-0 h-px w-2/3 -rotate-6 opacity-70" />
+          <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-gold/10 blur-2xl" />
+          <p className="text-sm font-semibold tracking-wide text-ink-muted uppercase">Próximo horário</p>
+          {next ? (
+            <>
+              <p className="font-display mt-1 text-6xl font-bold tracking-tight md:text-7xl">{next.start}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-4">
+                <Avatar name={nextClient?.name ?? "?"} dark />
+                <div className="flex-1">
+                  <b className="block text-lg">{sv(next.serviceId)?.name ?? "Serviço"} · {nextClient?.name ?? "Cliente"}</b>
+                  <span className="text-sm text-ink-muted">com {next.barber}</span>
+                </div>
+                <StatusPill kind={nextClient?.status ?? "em_dia"} />
+              </div>
+            </>
+          ) : (
+            <p className="mt-3 text-2xl font-bold text-ink-muted">Sem horários restantes hoje ✌️</p>
+          )}
+          <div className="mt-6 flex items-center gap-3 border-t border-ink-foreground/10 pt-5">
+            <div className="h-1.5 flex-1 rounded-full bg-ink-foreground/10"><div className="h-full rounded-full bg-gold transition-all" style={{ width: `${dayPct}%` }} /></div>
+            <span className="shrink-0 text-xs font-semibold text-ink-muted">{doneCount}/{today.length} concluídos hoje</span>
+          </div>
         </div>
-        <Stat icon={<CalendarDays />} label="Hoje" value={`${today.length} horários`} />
-        <Stat icon={<Wallet />} label="Entrou hoje" value={brl(earned)} />
-        <Stat icon={<Crown />} label="Clube" value={`${club.filter((c) => c.status !== "atrasado").length} em dia`} sub={`de ${club.length} assinantes`} className="hidden md:block" />
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-1">
+          <Stat icon={<CalendarDays />} label="Hoje" value={`${today.length}`} sub="horários" />
+          <Stat icon={<Wallet />} label="Entrou hoje" value={brl(earned)} accent />
+          <Stat icon={<Crown />} label="Clube" value={`${club.filter((c) => c.status !== "atrasado").length}/${club.length}`} sub="em dia" className="col-span-2 md:col-span-1" />
+        </div>
       </div>
 
       <div className="mt-6 grid gap-6 md:grid-cols-[1.5fr_1fr]">
         <section className="rounded-2xl border bg-card p-5">
-          <h2 className="mb-3 font-bold">Agenda de hoje</h2>
-          <ul className="space-y-1">
-            {today.map((a) => {
-              const isNext = a.id === next?.id;
-              return (
-                <li key={a.id} className={cn("flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm", isNext && "border-2 border-foreground font-semibold", a.status === "concluido" && "text-muted-foreground")}>
-                  <span className="w-12 text-muted-foreground">{a.start}</span>
-                  <span className="flex-1">{sv(a.serviceId)?.name ?? "Serviço"} · {cl(a.clientId)?.name ?? "Cliente"} · {a.barber}</span>
-                  {a.status === "concluido" ? <Check className="h-4 w-4 text-muted-foreground" /> : isNext ? <span className="text-xs">PRÓXIMO</span> : null}
-                </li>
-              );
-            })}
-          </ul>
+          <h2 className="mb-4 font-bold">Agenda de hoje</h2>
+          {today.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">Nenhum horário marcado pra hoje.</p>
+          ) : (
+            <ol className="relative space-y-4 border-l-2 border-border pl-5">
+              {today.map((a) => {
+                const isNext = a.id === next?.id;
+                const isDone = a.status === "concluido";
+                return (
+                  <li key={a.id} className="relative">
+                    <span className={cn("absolute top-1.5 -left-[25px] h-3 w-3 rounded-full ring-4 ring-card", isDone ? "bg-muted-foreground" : isNext ? "bg-gold" : "bg-foreground")} />
+                    <div className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors", isNext && "bg-ink text-ink-foreground shadow-md", isDone && "opacity-60")}>
+                      <span className={cn("w-12 shrink-0 font-semibold", !isNext && "text-muted-foreground")}>{a.start}</span>
+                      <span className="flex-1 truncate">{sv(a.serviceId)?.name ?? "Serviço"} · {cl(a.clientId)?.name ?? "Cliente"}</span>
+                      {isDone ? <Check className="h-4 w-4 shrink-0" /> : isNext ? <span className="shrink-0 text-xs font-bold text-gold">PRÓXIMO</span> : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
         </section>
         <section className="rounded-2xl border bg-card p-5">
           <h2 className="mb-3 font-bold">Precisa de atenção</h2>
-          <div className="space-y-3">
-            {late.length > 0 && <Alert kind="atrasado" title={late.map((c) => c.name).join(", ")} sub={`${late.length} assinante(s) do Clube`} action="Cobrar" onClick={() => { const c = late[0]; if (c?.phone) window.open(`https://wa.me/55${c.phone.replace(/\D/g, "")}`, "_blank", "noopener,noreferrer"); }} />}
-            {limit.length > 0 && <Alert kind="limite" title={limit.map((c) => c.name).join(", ")} sub="Usou todos os cortes do plano" action="Ver ficha" onClick={() => setFichaFor(limit[0]?.id ?? null)} />}
-          </div>
+          {late.length === 0 && limit.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">Tudo em dia por aqui. 🎉</p>
+          ) : (
+            <div className="space-y-3">
+              {late.length > 0 && <Alert kind="atrasado" title={late.map((c) => c.name).join(", ")} sub={`${late.length} assinante(s) do Clube`} action="Cobrar" onClick={() => { const c = late[0]; if (c?.phone) window.open(`https://wa.me/55${c.phone.replace(/\D/g, "")}`, "_blank", "noopener,noreferrer"); }} />}
+              {limit.length > 0 && <Alert kind="limite" title={limit.map((c) => c.name).join(", ")} sub="Usou todos os cortes do plano" action="Ver ficha" onClick={() => setFichaFor(limit[0]?.id ?? null)} />}
+            </div>
+          )}
         </section>
       </div>
       <button onClick={openNovoHorario} className="mt-6 flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-primary font-bold text-primary-foreground shadow-gold md:hidden"><Plus className="h-4 w-4" />Novo horário</button>
@@ -87,19 +124,22 @@ function Inicio() {
   );
 }
 
-function Stat({ icon, label, value, sub, className }: { icon: React.ReactNode; label: string; value: string; sub?: string; className?: string }) {
+function Stat({ icon, label, value, sub, accent, className }: { icon: React.ReactNode; label: string; value: string; sub?: string; accent?: boolean; className?: string }) {
   return (
-    <div className={cn("rounded-2xl border bg-card p-5 [&_svg]:h-5 [&_svg]:w-5", className)}>
-      {icon}<p className="mt-3 text-sm text-muted-foreground">{label}</p><p className="text-xl font-bold">{value}</p>{sub && <p className="text-xs text-muted-foreground">{sub}</p>}
+    <div className={cn("flex flex-col rounded-2xl border bg-card p-5", className)}>
+      <span className={cn("flex h-10 w-10 items-center justify-center rounded-full [&_svg]:h-4 [&_svg]:w-4", accent ? "bg-gold/15 text-gold" : "bg-muted text-foreground")}>{icon}</span>
+      <p className="mt-3 text-sm text-muted-foreground">{label}</p>
+      <p className="font-display text-2xl font-bold tracking-tight">{value}</p>
+      {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
     </div>
   );
 }
 
 function Alert({ kind, title, sub, action, onClick }: { kind: "atrasado" | "limite"; title: string; sub: string; action: string; onClick?: () => void }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border p-3">
+    <div className={cn("flex items-center gap-3 rounded-xl border-2 p-3", kind === "atrasado" ? "border-destructive/20 bg-destructive/5" : "border-warning/30 bg-warning/10")}>
       <div className="flex-1"><StatusPill kind={kind} /><p className="mt-1 text-sm font-bold">{title}</p><p className="text-xs text-muted-foreground">{sub}</p></div>
-      <button onClick={onClick} className="rounded-lg border-2 border-foreground px-3 py-1 text-sm font-semibold">{action}</button>
+      <button onClick={onClick} className="flex shrink-0 items-center gap-1 rounded-lg border-2 border-foreground px-3 py-1 text-sm font-semibold hover:bg-foreground hover:text-background">{action}<ArrowUpRight className="h-3.5 w-3.5" /></button>
     </div>
   );
 }
