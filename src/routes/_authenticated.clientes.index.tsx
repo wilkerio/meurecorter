@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Search, Plus, Users, Crown, Clock3, MessageCircle, UserX } from "lucide-react";
-import { Avatar, StatusPill, GoldButton } from "@/components/recorte/ui";
+import { Search, Plus, Users, Crown, Clock3, MessageCircle, UserX, X, User, Phone } from "lucide-react";
+import { Avatar, StatusPill, GoldButton, Field } from "@/components/recorte/ui";
 import { setState, todayISO, uid, useStore } from "@/lib/store";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -20,22 +20,32 @@ function Clientes() {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState("Todos");
   const [sel, setSel] = useState<string | null>(null);
+  const [newOpen, setNewOpen] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newPhone, setNewPhone] = useState("");
+  const [savingNew, setSavingNew] = useState(false);
   const list = clients.filter((c) => (c.name.toLowerCase().includes(q.toLowerCase()) || c.phone.includes(q)) && (tab === "Todos" || (tab === "Clube" && c.club) || (tab === "Atrasados" && c.status === "atrasado") || (tab === "Sem plano" && !c.club)));
   const lastVisitDate = (id: string) => appointments.filter((a) => a.clientId === id).map((a) => a.date).sort().at(-1) ?? null;
   const daysSince = (iso: string) => Math.floor((Date.parse(todayISO()) - Date.parse(iso)) / 86400000);
   const noVisit30 = clients.filter((c) => { const v = lastVisitDate(c.id); return !v || daysSince(v) >= 30; }).length;
   const current = clients.find((c) => c.id === sel) ?? null;
-  const add = async () => {
-    const name = prompt("Nome do cliente?"); if (!name) return;
-    const phone = prompt("WhatsApp?") || "";
-    try { const id = uid(); await setState((s) => ({ ...s, clients: [...s.clients, { id, name, phone, club: false, cutsUsed: 0, cutsTotal: 0 }] })); setSel(id); toast.success("Cliente cadastrado!"); }
-    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim()) { toast.error("Informe o nome do cliente."); return; }
+    setSavingNew(true);
+    try {
+      const id = uid();
+      await setState((s) => ({ ...s, clients: [...s.clients, { id, name: newName.trim(), phone: newPhone.trim(), club: false, cutsUsed: 0, cutsTotal: 0 }] }));
+      setSel(id); toast.success("Cliente cadastrado!");
+      setNewOpen(false); setNewName(""); setNewPhone("");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+    finally { setSavingNew(false); }
   };
   return (
     <div className="mx-auto max-w-6xl p-5 md:p-8">
       <header className="flex flex-wrap items-center gap-3">
         <div className="flex-1"><h1 className="text-2xl font-bold">Clientes</h1><p className="text-sm text-muted-foreground">{clients.length} clientes · {clients.filter((c) => c.club).length} no Clube</p></div>
-        <button onClick={add} className="flex h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-gold"><Plus className="h-4 w-4" />Novo cliente</button>
+        <button onClick={() => setNewOpen(true)} className="flex h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-gold"><Plus className="h-4 w-4" />Novo cliente</button>
       </header>
       <div className="mt-5 hidden gap-4 md:grid md:grid-cols-3">
         <Card icon={<Users />} label="Total de clientes" v={clients.length} />
@@ -101,6 +111,22 @@ function Clientes() {
           </aside>
         )}
       </div>
+
+      {newOpen && (
+        <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={() => setNewOpen(false)}>
+          <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between">
+              <h2 className="text-2xl font-bold">Novo cliente</h2>
+              <button onClick={() => setNewOpen(false)} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+            </div>
+            <form onSubmit={add} className="mt-5 space-y-4">
+              <Field label="Nome" icon={<User />} autoFocus required autoComplete="off" placeholder="Nome do cliente" value={newName} onChange={(e) => setNewName(e.target.value)} />
+              <Field label="WhatsApp" icon={<Phone />} autoComplete="off" placeholder="(00) 00000-0000" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} />
+              <GoldButton type="submit" disabled={savingNew} className="w-full" arrow={false}>{savingNew ? "Salvando…" : "Cadastrar cliente"}</GoldButton>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
