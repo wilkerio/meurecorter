@@ -1,11 +1,22 @@
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate, redirect, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Home, CalendarDays, Users, Wallet, Crown, Scissors, Settings, LogOut, MoreHorizontal } from "lucide-react";
 import { Logo } from "@/components/recorte/ui";
 import { NovoHorario } from "@/components/recorte/NovoHorario";
-import { logout, useUser } from "@/lib/store";
+import { logout, useUser, useStore, hydrateStore } from "@/lib/store";
+import { supabase } from "@/integrations/supabase/client";
+import { GoldButton } from "@/components/recorte/ui";
+import { toast } from "sonner";
 
-export const Route = createFileRoute("/_authenticated")({ component: Painel });
+export const Route = createFileRoute("/_authenticated")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw redirect({ to: "/" });
+    await hydrateStore();
+  },
+  component: Painel,
+});
 
 const NAV = [
   { to: "/inicio", label: "Início", icon: Home },
@@ -22,18 +33,20 @@ export const openNovoHorario = () => window.dispatchEvent(new Event(novoHorarioE
 function Painel() {
   const user = useUser();
   const nav = useNavigate();
-  const [ready, setReady] = useState(false);
+  const { ready, error } = useStore((s) => s);
+  const pathname = useLocation({ select: (l) => l.pathname });
   const [open, setOpen] = useState(false);
-  useEffect(() => setReady(true), []);
   useEffect(() => {
-    if (ready && !user) nav({ to: "/" });
-  }, [ready, user, nav]);
+    if (ready && user && !user.onboarded && pathname !== "/onboarding") void nav({ to: "/onboarding" });
+  }, [ready, user, nav, pathname]);
   useEffect(() => {
     const h = () => setOpen(true);
     window.addEventListener(novoHorarioEvent, h);
     return () => window.removeEventListener(novoHorarioEvent, h);
   }, []);
-  if (!ready || !user) return null;
+  if (error) return <div className="p-8 text-center"><p>{error}</p><GoldButton onClick={() => void hydrateStore()} className="mt-4">Tentar novamente</GoldButton></div>;
+  if (!ready || !user) return <p className="p-8 text-muted-foreground">Carregando seus dados…</p>;
+  if (pathname === "/onboarding") return <Outlet />;
 
   return (
     <div className="min-h-screen bg-background md:flex">
@@ -52,7 +65,7 @@ function Painel() {
         <div className="mt-auto flex items-center gap-3 rounded-xl bg-sidebar-accent p-3">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-foreground font-bold text-ink">{user.name[0]}</span>
           <div className="flex-1 text-sm"><b className="block">{user.name}</b><span className="text-xs text-ink-muted">Recorte Pro</span></div>
-          <button onClick={() => { logout(); nav({ to: "/" }); }} aria-label="Sair"><LogOut className="h-4 w-4 text-ink-muted" /></button>
+          <button onClick={() => void logout().then(() => nav({ to: "/" })).catch((e) => toast.error(e.message))} aria-label="Sair"><LogOut className="h-4 w-4 text-ink-muted" /></button>
         </div>
       </aside>
 

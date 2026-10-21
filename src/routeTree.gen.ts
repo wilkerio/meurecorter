@@ -10,26 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PainelRouteImport } from './routes/_painel'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as PainelAgendaRouteImport } from './routes/_painel.agenda'
-import { Route as PainelClubeRouteImport } from './routes/_painel.clube'
-import { Route as PainelConfiguracoesRouteImport } from './routes/_painel.configuracoes'
-import { Route as PainelFinanceiroRouteImport } from './routes/_painel.financeiro'
-import { Route as PainelInicioRouteImport } from './routes/_painel.inicio'
-import { Route as PainelMeuTrabalhoRouteImport } from './routes/_painel.meu-trabalho'
-import { Route as PainelClientesIndexRouteImport } from './routes/_painel.clientes.index'
-import { Route as PainelClientesIdRouteImport } from './routes/_painel.clientes.$id'
+import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated.agenda'
+import { Route as AuthenticatedClubeRouteImport } from './routes/_authenticated.clube'
+import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated.configuracoes'
+import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authenticated.financeiro'
+import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated.inicio'
+import { Route as AuthenticatedMeuTrabalhoRouteImport } from './routes/_authenticated.meu-trabalho'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated.onboarding'
+import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated.clientes.index'
+import { Route as AuthenticatedClientesIdRouteImport } from './routes/_authenticated.clientes.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PainelRoute = PainelRouteImport.update({
-  id: '/_painel',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CadastroRoute = CadastroRouteImport.update({
@@ -42,95 +42,98 @@ const EsqueciSenhaRoute = EsqueciSenhaRouteImport.update({
   path: '/esqueci-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PainelAgendaRoute = PainelAgendaRouteImport.update({
+const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
   id: '/agenda',
   path: '/agenda',
-  getParentRoute: () => PainelRoute,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
-const PainelClubeRoute = PainelClubeRouteImport.update({
+const AuthenticatedClubeRoute = AuthenticatedClubeRouteImport.update({
   id: '/clube',
   path: '/clube',
-  getParentRoute: () => PainelRoute,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
-const PainelConfiguracoesRoute = PainelConfiguracoesRouteImport.update({
-  id: '/configuracoes',
-  path: '/configuracoes',
-  getParentRoute: () => PainelRoute,
-} as any)
-const PainelFinanceiroRoute = PainelFinanceiroRouteImport.update({
+const AuthenticatedConfiguracoesRoute =
+  AuthenticatedConfiguracoesRouteImport.update({
+    id: '/configuracoes',
+    path: '/configuracoes',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedFinanceiroRoute = AuthenticatedFinanceiroRouteImport.update({
   id: '/financeiro',
   path: '/financeiro',
-  getParentRoute: () => PainelRoute,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
-const PainelInicioRoute = PainelInicioRouteImport.update({
+const AuthenticatedInicioRoute = AuthenticatedInicioRouteImport.update({
   id: '/inicio',
   path: '/inicio',
-  getParentRoute: () => PainelRoute,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
-const PainelMeuTrabalhoRoute = PainelMeuTrabalhoRouteImport.update({
-  id: '/meu-trabalho',
-  path: '/meu-trabalho',
-  getParentRoute: () => PainelRoute,
+const AuthenticatedMeuTrabalhoRoute =
+  AuthenticatedMeuTrabalhoRouteImport.update({
+    id: '/meu-trabalho',
+    path: '/meu-trabalho',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
-const PainelClientesIndexRoute = PainelClientesIndexRouteImport.update({
-  id: '/clientes/',
-  path: '/clientes/',
-  getParentRoute: () => PainelRoute,
-} as any)
-const PainelClientesIdRoute = PainelClientesIdRouteImport.update({
+const AuthenticatedClientesIndexRoute =
+  AuthenticatedClientesIndexRouteImport.update({
+    id: '/clientes/',
+    path: '/clientes/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedClientesIdRoute = AuthenticatedClientesIdRouteImport.update({
   id: '/clientes/$id',
   path: '/clientes/$id',
-  getParentRoute: () => PainelRoute,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cadastro': typeof CadastroRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
-  '/onboarding': typeof OnboardingRoute
-  '/agenda': typeof PainelAgendaRoute
-  '/clube': typeof PainelClubeRoute
-  '/configuracoes': typeof PainelConfiguracoesRoute
-  '/financeiro': typeof PainelFinanceiroRoute
-  '/inicio': typeof PainelInicioRoute
-  '/meu-trabalho': typeof PainelMeuTrabalhoRoute
-  '/clientes/$id': typeof PainelClientesIdRoute
-  '/clientes/': typeof PainelClientesIndexRoute
+  '/agenda': typeof AuthenticatedAgendaRoute
+  '/clube': typeof AuthenticatedClubeRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/financeiro': typeof AuthenticatedFinanceiroRoute
+  '/inicio': typeof AuthenticatedInicioRoute
+  '/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/clientes/': typeof AuthenticatedClientesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cadastro': typeof CadastroRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
-  '/onboarding': typeof OnboardingRoute
-  '/agenda': typeof PainelAgendaRoute
-  '/clube': typeof PainelClubeRoute
-  '/configuracoes': typeof PainelConfiguracoesRoute
-  '/financeiro': typeof PainelFinanceiroRoute
-  '/inicio': typeof PainelInicioRoute
-  '/meu-trabalho': typeof PainelMeuTrabalhoRoute
-  '/clientes/$id': typeof PainelClientesIdRoute
-  '/clientes': typeof PainelClientesIndexRoute
+  '/agenda': typeof AuthenticatedAgendaRoute
+  '/clube': typeof AuthenticatedClubeRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/financeiro': typeof AuthenticatedFinanceiroRoute
+  '/inicio': typeof AuthenticatedInicioRoute
+  '/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/clientes': typeof AuthenticatedClientesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_painel': typeof PainelRouteWithChildren
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/cadastro': typeof CadastroRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
-  '/onboarding': typeof OnboardingRoute
-  '/_painel/agenda': typeof PainelAgendaRoute
-  '/_painel/clube': typeof PainelClubeRoute
-  '/_painel/configuracoes': typeof PainelConfiguracoesRoute
-  '/_painel/financeiro': typeof PainelFinanceiroRoute
-  '/_painel/inicio': typeof PainelInicioRoute
-  '/_painel/meu-trabalho': typeof PainelMeuTrabalhoRoute
-  '/_painel/clientes/$id': typeof PainelClientesIdRoute
-  '/_painel/clientes/': typeof PainelClientesIndexRoute
+  '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
+  '/_authenticated/clube': typeof AuthenticatedClubeRoute
+  '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/_authenticated/financeiro': typeof AuthenticatedFinanceiroRoute
+  '/_authenticated/inicio': typeof AuthenticatedInicioRoute
+  '/_authenticated/meu-trabalho': typeof AuthenticatedMeuTrabalhoRoute
+  '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/clientes/$id': typeof AuthenticatedClientesIdRoute
+  '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -138,13 +141,13 @@ export interface FileRouteTypes {
     | '/'
     | '/cadastro'
     | '/esqueci-senha'
-    | '/onboarding'
     | '/agenda'
     | '/clube'
     | '/configuracoes'
     | '/financeiro'
     | '/inicio'
     | '/meu-trabalho'
+    | '/onboarding'
     | '/clientes/$id'
     | '/clientes/'
   fileRoutesByTo: FileRoutesByTo
@@ -152,38 +155,37 @@ export interface FileRouteTypes {
     | '/'
     | '/cadastro'
     | '/esqueci-senha'
-    | '/onboarding'
     | '/agenda'
     | '/clube'
     | '/configuracoes'
     | '/financeiro'
     | '/inicio'
     | '/meu-trabalho'
+    | '/onboarding'
     | '/clientes/$id'
     | '/clientes'
   id:
     | '__root__'
     | '/'
-    | '/_painel'
+    | '/_authenticated'
     | '/cadastro'
     | '/esqueci-senha'
-    | '/onboarding'
-    | '/_painel/agenda'
-    | '/_painel/clube'
-    | '/_painel/configuracoes'
-    | '/_painel/financeiro'
-    | '/_painel/inicio'
-    | '/_painel/meu-trabalho'
-    | '/_painel/clientes/$id'
-    | '/_painel/clientes/'
+    | '/_authenticated/agenda'
+    | '/_authenticated/clube'
+    | '/_authenticated/configuracoes'
+    | '/_authenticated/financeiro'
+    | '/_authenticated/inicio'
+    | '/_authenticated/meu-trabalho'
+    | '/_authenticated/onboarding'
+    | '/_authenticated/clientes/$id'
+    | '/_authenticated/clientes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  PainelRoute: typeof PainelRouteWithChildren
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   CadastroRoute: typeof CadastroRoute
   EsqueciSenhaRoute: typeof EsqueciSenhaRoute
-  OnboardingRoute: typeof OnboardingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -195,11 +197,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_painel': {
-      id: '/_painel'
+    '/_authenticated': {
+      id: '/_authenticated'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof PainelRouteImport
+      preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cadastro': {
@@ -216,103 +218,105 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EsqueciSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_painel/agenda': {
-      id: '/_painel/agenda'
+    '/_authenticated/agenda': {
+      id: '/_authenticated/agenda'
       path: '/agenda'
       fullPath: '/agenda'
-      preLoaderRoute: typeof PainelAgendaRouteImport
-      parentRoute: typeof PainelRoute
+      preLoaderRoute: typeof AuthenticatedAgendaRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/_painel/clube': {
-      id: '/_painel/clube'
+    '/_authenticated/clube': {
+      id: '/_authenticated/clube'
       path: '/clube'
       fullPath: '/clube'
-      preLoaderRoute: typeof PainelClubeRouteImport
-      parentRoute: typeof PainelRoute
+      preLoaderRoute: typeof AuthenticatedClubeRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/_painel/configuracoes': {
-      id: '/_painel/configuracoes'
+    '/_authenticated/configuracoes': {
+      id: '/_authenticated/configuracoes'
       path: '/configuracoes'
       fullPath: '/configuracoes'
-      preLoaderRoute: typeof PainelConfiguracoesRouteImport
-      parentRoute: typeof PainelRoute
+      preLoaderRoute: typeof AuthenticatedConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/_painel/financeiro': {
-      id: '/_painel/financeiro'
+    '/_authenticated/financeiro': {
+      id: '/_authenticated/financeiro'
       path: '/financeiro'
       fullPath: '/financeiro'
-      preLoaderRoute: typeof PainelFinanceiroRouteImport
-      parentRoute: typeof PainelRoute
+      preLoaderRoute: typeof AuthenticatedFinanceiroRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/_painel/inicio': {
-      id: '/_painel/inicio'
+    '/_authenticated/inicio': {
+      id: '/_authenticated/inicio'
       path: '/inicio'
       fullPath: '/inicio'
-      preLoaderRoute: typeof PainelInicioRouteImport
-      parentRoute: typeof PainelRoute
+      preLoaderRoute: typeof AuthenticatedInicioRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/_painel/meu-trabalho': {
-      id: '/_painel/meu-trabalho'
+    '/_authenticated/meu-trabalho': {
+      id: '/_authenticated/meu-trabalho'
       path: '/meu-trabalho'
       fullPath: '/meu-trabalho'
-      preLoaderRoute: typeof PainelMeuTrabalhoRouteImport
-      parentRoute: typeof PainelRoute
+      preLoaderRoute: typeof AuthenticatedMeuTrabalhoRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/_painel/clientes/': {
-      id: '/_painel/clientes/'
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/clientes/': {
+      id: '/_authenticated/clientes/'
       path: '/clientes'
       fullPath: '/clientes/'
-      preLoaderRoute: typeof PainelClientesIndexRouteImport
-      parentRoute: typeof PainelRoute
+      preLoaderRoute: typeof AuthenticatedClientesIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/_painel/clientes/$id': {
-      id: '/_painel/clientes/$id'
+    '/_authenticated/clientes/$id': {
+      id: '/_authenticated/clientes/$id'
       path: '/clientes/$id'
       fullPath: '/clientes/$id'
-      preLoaderRoute: typeof PainelClientesIdRouteImport
-      parentRoute: typeof PainelRoute
+      preLoaderRoute: typeof AuthenticatedClientesIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
   }
 }
 
-interface PainelRouteChildren {
-  PainelAgendaRoute: typeof PainelAgendaRoute
-  PainelClubeRoute: typeof PainelClubeRoute
-  PainelConfiguracoesRoute: typeof PainelConfiguracoesRoute
-  PainelFinanceiroRoute: typeof PainelFinanceiroRoute
-  PainelInicioRoute: typeof PainelInicioRoute
-  PainelMeuTrabalhoRoute: typeof PainelMeuTrabalhoRoute
-  PainelClientesIdRoute: typeof PainelClientesIdRoute
-  PainelClientesIndexRoute: typeof PainelClientesIndexRoute
+interface AuthenticatedRouteChildren {
+  AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
+  AuthenticatedClubeRoute: typeof AuthenticatedClubeRoute
+  AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
+  AuthenticatedFinanceiroRoute: typeof AuthenticatedFinanceiroRoute
+  AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
+  AuthenticatedMeuTrabalhoRoute: typeof AuthenticatedMeuTrabalhoRoute
+  AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedClientesIdRoute: typeof AuthenticatedClientesIdRoute
+  AuthenticatedClientesIndexRoute: typeof AuthenticatedClientesIndexRoute
 }
 
-const PainelRouteChildren: PainelRouteChildren = {
-  PainelAgendaRoute: PainelAgendaRoute,
-  PainelClubeRoute: PainelClubeRoute,
-  PainelConfiguracoesRoute: PainelConfiguracoesRoute,
-  PainelFinanceiroRoute: PainelFinanceiroRoute,
-  PainelInicioRoute: PainelInicioRoute,
-  PainelMeuTrabalhoRoute: PainelMeuTrabalhoRoute,
-  PainelClientesIdRoute: PainelClientesIdRoute,
-  PainelClientesIndexRoute: PainelClientesIndexRoute,
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
+  AuthenticatedClubeRoute: AuthenticatedClubeRoute,
+  AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
+  AuthenticatedFinanceiroRoute: AuthenticatedFinanceiroRoute,
+  AuthenticatedInicioRoute: AuthenticatedInicioRoute,
+  AuthenticatedMeuTrabalhoRoute: AuthenticatedMeuTrabalhoRoute,
+  AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedClientesIdRoute: AuthenticatedClientesIdRoute,
+  AuthenticatedClientesIndexRoute: AuthenticatedClientesIndexRoute,
 }
 
-const PainelRouteWithChildren =
-  PainelRoute._addFileChildren(PainelRouteChildren)
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  PainelRoute: PainelRouteWithChildren,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
   CadastroRoute: CadastroRoute,
   EsqueciSenhaRoute: EsqueciSenhaRoute,
-  OnboardingRoute: OnboardingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
