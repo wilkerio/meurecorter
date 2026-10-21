@@ -16,7 +16,10 @@ export function ClubMemberDetailContent({ id, onClose }: { id: string; onClose?:
   const sv = (sid: string) => services.find((s) => s.id === sid);
   const cuts = appointments.filter((a) => a.clientId === id && planServiceIds.includes(a.serviceId)).sort((a, b) => b.date.localeCompare(a.date));
   const pays = payments.filter((p) => p.clientId === id).sort((a, b) => b.date.localeCompare(a.date));
-  const wa = `https://wa.me/55${c.phone.replace(/\D/g, "")}`;
+  const waMsg = c.status === "atrasado" && plan
+    ? `Oi, ${c.name}! Tudo bem? Passando pra lembrar que a mensalidade do seu Clube (${plan.name} · ${brl(plan.price)}) está em aberto. Pode confirmar quando puder? Obrigado!`
+    : `Oi, ${c.name}! Aqui é da barbearia, passando pra falar com você.`;
+  const wa = `https://wa.me/55${c.phone.replace(/\D/g, "")}?text=${encodeURIComponent(waMsg)}`;
   const total = plan ? planTotal(plan) : null;
   const used = usageTotal(c.usage);
   const pct = total ? Math.min(100, Math.round((used / total) * 100)) : 100;

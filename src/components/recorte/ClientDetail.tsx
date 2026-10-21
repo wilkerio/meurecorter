@@ -1,16 +1,22 @@
 import { Link } from "@tanstack/react-router";
-import { MessageCircle, Plus, X } from "lucide-react";
+import { MessageCircle, Plus, X, AlertTriangle } from "lucide-react";
 import { openNovoHorario } from "@/routes/_authenticated";
 import { Avatar, StatusPill } from "./ui";
 import { brl, useStore } from "@/lib/store";
 
 export function ClientDetailContent({ id, onClose }: { id: string; onClose?: () => void }) {
-  const { clients, appointments, services } = useStore((s) => s);
+  const { clients, appointments, services, payments } = useStore((s) => s);
   const c = clients.find((x) => x.id === id);
   if (!c) return <div className="p-6">Cliente não encontrado.</div>;
   const hist = appointments.filter((a) => a.clientId === id).sort((a, b) => b.date.localeCompare(a.date) || b.start.localeCompare(a.start));
   const sv = (sid: string) => services.find((s) => s.id === sid);
-  const wa = `https://wa.me/55${c.phone.replace(/\D/g, "")}`;
+  const pendingAppts = hist.filter((a) => a.status === "pix_pendente");
+  const pendingPayments = payments.filter((p) => p.clientId === id && p.method === "fiado");
+  const debt = pendingAppts.reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0) + pendingPayments.reduce((n, p) => n + p.amount, 0);
+  const waMsg = debt > 0
+    ? `Oi, ${c.name}! Tudo bem? Aqui ficou pendente ${brl(debt)} do atendimento. Pode me mandar o comprovante do Pix quando puder? Obrigado!`
+    : `Oi, ${c.name}! Aqui é da barbearia, passando pra falar com você.`;
+  const wa = `https://wa.me/55${c.phone.replace(/\D/g, "")}?text=${encodeURIComponent(waMsg)}`;
   const months = ["Mai", "Jun", "Jul", "Ago", "Set", "Out"];
   const bars = [2, 3, 1, 4, 3, Math.max(1, hist.length)];
 
@@ -24,7 +30,14 @@ export function ClientDetailContent({ id, onClose }: { id: string; onClose?: () 
         <button onClick={openNovoHorario} className="flex h-9 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground"><Plus className="h-4 w-4" />Agendar</button>
       </header>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
+      {debt > 0 && (
+        <div className="mt-4 flex items-center gap-3 rounded-xl bg-destructive/10 p-4 text-sm">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
+          <p className="flex-1"><b className="text-destructive">{c.name} está devendo {brl(debt)}.</b> {pendingAppts.length > 0 ? `${pendingAppts.length} atendimento(s) com Pix em aberto.` : "Pagamento fiado em aberto."} Mostre esta tela pro cliente ou cobre pelo WhatsApp.</p>
+        </div>
+      )}
+
+      <div className="mt-6 grid gap-4 md:grid-cols-4">
         <div className="rounded-2xl bg-ink p-5 text-ink-foreground">
           <p className="text-sm text-ink-muted">{c.club ? "Plano 4 cortes" : "Plano"}</p>
           <p className="text-xl font-bold">{c.club ? `${c.cutsUsed} de ${c.cutsTotal} cortes usados` : "Sem plano"}</p>
@@ -32,6 +45,10 @@ export function ClientDetailContent({ id, onClose }: { id: string; onClose?: () 
           {!c.club && <Link to="/clube" onClick={onClose} className="mt-3 inline-block rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground">Adicionar ao Clube</Link>}
         </div>
         <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Último atendimento</p><p className="text-xl font-bold">{c.lastVisit ?? "—"}</p></div>
+        <div className={debt > 0 ? "rounded-2xl border-2 border-destructive/40 bg-destructive/5 p-5" : "rounded-2xl border bg-card p-5"}>
+          <p className="text-sm text-muted-foreground">Situação financeira</p>
+          <p className={debt > 0 ? "text-xl font-bold text-destructive" : "text-xl font-bold text-success"}>{debt > 0 ? `Deve ${brl(debt)}` : "Em dia"}</p>
+        </div>
         <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Preferências</p><p className="text-sm font-semibold">{c.notes ?? "Nenhuma anotação"}</p></div>
       </div>
 
