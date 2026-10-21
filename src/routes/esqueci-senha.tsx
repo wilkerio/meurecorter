@@ -13,6 +13,8 @@ export const Route = createFileRoute("/esqueci-senha")({
       { name: "description", content: "Receba um link para criar uma nova senha no Recorte." },
       { property: "og:title", content: "Esqueceu a senha? — Recorte" },
       { property: "og:description", content: "Receba um link para criar uma nova senha." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Forgot,

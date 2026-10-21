@@ -4,11 +4,11 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { openNovoHorario } from "./_authenticated";
 import { StatusPill } from "@/components/recorte/ui";
-import { setState, todayISO, useStore, type ApptStatus } from "@/lib/store";
+import { setState, todayISO, useStore, useUser, type ApptStatus } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/agenda")({
-  head: () => ({ meta: [{ title: "Agenda — Recorte" }, { name: "description", content: "Agenda do dia por barbeiro." }, { property: "og:title", content: "Agenda — Recorte" }, { property: "og:description", content: "Agenda do dia por barbeiro." }] }),
+  head: () => ({ meta: [{ title: "Agenda — Recorte" }, { name: "description", content: "Agenda do dia por barbeiro." }, { property: "og:title", content: "Agenda — Recorte" }, { property: "og:description", content: "Agenda do dia por barbeiro." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Agenda,
 });
 
@@ -16,6 +16,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const addMin = (t: string, m: number) => { const [h = 0, mm = 0] = t.split(":").map(Number); const x = h * 60 + mm + m; return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
 
 function Agenda() {
+  const user = useUser();
   const { appointments, clients, services } = useStore((s) => s);
   const [date, setDate] = useState(todayISO());
   const [filter, setFilter] = useState("Todos");
@@ -23,11 +24,17 @@ function Agenda() {
   const d = new Date(date + "T12:00");
   const shift = (n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); setDate(iso(x)); };
   const day = appointments.filter((a) => a.date === date && (filter === "Todos" || a.barber === filter)).sort((a, b) => a.start.localeCompare(b.start));
-  const cl = (id: string) => clients.find((c) => c.id === id)!;
-  const sv = (id: string) => services.find((s) => s.id === id)!;
+  const cl = (id: string) => clients.find((c) => c.id === id);
+  const sv = (id: string) => services.find((s) => s.id === id);
   const current = appointments.find((a) => a.id === sel) ?? day.find((a) => a.status !== "concluido");
-  const setStatus = (id: string, status: ApptStatus) => setState((s) => ({ ...s, appointments: s.appointments.map((a) => (a.id === id ? { ...a, status } : a)) }));
-  const cancel = (id: string) => { setState((s) => ({ ...s, appointments: s.appointments.filter((a) => a.id !== id) })); setSel(null); toast("Horário cancelado"); };
+  const setStatus = async (id: string, status: ApptStatus) => {
+    try { await setState((s) => ({ ...s, appointments: s.appointments.map((a) => (a.id === id ? { ...a, status } : a)) })); toast.success(status === "concluido" ? "Atendimento concluído" : "Pix confirmado"); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+  };
+  const cancel = async (id: string) => {
+    try { await setState((s) => ({ ...s, appointments: s.appointments.filter((a) => a.id !== id) })); setSel(null); toast("Horário cancelado"); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+  };
   const week = Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() - 2 + i); return x; });
 
   return (
@@ -49,7 +56,7 @@ function Agenda() {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {["Todos", "João", "Bia"].map((b) => <button key={b} onClick={() => setFilter(b)} className={cn("rounded-full px-3 py-1 text-sm", filter === b ? "bg-ink text-ink-foreground" : "bg-muted")}>{b}</button>)}
+        {[...new Set(["Todos", ...(user ? [user.name] : []), ...appointments.map((a) => a.barber)])].map((b) => <button key={b} onClick={() => setFilter(b)} className={cn("rounded-full px-3 py-1 text-sm", filter === b ? "bg-ink text-ink-foreground" : "bg-muted")}>{b}</button>)}
       </div>
 
       <div className="mt-5 grid gap-6 md:grid-cols-[1.6fr_1fr]">
@@ -57,11 +64,13 @@ function Agenda() {
           {day.length === 0 && <li className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">Nenhum horário neste dia.</li>}
           {day.map((a) => {
             const s = sv(a.serviceId);
+            const client = cl(a.clientId);
+            if (!s || !client) return null;
             return (
               <li key={a.id}>
                 <button onClick={() => setSel(a.id)} className={cn("flex w-full items-center gap-4 rounded-xl border-2 p-3 text-left", current?.id === a.id ? "border-foreground" : "border-transparent", a.status === "concluido" ? "bg-muted text-muted-foreground" : a.status === "confirmado" ? "bg-ink text-ink-foreground" : "bg-accent")}>
                   <span className="w-12 text-sm font-semibold">{a.start}</span>
-                  <span className="flex-1 text-sm"><b>{s.name} · {cl(a.clientId).name}</b><br /><span className="text-xs opacity-70">{a.start} – {addMin(a.start, s.minutes)} · com {a.barber}</span></span>
+                  <span className="flex-1 text-sm"><b>{s.name} · {client.name}</b><br /><span className="text-xs opacity-70">{a.start} – {addMin(a.start, s.minutes)} · com {a.barber}</span></span>
                   <StatusPill kind={a.status} />
                 </button>
               </li>
@@ -71,6 +80,7 @@ function Agenda() {
 
         {current && (() => {
           const c = cl(current.clientId); const s = sv(current.serviceId);
+          if (!c || !s) return null;
           return (
             <aside className="h-fit rounded-2xl border bg-card p-5">
               <p className="text-sm text-muted-foreground">Detalhes do horário</p>
@@ -82,8 +92,8 @@ function Agenda() {
                 {c.club && <Row k="Clube" v={`${c.cutsUsed} de ${c.cutsTotal} cortes usados`} />}
               </dl>
               <div className="mt-5 space-y-2">
-                {current.status === "pix_pendente" && <button onClick={() => { setStatus(current.id, "confirmado"); toast.success("Pix confirmado"); }} className="h-10 w-full rounded-lg border-2 border-foreground text-sm font-semibold">Confirmar Pix</button>}
-                {current.status !== "concluido" && <button onClick={() => { setStatus(current.id, "concluido"); toast.success("Atendimento concluído"); }} className="h-10 w-full rounded-lg bg-primary text-sm font-bold text-primary-foreground">Iniciar atendimento</button>}
+                {current.status === "pix_pendente" && <button onClick={() => void setStatus(current.id, "confirmado")} className="h-10 w-full rounded-lg border-2 border-foreground text-sm font-semibold">Confirmar Pix</button>}
+                {current.status !== "concluido" && <button onClick={() => void setStatus(current.id, "concluido")} className="h-10 w-full rounded-lg bg-primary text-sm font-bold text-primary-foreground">Iniciar atendimento</button>}
                 <button onClick={openNovoHorario} className="h-10 w-full rounded-lg border-2 border-foreground text-sm font-semibold">Remarcar</button>
                 <button onClick={() => cancel(current.id)} className="w-full text-center text-sm underline">Cancelar horário</button>
               </div>

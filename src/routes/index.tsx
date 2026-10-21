@@ -13,6 +13,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Acesse a agenda, os clientes e o dinheiro da sua barbearia." },
       { property: "og:title", content: "Entrar — Recorte" },
       { property: "og:description", content: "Agenda, clientes e dinheiro da sua barbearia, no celular e no computador." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Login,

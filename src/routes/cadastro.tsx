@@ -14,6 +14,8 @@ export const Route = createFileRoute("/cadastro")({
       { name: "description", content: "Comece grátis no plano Free do Recorte e evolua quando quiser." },
       { property: "og:title", content: "Crie sua conta — Recorte" },
       { property: "og:description", content: "Comece grátis no plano Free e evolua quando quiser." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Signup,

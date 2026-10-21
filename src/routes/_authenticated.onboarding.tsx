@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Camera, Scissors, MapPin, Clock, Check, Plus, Info, ArrowRight } from "lucide-react";
 import { Field, LogoMark, OutlineButton } from "@/components/recorte/ui";
-import { setState, updateUser, useStore, useUser, brl, uid } from "@/lib/store";
+import { setState, defaultServices, useUser, brl, uid } from "@/lib/store";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
@@ -12,6 +13,8 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
       { name: "description", content: "Configure sua barbearia, serviços e Pix em menos de 3 minutos." },
       { property: "og:title", content: "Configurar painel — Recorte" },
       { property: "og:description", content: "Configure sua barbearia em menos de 3 minutos." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Onboarding,
@@ -23,22 +26,31 @@ const STEPS = ["Sua barbearia", "Seus serviços", "Como receber"];
 function Onboarding() {
   const nav = useNavigate();
   const user = useUser();
-  const services = useStore((s) => s.services);
+  const [services, setServices] = useState(defaultServices);
+  const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const [shop, setShop] = useState(user?.shop ?? { name: "", address: "", days: DAYS.slice(0, 6), open: "09:00", close: "19:00" });
   const [active, setActive] = useState<string[]>(services.slice(0, 3).map((s) => s.id));
   const [pix, setPix] = useState(user?.pix ?? { type: "Celular", key: "" });
 
-  const finish = () => {
-    updateUser({ shop, pix, onboarded: true });
-    nav({ to: "/inicio" });
+  const finish = async () => {
+    if (busy) return;
+    if (!shop.name.trim()) { toast.error("Informe o nome da barbearia."); setStep(0); return; }
+    if (!active.length) { toast.error("Escolha pelo menos um serviço."); setStep(1); return; }
+    setBusy(true);
+    try {
+      await setState((s) => ({ ...s, users: s.users.map((u) => ({ ...u, shop, pix, onboarded: true })), services: services.filter((s) => active.includes(s.id)) }));
+      await nav({ to: "/inicio" });
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+    finally { setBusy(false); }
   };
   const addService = () => {
     const name = prompt("Nome do serviço?");
     if (!name) return;
     const price = Number(prompt("Preço (R$)?") || 0);
     const id = uid();
-    setState((s) => ({ ...s, services: [...s.services, { id, name, minutes: 30, price }] }));
+    if (!Number.isFinite(price) || price < 0) { toast.error("Informe um preço válido."); return; }
+    setServices((s) => [...s, { id, name, minutes: 30, price }]);
     setActive((a) => [...a, id]);
   };
 
@@ -136,7 +148,7 @@ function Onboarding() {
 
           <div className="mt-8 flex items-center justify-between gap-3">
             {step > 0 ? <OutlineButton onClick={() => setStep(step - 1)}>← Voltar</OutlineButton> : <span />}
-            <button onClick={() => (step < 2 ? setStep(step + 1) : finish())} className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground shadow-gold">
+            <button disabled={busy} onClick={() => (step < 2 ? setStep(step + 1) : finish())} className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground shadow-gold">
               {step < 2 ? "Continuar" : "Concluir e abrir meu painel"}<ArrowRight className="h-4 w-4" />
             </button>
           </div>
