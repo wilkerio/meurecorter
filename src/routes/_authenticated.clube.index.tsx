@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, X, Crown, MessageCircle, Search } from "lucide-react";
+import { Plus, X, Crown, MessageCircle, Search, Wallet, Sparkles, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, GoldButton, Sheet, StatusPill } from "@/components/recorte/ui";
 import { ClubMemberDetailContent } from "@/components/recorte/ClubMemberDetail";
@@ -35,7 +35,7 @@ function Clube() {
     <div className="mx-auto max-w-6xl p-5 md:p-8">
       <header className="flex flex-wrap items-center gap-3">
         <div className="flex-1"><h1 className="text-2xl font-bold">Clube</h1><p className="text-sm text-muted-foreground">{subs.length} assinante{subs.length !== 1 ? "s" : ""} · {brl(mrr)}/mês</p></div>
-        <Link to="/clube/planos" className="flex h-10 items-center gap-1 rounded-lg border-2 border-foreground px-4 text-sm font-bold">Planos do Clube</Link>
+        <Link to="/clube/planos" className="flex h-10 items-center gap-1 rounded-lg border-2 border-foreground px-4 text-sm font-bold hover:bg-foreground hover:text-background"><Sparkles className="h-4 w-4" />Planos do Clube</Link>
         <button onClick={() => setNewOpen(true)} className="flex h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-gold"><Plus className="h-4 w-4" />Novo assinante</button>
       </header>
 
@@ -46,8 +46,17 @@ function Clube() {
           </div>
           <div className="text-sm"><b className="block">Assinantes · {subs.length} ativos</b><span className="flex items-center gap-1.5 text-success"><span className="h-1.5 w-1.5 rounded-full bg-success" />{emDia} em dia</span><span className="flex items-center gap-1.5 text-destructive"><span className="h-1.5 w-1.5 rounded-full bg-destructive" />{atrasados} atrasado{atrasados !== 1 ? "s" : ""}</span></div>
         </section>
-        <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Receita recorrente</p><p className="text-2xl font-bold">{brl(mrr)}<span className="text-sm font-normal text-muted-foreground">/mês</span></p></div>
-        <div className="rounded-2xl bg-ink p-5 text-ink-foreground"><p className="text-sm text-ink-muted">Em dia</p><p className="text-2xl font-bold text-gold">{emDiaPct}%</p></div>
+        <div className="rounded-2xl border bg-card p-5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-success/15 text-success"><Wallet className="h-4 w-4" /></span>
+          <p className="mt-3 text-sm text-muted-foreground">Receita recorrente</p>
+          <p className="font-display text-2xl font-bold tracking-tight">{brl(mrr)}<span className="text-sm font-normal text-muted-foreground">/mês</span></p>
+        </div>
+        <div className="relative overflow-hidden rounded-2xl bg-ink p-5 text-ink-foreground">
+          <div className="gold-line absolute top-4 right-0 h-px w-2/3 -rotate-6 opacity-60" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 text-gold"><Crown className="h-4 w-4" /></span>
+          <p className="mt-3 text-sm text-ink-muted">Em dia</p>
+          <p className="font-display text-2xl font-bold tracking-tight text-gold">{emDiaPct}%</p>
+        </div>
       </div>
 
       <div className="mt-4 flex gap-2">{TABS.map((t) => <button key={t} onClick={() => setTab(t)} className={cn("rounded-full px-3 py-1 text-sm", tab === t ? "bg-ink text-ink-foreground" : "bg-muted")}>{t}</button>)}</div>
@@ -61,23 +70,45 @@ function Clube() {
               <p className="mt-1 text-sm">{subs.length === 0 ? "Adicione o primeiro assinante do Clube." : "Ninguém nesse filtro."}</p>
             </div>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="hidden bg-muted text-left text-xs text-muted-foreground md:table-header-group"><tr><th className="p-3">Assinante</th><th>Plano</th><th>Cortes usados</th><th>Status</th><th>Vencimento</th></tr></thead>
-              <tbody>
+            <>
+              {/* Desktop: tabela */}
+              <table className="hidden w-full text-sm md:table">
+                <thead className="bg-muted text-left text-xs text-muted-foreground"><tr><th className="p-3 font-medium">Assinante</th><th className="font-medium">Plano</th><th className="font-medium">Atendimentos</th><th className="font-medium">Status</th><th className="font-medium">Vencimento</th></tr></thead>
+                <tbody>
+                  {list.map((c) => {
+                    const plan = planOf(c);
+                    return (
+                      <tr key={c.id} className={cn("cursor-pointer border-t transition-colors", sel === c.id && "bg-accent")} onClick={() => setSel(c.id)}>
+                        <td className="p-3"><span className="flex items-center gap-3 font-semibold"><Avatar name={c.name} dark />{c.name}</span></td>
+                        <td>{plan?.name ?? <span className="text-muted-foreground">—</span>}</td>
+                        <td className="text-muted-foreground">{(() => { const total = plan ? planTotal(plan) : 0; return total === null ? "Ilimitado" : `${usageTotal(c.usage)}/${total}`; })()}</td>
+                        <td>{c.status ? <StatusPill kind={c.status} /> : "—"}</td>
+                        <td className="text-muted-foreground">{c.renewDay ? `Dia ${c.renewDay}` : "—"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              {/* Mobile: cards */}
+              <ul className="divide-y md:hidden">
                 {list.map((c) => {
                   const plan = planOf(c);
+                  const total = plan ? planTotal(plan) : 0;
                   return (
-                    <tr key={c.id} className={cn("cursor-pointer border-t", sel === c.id && "bg-accent")} onClick={() => setSel(c.id)}>
-                      <td className="p-3"><span className="flex items-center gap-3 font-semibold"><Avatar name={c.name} dark />{c.name}<span className="ml-auto md:hidden">{c.status && <StatusPill kind={c.status} />}</span></span></td>
-                      <td className="hidden md:table-cell">{plan?.name ?? "—"}</td>
-                      <td className="hidden md:table-cell">{(() => { const total = plan ? planTotal(plan) : 0; return total === null ? "Ilimitado" : `${usageTotal(c.usage)}/${total}`; })()}</td>
-                      <td className="hidden md:table-cell">{c.status ? <StatusPill kind={c.status} /> : "—"}</td>
-                      <td className="hidden md:table-cell">{c.renewDay ? `Dia ${c.renewDay}` : "—"}</td>
-                    </tr>
+                    <li key={c.id}>
+                      <button onClick={() => setSel(c.id)} className={cn("flex w-full items-center gap-3 p-3 text-left", sel === c.id && "bg-accent")}>
+                        <Avatar name={c.name} dark />
+                        <span className="min-w-0 flex-1">
+                          <b className="block truncate">{c.name}</b>
+                          <span className="text-xs text-muted-foreground">{plan?.name ?? "Sem plano"} · {total === null ? "ilimitado" : `${usageTotal(c.usage)}/${total}`}</span>
+                        </span>
+                        {c.status && <StatusPill kind={c.status} />}
+                      </button>
+                    </li>
                   );
                 })}
-              </tbody>
-            </table>
+              </ul>
+            </>
           )}
         </div>
 
@@ -87,16 +118,23 @@ function Clube() {
           const used = usageTotal(current.usage);
           const pct = total ? Math.min(100, Math.round((used / total) * 100)) : 100;
           return (
-            <aside className="h-fit rounded-2xl border bg-card p-5">
-              <div className="flex items-center gap-3"><Avatar name={current.name} dark /><div><h2 className="font-bold">{current.name}</h2>{current.status && <StatusPill kind={current.status} />}</div></div>
-              <div className="mt-4 rounded-xl bg-ink p-4 text-ink-foreground">
-                <p className="text-xs text-ink-muted">{plan?.name ?? "Sem plano"} · {plan ? brl(plan.price) : ""}/mês</p>
-                <p className="mt-1 font-bold">{total !== null ? `${used} de ${total} atendimentos usados` : "Atendimentos ilimitados"}</p>
-                {total !== null && <div className="mt-2 h-1.5 rounded-full bg-sidebar-accent"><div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} /></div>}
+            <aside className="h-fit overflow-hidden rounded-2xl border bg-card">
+              <div className="relative bg-ink p-5 text-ink-foreground">
+                <div className="gold-line absolute top-4 right-0 h-px w-2/3 -rotate-6 opacity-60" />
+                <div className="flex items-center gap-3">
+                  <Avatar name={current.name} dark />
+                  <div className="min-w-0 flex-1"><h2 className="truncate font-bold">{current.name}</h2><p className="text-xs text-ink-muted">{current.renewDay ? `Vence dia ${current.renewDay}` : plan?.name ?? "Sem plano"}</p></div>
+                  {current.status && <StatusPill kind={current.status} onDark />}
+                </div>
+                <div className="mt-4 rounded-xl bg-ink-foreground/5 p-4 ring-1 ring-ink-foreground/10">
+                  <p className="text-xs text-ink-muted">{plan?.name ?? "Sem plano"} · {plan ? brl(plan.price) : ""}/mês</p>
+                  <p className="mt-1 font-bold">{total !== null ? `${used} de ${total} atendimentos usados` : "Atendimentos ilimitados"}</p>
+                  {total !== null && <div className="mt-2 h-1.5 rounded-full bg-sidebar-accent"><div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} /></div>}
+                </div>
               </div>
-              <div className="mt-4 space-y-2">
-                <button onClick={() => setFichaFor(current.id)} className="block w-full text-center text-sm font-semibold underline">Abrir ficha completa →</button>
-                {current.status === "atrasado" && <GoldButton onClick={() => setChargeFor(current.id)} arrow={false} className="w-full">Cobrar</GoldButton>}
+              <div className="space-y-2 p-5">
+                {current.status === "atrasado" && <GoldButton onClick={() => setChargeFor(current.id)} arrow={false} className="flex w-full items-center justify-center gap-2"><MessageCircle className="h-4 w-4" />Cobrar</GoldButton>}
+                <button onClick={() => setFichaFor(current.id)} className="flex w-full items-center justify-center gap-1 text-center text-sm font-semibold underline">Abrir ficha completa<ArrowUpRight className="h-3.5 w-3.5" /></button>
               </div>
             </aside>
           );
