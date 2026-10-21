@@ -67,9 +67,11 @@ function Painel() {
       {trialDaysLeft !== null && (
         <div className="flex items-center justify-center gap-2 bg-gold/15 px-4 py-2 text-center text-xs font-semibold text-foreground md:text-sm">
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold" />
-          {trialDaysLeft > 0
-            ? <>Você está no modo de demonstração — faltam <b>{trialDaysLeft} dia{trialDaysLeft !== 1 ? "s" : ""}</b> de teste grátis.</>
-            : <>Seu período de demonstração de {TRIAL_DAYS} dias acabou. Fale com a gente pra continuar usando o Recorte.</>}
+          <span>
+            {trialDaysLeft > 0
+              ? <>Modo de demonstração — faltam <b>{trialDaysLeft} dia{trialDaysLeft !== 1 ? "s" : ""}</b> de teste grátis.</>
+              : <>Seu período de demonstração de {TRIAL_DAYS} dias acabou. Fale com a gente pra continuar usando o Recorte.</>}
+          </span>
         </div>
       )}
       <div className="md:flex md:flex-1">
