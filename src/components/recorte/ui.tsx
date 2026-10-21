@@ -25,17 +25,17 @@ export function Field({ label, icon, password, className, ...props }: InputHTMLA
   const [show, setShow] = useState(false);
   return (
     <label className={cn("block", className)}>
-      {label && <span className="mb-1.5 block text-sm text-foreground">{label}</span>}
-      <span className="flex h-12 items-center gap-3 rounded-xl border-2 border-transparent bg-field px-4 focus-within:border-foreground">
-        {icon && <span className="text-foreground/80 [&_svg]:h-5 [&_svg]:w-5">{icon}</span>}
+      {label && <span className="mb-1.5 block text-sm font-medium text-foreground">{label}</span>}
+      <span className="flex h-12 items-center gap-2.5 rounded-xl border-2 border-border/60 bg-field px-3.5 transition-colors focus-within:border-gold focus-within:bg-card focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--gold)_18%,transparent)]">
+        {icon && <span className="shrink-0 text-muted-foreground [&_svg]:h-[18px] [&_svg]:w-[18px]">{icon}</span>}
         <input
           {...props}
           type={password ? (show ? "text" : "password") : props.type}
-          className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
+          className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground/70"
         />
         {password && (
-          <button type="button" onClick={() => setShow(!show)} aria-label="Mostrar senha">
-            {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+          <button type="button" onClick={() => setShow(!show)} aria-label="Mostrar senha" className="shrink-0 text-muted-foreground hover:text-foreground">
+            {show ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
           </button>
         )}
       </span>
