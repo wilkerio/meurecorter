@@ -48,7 +48,7 @@ function Inicio() {
       </header>
 
       {/* Atalhos rápidos: as ações mais usadas, sempre no mesmo lugar e a um toque */}
-      <div className="mt-5 grid grid-cols-4 gap-2 md:flex md:gap-3">
+      <div className="mt-5 grid grid-cols-4 gap-2.5 md:flex md:gap-3 [&>*]:md:w-28">
         <QuickAction icon={<Plus />} label="Horário" onClick={openNovoHorario} />
         <QuickAction icon={<Users />} label="Cliente" to="/clientes" />
         <QuickAction icon={<Wallet />} label="Receber" to="/financeiro" />
@@ -221,14 +221,17 @@ function WeekChart({ appointments, services }: { appointments: Appointment[]; se
 function QuickAction({ icon, label, onClick, to, badge, disabled }: { icon: React.ReactNode; label: string; onClick?: () => void; to?: string; badge?: number | undefined; disabled?: boolean }) {
   const inner = (
     <>
-      <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-muted [&_svg]:h-4.5 [&_svg]:w-4.5">
+      <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-muted transition-colors [&_svg]:h-4.5 [&_svg]:w-4.5 [.group:hover_&]:bg-ink [.group:hover_&]:text-ink-foreground">
         {icon}
         {!!badge && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold text-destructive-foreground">{badge}</span>}
       </span>
       <span className="text-xs font-semibold">{label}</span>
     </>
   );
-  const cls = cn("flex flex-col items-center gap-1.5 rounded-xl py-2 transition-opacity", disabled ? "opacity-40" : "hover:opacity-80");
+  const cls = cn(
+    "group flex flex-col items-center gap-1.5 rounded-xl border bg-card py-3 shadow-sm transition-all",
+    disabled ? "cursor-not-allowed opacity-40" : "hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-md active:translate-y-0",
+  );
   if (to) return <Link to={to} className={cls}>{inner}</Link>;
   return <button onClick={onClick} disabled={disabled} className={cls}>{inner}</button>;
 }
