@@ -53,10 +53,16 @@ function PublicProfile() {
         </div>
 
         <section className="mt-5 rounded-2xl border bg-card p-5">
-          <h2 className="mb-3 font-bold">Serviços</h2>
-          {services.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum serviço cadastrado ainda.</p> : (
-            <ul className="space-y-2 text-sm">
-              {services.map((s) => <li key={s.id} className="flex items-center gap-2 border-t pt-2 first:border-t-0 first:pt-0"><Scissors className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="flex-1">{s.name} · {s.minutes} min</span><b>{brl(s.price)}</b></li>)}
+          <h2 className="mb-1 font-bold">Serviços</h2>
+          {services.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nenhum serviço cadastrado ainda.</p> : (
+            <ul className="mt-2 divide-y">
+              {services.map((s) => (
+                <li key={s.id} className="flex items-center gap-3 py-3 first:pt-2">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted"><Scissors className="h-4 w-4 text-foreground" /></span>
+                  <span className="flex-1"><b className="block leading-tight">{s.name}</b><span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{s.minutes} min</span></span>
+                  <b className="text-base">{brl(s.price)}</b>
+                </li>
+              ))}
             </ul>
           )}
         </section>
@@ -64,14 +70,14 @@ function PublicProfile() {
         {photos.length > 0 && (
           <section className="mt-5 rounded-2xl border bg-card p-5">
             <h2 className="mb-3 font-bold">Nosso trabalho</h2>
-            <div className="grid grid-cols-3 gap-2">{photos.map((p) => <img key={p} src={p} alt="Trabalho da barbearia" className="aspect-square rounded-lg object-cover" loading="lazy" />)}</div>
+            <div className="grid grid-cols-3 gap-2">{photos.map((p) => <img key={p} src={p} alt="Trabalho da barbearia" className="aspect-square rounded-lg object-cover ring-1 ring-border transition-transform hover:scale-[1.03]" loading="lazy" />)}</div>
           </section>
         )}
 
         {barbers.length > 0 && (
           <section className="mt-5 rounded-2xl border bg-card p-5">
             <h2 className="mb-3 font-bold">Barbeiros</h2>
-            <div className="flex flex-wrap gap-2">{barbers.map((b) => <span key={b} className="rounded-full bg-muted px-3 py-1.5 text-sm font-semibold">{b}</span>)}</div>
+            <div className="flex flex-wrap gap-3">{barbers.map((b) => <span key={b} className="flex items-center gap-2 rounded-full bg-muted py-1.5 pr-4 pl-1.5 text-sm font-semibold"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs text-ink-foreground">{b[0]}</span>{b}</span>)}</div>
           </section>
         )}
 
