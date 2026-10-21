@@ -94,8 +94,8 @@ function MeuTrabalho() {
       <div className="mt-4 flex gap-2">{TABS.map((t) => <button key={t} onClick={() => setTab(t)} className={cn("rounded-full px-3 py-1.5 text-sm font-semibold", tab === t ? "bg-ink text-ink-foreground" : "bg-muted")}>{t}</button>)}</div>
 
       {tab === "Perfil público" ? (
-        <div className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr]">
-          <div className="space-y-4">
+        <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-[1fr_1fr]">
+          <div className="min-w-0 space-y-4">
             <section className="rounded-2xl border bg-card p-5">
               <div className="flex items-center gap-3">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted"><Store className="h-5 w-5" /></span>
@@ -103,8 +103,8 @@ function MeuTrabalho() {
               </div>
               <p className="mt-3 text-sm text-muted-foreground">{user.shop.days.join(", ")} · {user.shop.open}–{user.shop.close}</p>
               <p className="mt-4 text-xs font-semibold text-muted-foreground">LINK PÚBLICO</p>
-              <div className="mt-1 flex items-center gap-2">
-                <p className="flex-1 truncate rounded-lg bg-muted px-3 py-2 text-sm">{link}</p>
+              <div className="mt-1 flex min-w-0 items-center gap-2">
+                <p className="min-w-0 flex-1 truncate rounded-lg bg-muted px-3 py-2 text-sm">{link}</p>
                 <button onClick={copyLink} className="flex h-9 shrink-0 items-center gap-1 rounded-lg border-2 border-foreground px-3 text-sm font-semibold"><Copy className="h-4 w-4" />Copiar</button>
               </div>
               <a href={link} target="_blank" rel="noreferrer" className="mt-3 block h-10 w-full rounded-lg border-2 border-foreground py-2.5 text-center text-sm font-semibold">Ver como cliente</a>
