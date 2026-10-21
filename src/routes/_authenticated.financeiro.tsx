@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, X, AlertCircle } from "lucide-react";
+import { Plus, X, AlertCircle, Target, Search } from "lucide-react";
 import { toast } from "sonner";
-import { Field, GoldButton } from "@/components/recorte/ui";
-import { brl, setState, todayISO, uid, useStore } from "@/lib/store";
+import { Avatar, Field, GoldButton } from "@/components/recorte/ui";
+import { brl, setState, todayISO, uid, useStore, type Client, type PaymentMethod } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/financeiro")({
@@ -14,6 +14,15 @@ export const Route = createFileRoute("/_authenticated/financeiro")({
 const PERIODS = ["Hoje", "Semana", "Mês"] as const;
 type Period = (typeof PERIODS)[number];
 const CATEGORIES = ["Produtos", "Aluguel", "Contas", "Equipamentos", "Outros"];
+const METHODS: { v: PaymentMethod; label: string }[] = [
+  { v: "pix", label: "Pix" },
+  { v: "credito", label: "Crédito" },
+  { v: "debito", label: "Débito" },
+  { v: "dinheiro", label: "Dinheiro" },
+  { v: "fiado", label: "Fiado" },
+];
+const methodLabel = (m: PaymentMethod) => METHODS.find((x) => x.v === m)?.label ?? m;
+const monthKey = () => todayISO().slice(0, 7);
 
 const rangeStart = (period: Period) => {
   const d = new Date();
@@ -26,38 +35,66 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const weekOf = (dateISO: string) => Math.floor((Number(dateISO.slice(8, 10)) - 1) / 7);
 
 function Financeiro() {
-  const { appointments, clients, services, expenses } = useStore((s) => s);
+  const { appointments, clients, services, expenses, payments, goals } = useStore((s) => s);
   const [period, setPeriod] = useState<Period>("Mês");
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [pixOpen, setPixOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [goalOpen, setGoalOpen] = useState(false);
   const start = iso(rangeStart(period));
   const today = todayISO();
   const sv = (id: string) => services.find((s) => s.id === id);
   const cl = (id: string) => clients.find((c) => c.id === id);
 
   const incomeAppts = appointments.filter((a) => a.status !== "pix_pendente" && a.date >= start && a.date <= today);
-  const income = incomeAppts.reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0);
+  const periodPayments = payments.filter((p) => p.method !== "fiado" && p.date >= start && p.date <= today);
+  const income = incomeAppts.reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0) + periodPayments.reduce((n, p) => n + p.amount, 0);
   const periodExpenses = expenses.filter((e) => e.date >= start && e.date <= today);
   const spent = periodExpenses.reduce((n, e) => n + e.amount, 0);
   const profit = income - spent;
 
   const pendingPix = appointments.filter((a) => a.status === "pix_pendente").sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
-  const pendingTotal = pendingPix.reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0);
+  const fiadoPending = payments.filter((p) => p.method === "fiado");
+  const pendingTotal = pendingPix.reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0) + fiadoPending.reduce((n, p) => n + p.amount, 0);
+  const pendingClients = new Set([...pendingPix.map((a) => a.clientId), ...fiadoPending.map((p) => p.clientId)]).size;
 
   const clubIncome = incomeAppts.filter((a) => cl(a.clientId)?.club).reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0);
-  const avulsoIncome = income - clubIncome;
+  const avulsoIncome = incomeAppts.filter((a) => !cl(a.clientId)?.club).reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0) + periodPayments.reduce((n, p) => n + p.amount, 0);
   const clubPct = income > 0 ? Math.round((clubIncome / income) * 100) : 0;
 
+  const methodBreakdown = METHODS.filter((m) => m.v !== "fiado").map((m) => ({ ...m, total: periodPayments.filter((p) => p.method === m.v).reduce((n, p) => n + p.amount, 0) }));
+  const methodTotal = methodBreakdown.reduce((n, m) => n + m.total, 0);
+  const cardTotal = (methodBreakdown.find((m) => m.v === "credito")?.total ?? 0) + (methodBreakdown.find((m) => m.v === "debito")?.total ?? 0);
+
+  const month = monthKey();
+  const goal = goals.find((g) => g.month === month);
+  const monthStart = `${month}-01`;
+  const monthApptIncome = appointments.filter((a) => a.status !== "pix_pendente" && a.date >= monthStart && a.date <= today).reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0);
+  const monthPaymentIncome = payments.filter((p) => p.method !== "fiado" && p.date >= monthStart && p.date <= today).reduce((n, p) => n + p.amount, 0);
+  const monthIncome = monthApptIncome + monthPaymentIncome;
+  const avgTicket = services.length > 0 ? services.reduce((n, s) => n + s.price, 0) / services.length : 40;
+  const goalPct = goal ? Math.min(100, Math.round((monthIncome / goal.amount) * 100)) : 0;
+  const remaining = goal ? Math.max(0, goal.amount - monthIncome) : 0;
+  const cutsNeeded = goal ? Math.ceil(remaining / avgTicket) : 0;
+  const daysLeftInMonth = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate() - Number(today.slice(8, 10)) + 1;
+
+  const receivableOn = (dateISO: string) =>
+    pendingPix.filter((a) => a.date === dateISO).reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0) +
+    fiadoPending.filter((p) => p.date === dateISO).reduce((n, p) => n + p.amount, 0);
+  const receivableInWeek = (i: number) =>
+    pendingPix.filter((a) => weekOf(a.date) === i).reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0) +
+    fiadoPending.filter((p) => weekOf(p.date) === i).reduce((n, p) => n + p.amount, 0);
+
   const buckets = period === "Mês"
-    ? Array.from({ length: 5 }, (_, i) => ({ label: `Sem ${i + 1}`, income: incomeAppts.filter((a) => weekOf(a.date) === i).reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0), expense: periodExpenses.filter((e) => weekOf(e.date) === i).reduce((n, e) => n + e.amount, 0) })).filter((b, i, arr) => b.income > 0 || b.expense > 0 || i < arr.length - 1)
+    ? Array.from({ length: 5 }, (_, i) => ({ label: `Sem ${i + 1}`, income: incomeAppts.filter((a) => weekOf(a.date) === i).reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0), expense: periodExpenses.filter((e) => weekOf(e.date) === i).reduce((n, e) => n + e.amount, 0), receivable: receivableInWeek(i) })).filter((b, i, arr) => b.income > 0 || b.expense > 0 || b.receivable > 0 || i < arr.length - 1)
     : period === "Semana"
-      ? Array.from({ length: 7 }, (_, i) => { const d = new Date(rangeStart("Semana")); d.setDate(d.getDate() + i); const di = iso(d); return { label: d.toLocaleDateString("pt-BR", { weekday: "short" }).slice(0, 3), income: incomeAppts.filter((a) => a.date === di).reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0), expense: periodExpenses.filter((e) => e.date === di).reduce((n, e) => n + e.amount, 0) }; })
-      : [{ label: "Hoje", income, expense: spent }];
-  const maxBucket = Math.max(1, ...buckets.map((b) => Math.max(b.income, b.expense)));
+      ? Array.from({ length: 7 }, (_, i) => { const d = new Date(rangeStart("Semana")); d.setDate(d.getDate() + i); const di = iso(d); return { label: d.toLocaleDateString("pt-BR", { weekday: "short" }).slice(0, 3), income: incomeAppts.filter((a) => a.date === di).reduce((n, a) => n + (a.price ?? sv(a.serviceId)?.price ?? 0), 0), expense: periodExpenses.filter((e) => e.date === di).reduce((n, e) => n + e.amount, 0), receivable: receivableOn(di) }; })
+      : [{ label: "Hoje", income, expense: spent, receivable: receivableOn(today) }];
+  const maxBucket = Math.max(1, ...buckets.map((b) => Math.max(b.income, b.expense, b.receivable)));
 
   const moves = [
-    ...incomeAppts.map((a) => ({ id: a.id, date: a.date, label: `${sv(a.serviceId)?.name ?? "Serviço"} · ${cl(a.clientId)?.name ?? "Cliente"}`, amount: a.price ?? sv(a.serviceId)?.price ?? 0, kind: "in" as const }),
-    ),
+    ...incomeAppts.map((a) => ({ id: a.id, date: a.date, label: `${sv(a.serviceId)?.name ?? "Serviço"} · ${cl(a.clientId)?.name ?? "Cliente"}`, amount: a.price ?? sv(a.serviceId)?.price ?? 0, kind: "in" as const })),
+    ...periodPayments.map((p) => ({ id: p.id, date: p.date, label: `${cl(p.clientId)?.name ?? "Cliente"} · ${methodLabel(p.method)}`, amount: p.amount, kind: "in" as const })),
     ...periodExpenses.map((e) => ({ id: e.id, date: e.date, label: e.description || e.category, amount: -e.amount, kind: "out" as const })),
   ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
 
@@ -85,21 +122,56 @@ function Financeiro() {
         <div className="rounded-2xl bg-ink p-5 text-ink-foreground"><p className="text-sm text-ink-muted">Lucro estimado</p><p className="text-2xl font-bold text-gold">{brl(profit)}</p></div>
       </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-[1.5fr_1fr]">
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button onClick={() => setExpenseOpen(true)} className="flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-gold"><Plus className="h-4 w-4" />Lançar despesa</button>
+        <button onClick={() => setPaymentOpen(true)} className="flex h-11 items-center gap-2 rounded-xl border-2 border-foreground px-5 text-sm font-bold"><Plus className="h-4 w-4" />Registrar recebimento</button>
+      </div>
+
+      <section className="mt-4 rounded-2xl border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-bold"><Target className="h-4 w-4 text-gold" />Meta do mês</h2>
+          <button onClick={() => setGoalOpen(true)} className="text-sm font-semibold underline">{goal ? "Editar meta" : "Definir meta"}</button>
+        </div>
+        {goal ? (
+          <>
+            <div className="mt-3 flex items-end justify-between text-sm"><span className="font-bold">{brl(monthIncome)}</span><span className="text-muted-foreground">meta {brl(goal.amount)}</span></div>
+            <div className="mt-1.5 h-2.5 rounded-full bg-muted"><div className="h-full rounded-full bg-gold transition-all" style={{ width: `${goalPct}%` }} /></div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {remaining > 0
+                ? <>Faltam <b className="text-foreground">{brl(remaining)}</b> · cerca de <b className="text-foreground">{cutsNeeded} corte{cutsNeeded !== 1 ? "s" : ""}</b> (ticket médio {brl(avgTicket)}) {daysLeftInMonth > 0 && <>em {daysLeftInMonth} dia{daysLeftInMonth !== 1 ? "s" : ""}</>}</>
+                : <>Meta batida! 🎉 Você já passou {brl(monthIncome - goal.amount)} da meta.</>}
+            </p>
+          </>
+        ) : <p className="mt-2 text-sm text-muted-foreground">Defina quanto quer faturar neste mês pra acompanhar o progresso e saber quantos cortes faltam.</p>}
+      </section>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-[1.5fr_1fr]">
         <section className="rounded-2xl border bg-card p-5">
-          <h2 className="mb-4 font-bold">Por {period === "Mês" ? "semana" : period === "Semana" ? "dia" : "hoje"}</h2>
-          <div className="flex h-32 items-end gap-3">
-            {buckets.map((b, i) => (
-              <div key={i} className="flex flex-1 flex-col items-center gap-1">
-                <div className="flex h-24 w-full items-end justify-center gap-1">
-                  <div className="w-2.5 rounded bg-ink" style={{ height: `${(b.income / maxBucket) * 100}%` }} />
-                  <div className="w-2.5 rounded bg-muted-foreground/30" style={{ height: `${(b.expense / maxBucket) * 100}%` }} />
+          <h2 className="mb-5 font-bold">Por {period === "Mês" ? "semana" : period === "Semana" ? "dia" : "hoje"}</h2>
+          <div className="relative h-44">
+            <div className="absolute inset-x-0 top-0 h-px bg-border" /><div className="absolute inset-x-0 top-1/2 h-px bg-border/60" /><div className="absolute inset-x-0 bottom-0 h-px bg-border" />
+            <div className="flex h-full items-end gap-1">
+              {buckets.map((b, i) => (
+                <div key={i} className="group flex flex-1 flex-col items-center justify-end gap-1 self-stretch">
+                  <div className="flex h-full w-full items-end justify-center gap-[3px]">
+                    {b.income > 0 && (
+                      <div className="relative flex w-3 flex-col justify-end rounded-t-[3px] bg-ink transition-all" style={{ height: `${Math.max((b.income / maxBucket) * 100, 3)}%` }}>
+                        <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-ink-foreground opacity-0 transition-opacity group-hover:opacity-100">{brl(b.income)}</span>
+                      </div>
+                    )}
+                    {b.expense > 0 && <div className="w-3 rounded-t-[3px] bg-muted-foreground/30" style={{ height: `${Math.max((b.expense / maxBucket) * 100, 3)}%` }} />}
+                    {b.receivable > 0 && <div className="w-3 rounded-t-[3px] bg-gold" style={{ height: `${Math.max((b.receivable / maxBucket) * 100, 3)}%` }} />}
+                  </div>
                 </div>
-                <span className="text-xs text-muted-foreground">{b.label}</span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-          <div className="mt-2 flex gap-4 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-ink" />Entradas</span><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-muted-foreground/30" />Despesas</span></div>
+          <div className="mt-1 flex gap-1">{buckets.map((b, i) => <span key={i} className="flex-1 text-center text-xs text-muted-foreground">{b.label}</span>)}</div>
+          <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-ink" />Entradas</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-muted-foreground/30" />Despesas</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-gold" />A receber</span>
+          </div>
         </section>
 
         <section className="rounded-2xl border bg-card p-5">
@@ -116,6 +188,20 @@ function Financeiro() {
         </section>
       </div>
 
+      <section className="mt-4 rounded-2xl border bg-card p-5">
+        <h2 className="mb-3 font-bold">Formas de recebimento</h2>
+        {methodTotal === 0 ? <p className="text-sm text-muted-foreground">Nenhum recebimento manual registrado no período. Use "Registrar recebimento" abaixo.</p> : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-4">
+              {methodBreakdown.map((m) => (
+                <div key={m.v} className="rounded-xl bg-muted p-3"><p className="text-xs text-muted-foreground">{m.label}</p><p className="font-bold">{brl(m.total)}</p></div>
+              ))}
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">Crédito + Débito: <b className="text-foreground">{brl(cardTotal)}</b></p>
+          </>
+        )}
+      </section>
+
       {pendingPix.length > 0 && (
         <button onClick={() => setPixOpen(true)} className="mt-4 flex w-full items-center justify-between rounded-xl bg-warning/20 px-4 py-3 text-left text-sm">
           <span className="flex items-center gap-2 font-semibold"><AlertCircle className="h-4 w-4" />{pendingPix.length} Pix pra confirmar · {brl(pendingTotal)}</span>
@@ -124,11 +210,9 @@ function Financeiro() {
       )}
 
       <Link to="/financeiro/a-receber" className="mt-4 flex items-center justify-between rounded-2xl border bg-card p-5">
-        <div><p className="text-sm text-muted-foreground">A receber</p><p className="text-xl font-bold">{brl(pendingTotal)}</p><p className="text-xs text-muted-foreground">{new Set(pendingPix.map((a) => a.clientId)).size} cliente(s)</p></div>
+        <div><p className="text-sm text-muted-foreground">A receber</p><p className="text-xl font-bold">{brl(pendingTotal)}</p><p className="text-xs text-muted-foreground">{pendingClients} cliente(s)</p></div>
         <span className="text-sm font-semibold underline">Ver detalhes →</span>
       </Link>
-
-      <button onClick={() => setExpenseOpen(true)} className="mt-4 flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-gold"><Plus className="h-4 w-4" />Lançar despesa</button>
 
       <section className="mt-6 rounded-2xl border bg-card p-5">
         <h2 className="mb-3 font-bold">Últimas movimentações</h2>
@@ -149,6 +233,8 @@ function Financeiro() {
       </section>
 
       {expenseOpen && <NovaDespesa onClose={() => setExpenseOpen(false)} />}
+      {paymentOpen && <RegistrarRecebimento clients={clients} onClose={() => setPaymentOpen(false)} />}
+      {goalOpen && <DefinirMeta current={goal?.amount} onClose={() => setGoalOpen(false)} />}
 
       {pixOpen && (
         <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={() => setPixOpen(false)}>
@@ -217,6 +303,101 @@ function NovaDespesa({ onClose }: { onClose: () => void }) {
             <span className={cn("relative h-5 w-9 rounded-full transition-colors", recurring ? "bg-gold" : "bg-muted")}><span className={cn("absolute top-0.5 h-4 w-4 rounded-full bg-card transition-transform", recurring ? "translate-x-4" : "translate-x-0.5")} /></span>
           </button>
           <GoldButton type="submit" disabled={busy} arrow={false} className="w-full">{busy ? "Salvando…" : "Salvar despesa"}</GoldButton>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function RegistrarRecebimento({ clients, onClose }: { clients: Client[]; onClose: () => void }) {
+  const [q, setQ] = useState("");
+  const [clientId, setClientId] = useState<string | null>(null);
+  const [amount, setAmount] = useState("");
+  const [method, setMethod] = useState<PaymentMethod>("pix");
+  const [date, setDate] = useState(todayISO());
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const filtered = clients.filter((c) => c.name.toLowerCase().includes(q.toLowerCase()) || c.phone.includes(q));
+  const client = clients.find((c) => c.id === clientId);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clientId) { toast.error("Escolha o cliente."); return; }
+    const n = Number(amount.replace(",", "."));
+    if (!Number.isFinite(n) || n <= 0) { toast.error("Informe um valor válido."); return; }
+    setBusy(true);
+    try {
+      const entry = { id: uid(), date, clientId, amount: n, method, ...(note.trim() ? { note: note.trim() } : {}) };
+      await setState((s) => ({ ...s, payments: [...s.payments, entry] }));
+      toast.success(method === "fiado" ? "Fiado registrado!" : "Recebimento registrado!"); onClose();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={onClose}>
+      <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between">
+          <h2 className="text-2xl font-bold">Registrar recebimento</h2>
+          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+        </div>
+        <form onSubmit={submit} className="mt-5 space-y-4">
+          {client ? (
+            <button type="button" onClick={() => setClientId(null)} className="flex w-full items-center gap-3 rounded-lg border-2 border-foreground p-2 text-left text-sm">
+              <Avatar name={client.name} dark /><span className="flex-1 font-semibold">{client.name}</span><span className="text-xs text-muted-foreground underline">Trocar</span>
+            </button>
+          ) : (
+            <div>
+              <label className="flex h-11 items-center gap-2 rounded-lg border px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente ou telefone" className="w-full bg-transparent text-sm outline-none" /></label>
+              <div className="mt-2 max-h-40 space-y-1 overflow-auto">
+                {filtered.map((c) => (
+                  <button key={c.id} type="button" onClick={() => setClientId(c.id)} className="flex w-full items-center gap-2 rounded-lg bg-muted p-2 text-left text-sm"><Avatar name={c.name} dark />{c.name}</button>
+                ))}
+                {filtered.length === 0 && <p className="p-2 text-sm text-muted-foreground">Nenhum cliente encontrado.</p>}
+              </div>
+            </div>
+          )}
+          <Field label="Valor" type="number" min={0} step="0.01" required placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <div>
+            <p className="mb-2 text-sm font-medium">Forma de pagamento</p>
+            <div className="flex flex-wrap gap-2">
+              {METHODS.map((m) => <button key={m.v} type="button" onClick={() => setMethod(m.v)} className={cn("rounded-full px-3 py-1.5 text-sm", method === m.v ? "bg-ink text-ink-foreground" : "bg-muted")}>{m.label}</button>)}
+            </div>
+            {method === "fiado" && <p className="mt-1.5 text-xs text-muted-foreground">Fiado entra em "A receber" até você marcar como recebido.</p>}
+          </div>
+          <Field label="Data" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <Field label="Nota (opcional)" autoComplete="off" placeholder="Ex.: Corte + barba" value={note} onChange={(e) => setNote(e.target.value)} />
+          <GoldButton type="submit" disabled={busy} arrow={false} className="w-full">{busy ? "Salvando…" : "Salvar"}</GoldButton>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function DefinirMeta({ current, onClose }: { current?: number | undefined; onClose: () => void }) {
+  const [amount, setAmount] = useState(current ? String(current) : "");
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = Number(amount.replace(",", "."));
+    if (!Number.isFinite(n) || n <= 0) { toast.error("Informe um valor válido."); return; }
+    setBusy(true);
+    try {
+      const month = monthKey();
+      await setState((s) => ({ ...s, goals: [...s.goals.filter((g) => g.month !== month), { month, amount: n }] }));
+      toast.success("Meta definida!"); onClose();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível salvar."); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={onClose}>
+      <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between">
+          <h2 className="text-2xl font-bold">Meta do mês</h2>
+          <button onClick={onClose} className="rounded-full border p-1.5" aria-label="Fechar"><X className="h-4 w-4" /></button>
+        </div>
+        <p className="mt-1 text-sm text-muted-foreground">Quanto você quer faturar este mês? A gente mostra quantos cortes faltam pra chegar lá.</p>
+        <form onSubmit={submit} className="mt-5 space-y-4">
+          <Field label="Meta do mês (R$)" type="number" min={0} step="1" autoFocus required placeholder="Ex.: 10000" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <GoldButton type="submit" disabled={busy} arrow={false} className="w-full">{busy ? "Salvando…" : "Salvar meta"}</GoldButton>
         </form>
       </div>
     </div>
