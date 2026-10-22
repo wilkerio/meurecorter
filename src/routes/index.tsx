@@ -198,20 +198,22 @@ function Home() {
             </ul>
             <Link to="/cadastro" className="mt-6 flex h-11 items-center justify-center rounded-full border-2 border-foreground text-sm font-bold">Começar no Free</Link>
           </Reveal>
-          <Reveal delay={100} className="relative rounded-2xl bg-ink p-6 text-ink-foreground shadow-2xl md:-mt-3 md:mb-3">
+          <Reveal delay={100} className="rounded-2xl border bg-card p-6">
+            <p className="text-sm font-semibold text-muted-foreground">Essencial</p>
+            <p className="mt-1 text-3xl font-bold">R$ 19,90<span className="text-sm font-normal text-muted-foreground">/mês</span></p>
+            <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
+              {["Tudo do Free", "Agenda completa por barbeiro", "Clientes ilimitados", "Perfil público com agendamento"].map((t) => <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-success" />{t}</li>)}
+            </ul>
+            <Link to="/cadastro" className="mt-6 flex h-11 items-center justify-center rounded-full border-2 border-foreground text-sm font-bold">Assinar o Essencial</Link>
+          </Reveal>
+          <Reveal delay={200} className="relative rounded-2xl bg-ink p-6 text-ink-foreground shadow-2xl md:-mt-3 md:mb-3">
             <span className="absolute -top-3 right-6 rounded-full bg-gold px-3 py-1 text-xs font-bold text-ink">Recomendado</span>
-            <p className="text-sm text-ink-muted">Pro</p>
+            <p className="text-sm text-ink-muted">Total</p>
             <p className="mt-1 text-3xl font-bold text-gold">R$ 79,90<span className="text-sm font-normal text-ink-muted">/mês</span></p>
             <ul className="mt-5 space-y-2 text-sm">
-              {["Tudo do Free", "Clube de assinatura ilimitado", "Financeiro completo com metas", "Pedidos vindos do link público", "Portfólio de fotos"].map((t) => <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-gold" />{t}</li>)}
+              {["Tudo do Essencial", "Clube de assinatura ilimitado", "Financeiro completo com metas", "Pedidos vindos do link público", "Portfólio de fotos"].map((t) => <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-gold" />{t}</li>)}
             </ul>
-            <Link to="/cadastro" className="mt-6 flex h-11 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-gold">Assinar o Pro</Link>
-          </Reveal>
-          <Reveal delay={200} className="rounded-2xl border bg-card p-6 opacity-80">
-            <p className="text-sm font-semibold text-muted-foreground">Business</p>
-            <p className="mt-1 text-2xl font-bold">Em breve</p>
-            <p className="mt-4 text-sm text-muted-foreground">Pra barbearias com equipe: vários barbeiros, relatórios por profissional e mais. Estamos finalizando.</p>
-            <button disabled className="mt-6 flex h-11 w-full items-center justify-center rounded-full border-2 border-border text-sm font-bold text-muted-foreground">Em breve</button>
+            <Link to="/cadastro" className="mt-6 flex h-11 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-gold">Assinar o Total</Link>
           </Reveal>
         </div>
       </section>
