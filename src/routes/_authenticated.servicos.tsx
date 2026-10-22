@@ -42,27 +42,33 @@ function Servicos() {
         <button onClick={() => setCreating(true)} className="flex h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-gold"><Plus className="h-4 w-4" />Novo serviço</button>
       </header>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border bg-card">
-        {services.length === 0 ? (
-          <div className="flex flex-col items-center p-10 text-center text-muted-foreground">
-            <Scissors className="h-8 w-8" />
-            <p className="mt-3 font-semibold text-foreground">Nenhum serviço ainda</p>
-            <p className="mt-1 text-sm">Cadastre os serviços que você oferece.</p>
-          </div>
-        ) : (
-          <ul>
-            {services.map((s) => (
-              <li key={s.id} className="flex items-center gap-3 border-t p-4 first:border-t-0">
-                {s.image ? <img src={s.image} alt={s.name} className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted"><Scissors className="h-4 w-4" /></span>}
-                <div className="flex-1"><b className="block">{s.name}</b><span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{s.minutes} min</span></div>
-                <b className="text-lg">{brl(s.price)}</b>
-                <button onClick={() => setEditing(s)} className="rounded-full border p-2" aria-label="Editar"><Pencil className="h-4 w-4" /></button>
-                <button onClick={() => setRemoving(s)} className="rounded-full border p-2 text-destructive" aria-label="Excluir"><Trash2 className="h-4 w-4" /></button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      {services.length === 0 ? (
+        <div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
+          <Scissors className="h-8 w-8" />
+          <p className="mt-3 font-semibold text-foreground">Nenhum serviço ainda</p>
+          <p className="mt-1 text-sm">Cadastre os serviços que você oferece.</p>
+          <button onClick={() => setCreating(true)} className="mt-4 h-10 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-gold">+ Novo serviço</button>
+        </div>
+      ) : (
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => (
+            <div key={s.id} className="group overflow-hidden rounded-2xl border bg-card">
+              <div className="relative aspect-[4/3] bg-muted">
+                {s.image ? <img src={s.image} alt={s.name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center"><Scissors className="h-8 w-8 text-muted-foreground" /></div>}
+                <span className="absolute top-2 right-2 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-bold text-ink-foreground backdrop-blur-sm">{brl(s.price)}</span>
+                <div className="absolute top-2 left-2 flex gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+                  <button onClick={() => setEditing(s)} className="rounded-full bg-card/90 p-1.5 shadow-sm" aria-label="Editar"><Pencil className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => setRemoving(s)} className="rounded-full bg-card/90 p-1.5 text-destructive shadow-sm" aria-label="Excluir"><Trash2 className="h-3.5 w-3.5" /></button>
+                </div>
+              </div>
+              <div className="p-4">
+                <b className="block truncate">{s.name}</b>
+                <span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{s.minutes} min</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {(editing || creating) && <ServicoForm service={editing} onClose={() => { setEditing(null); setCreating(false); }} />}
 
