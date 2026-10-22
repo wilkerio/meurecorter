@@ -176,6 +176,10 @@ export type Database = {
         Args: { p_slug: string; p_phone: string }
         Returns: Json
       }
+      get_admin_stats: {
+        Args: Record<string, never>
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

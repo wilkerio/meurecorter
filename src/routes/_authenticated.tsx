@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate, redirect, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Home, CalendarDays, Users, Wallet, Crown, Scissors, Briefcase, Inbox, Settings, LogOut, MoreHorizontal, Sparkles, CreditCard } from "lucide-react";
+import { Home, CalendarDays, Users, Wallet, Crown, Scissors, Briefcase, Inbox, Settings, LogOut, MoreHorizontal, Sparkles, CreditCard, ShieldAlert } from "lucide-react";
 import { Logo } from "@/components/recorte/ui";
 import { NovoHorario } from "@/components/recorte/NovoHorario";
 import { logout, useUser, useStore, hydrateStore } from "@/lib/store";
@@ -94,6 +94,11 @@ function Painel() {
           <Link to="/configuracoes" className="relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground [&_svg]:text-gold" }}>
             <Settings className="h-4 w-4" />Configurações
           </Link>
+          {user.email === "wilkergpt@gmail.com" && (
+            <Link to="/superadmin" className="relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground [&_svg]:text-gold" }}>
+              <ShieldAlert className="h-4 w-4" />Super Admin
+            </Link>
+          )}
         </nav>
         <div className="mt-auto flex items-center gap-3 rounded-xl bg-sidebar-accent p-3 ring-1 ring-white/5">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-gold to-gold/70 font-bold text-ink">{user.name[0]}</span>
@@ -121,7 +126,7 @@ function Painel() {
           <div className="w-full rounded-t-2xl bg-card p-4 pb-8" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-muted" />
             <nav className="space-y-1">
-              {MORE.map(({ to, label, icon: I }) => (
+              {[...MORE, ...(user.email === "wilkergpt@gmail.com" ? [{ to: "/superadmin", label: "Super Admin", icon: ShieldAlert }] : [])].map(({ to, label, icon: I }) => (
                 <Link key={to} to={to} onClick={() => setMoreOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium" activeProps={{ className: "bg-accent" }}>
                   <I className="h-5 w-5" />{label}
                 </Link>

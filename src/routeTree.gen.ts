@@ -24,6 +24,7 @@ import { Route as AuthenticatedMeuTrabalhoRouteImport } from './routes/_authenti
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated.onboarding'
 import { Route as AuthenticatedPedidosRouteImport } from './routes/_authenticated.pedidos'
 import { Route as AuthenticatedServicosRouteImport } from './routes/_authenticated.servicos'
+import { Route as AuthenticatedSuperadminRouteImport } from './routes/_authenticated.superadmin'
 import { Route as BSlugRouteImport } from './routes/b.$slug'
 import { Route as PortalSlugRouteImport } from './routes/portal.$slug'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated.clientes.index'
@@ -109,6 +110,11 @@ const AuthenticatedServicosRoute = AuthenticatedServicosRouteImport.update({
   path: '/servicos',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedSuperadminRoute = AuthenticatedSuperadminRouteImport.update({
+  id: '/superadmin',
+  path: '/superadmin',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const BSlugRoute = BSlugRouteImport.update({
   id: '/b/$slug',
   path: '/b/$slug',
@@ -168,6 +174,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/pedidos': typeof AuthenticatedPedidosRoute
   '/servicos': typeof AuthenticatedServicosRoute
+  '/superadmin': typeof AuthenticatedSuperadminRoute
   '/b/$slug': typeof BSlugRoute
   '/portal/$slug': typeof PortalSlugRoute
   '/clientes/$id': typeof AuthenticatedClientesIdRoute
@@ -192,6 +199,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/pedidos': typeof AuthenticatedPedidosRoute
   '/servicos': typeof AuthenticatedServicosRoute
+  '/superadmin': typeof AuthenticatedSuperadminRoute
   '/b/$slug': typeof BSlugRoute
   '/portal/$slug': typeof PortalSlugRoute
   '/clientes/$id': typeof AuthenticatedClientesIdRoute
@@ -218,6 +226,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/pedidos': typeof AuthenticatedPedidosRoute
   '/_authenticated/servicos': typeof AuthenticatedServicosRoute
+  '/_authenticated/superadmin': typeof AuthenticatedSuperadminRoute
   '/b/$slug': typeof BSlugRoute
   '/portal/$slug': typeof PortalSlugRoute
   '/_authenticated/clientes/$id': typeof AuthenticatedClientesIdRoute
@@ -244,6 +253,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/pedidos'
     | '/servicos'
+    | '/superadmin'
     | '/b/$slug'
     | '/portal/$slug'
     | '/clientes/$id'
@@ -268,6 +278,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/pedidos'
     | '/servicos'
+    | '/superadmin'
     | '/b/$slug'
     | '/portal/$slug'
     | '/clientes/$id'
@@ -293,6 +304,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/pedidos'
     | '/_authenticated/servicos'
+    | '/_authenticated/superadmin'
     | '/b/$slug'
     | '/portal/$slug'
     | '/_authenticated/clientes/$id'
@@ -421,6 +433,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedServicosRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/superadmin': {
+      id: '/_authenticated/superadmin'
+      path: '/superadmin'
+      fullPath: '/superadmin'
+      preLoaderRoute: typeof AuthenticatedSuperadminRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/b/$slug': {
       id: '/b/$slug'
       path: '/b/$slug'
@@ -504,6 +523,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPedidosRoute: typeof AuthenticatedPedidosRoute
   AuthenticatedServicosRoute: typeof AuthenticatedServicosRoute
+  AuthenticatedSuperadminRoute: typeof AuthenticatedSuperadminRoute
   AuthenticatedClientesIdRoute: typeof AuthenticatedClientesIdRoute
   AuthenticatedClubeIdRoute: typeof AuthenticatedClubeIdRoute
   AuthenticatedClubePlanosRoute: typeof AuthenticatedClubePlanosRoute
@@ -521,6 +541,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPedidosRoute: AuthenticatedPedidosRoute,
   AuthenticatedServicosRoute: AuthenticatedServicosRoute,
+  AuthenticatedSuperadminRoute: AuthenticatedSuperadminRoute,
   AuthenticatedClientesIdRoute: AuthenticatedClientesIdRoute,
   AuthenticatedClubeIdRoute: AuthenticatedClubeIdRoute,
   AuthenticatedClubePlanosRoute: AuthenticatedClubePlanosRoute,
