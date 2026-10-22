@@ -74,7 +74,9 @@ Deno.serve(async (req) => {
       headers: asaasHeaders,
       body: JSON.stringify({
         customer: customerId,
-        billingType,
+        // Asaas rejects billingType "PIX" on /subscriptions (invalid_billingType) for this account.
+        // "UNDEFINED" is accepted and the resulting payment still exposes a Pix QR code.
+        billingType: billingType === "PIX" ? "UNDEFINED" : billingType,
         value,
         nextDueDate: nextDueDate.toISOString().slice(0, 10),
         cycle: CYCLE_ASAAS[cycle],
