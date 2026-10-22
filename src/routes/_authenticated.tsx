@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate, redirect, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Home, CalendarDays, Users, Wallet, Crown, Scissors, Briefcase, Inbox, Settings, LogOut, MoreHorizontal, Sparkles } from "lucide-react";
+import { Home, CalendarDays, Users, Wallet, Crown, Scissors, Briefcase, Inbox, Settings, LogOut, MoreHorizontal, Sparkles, CreditCard } from "lucide-react";
 import { Logo } from "@/components/recorte/ui";
 import { NovoHorario } from "@/components/recorte/NovoHorario";
 import { logout, useUser, useStore, hydrateStore } from "@/lib/store";
@@ -32,7 +32,7 @@ const NAV = [
 export const novoHorarioEvent = "recorte:novo-horario";
 export const openNovoHorario = () => window.dispatchEvent(new Event(novoHorarioEvent));
 
-const MORE = [...NAV.slice(4), { to: "/configuracoes", label: "Configurações", icon: Settings }] as const;
+const MORE = [...NAV.slice(4), { to: "/assinatura", label: "Assinatura", icon: CreditCard }, { to: "/configuracoes", label: "Configurações", icon: Settings }] as const;
 const TRIAL_DAYS = 14;
 
 function Painel() {
@@ -88,7 +88,10 @@ function Painel() {
               )}
             </Link>
           ))}
-          <Link to="/configuracoes" className="relative mt-4 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground [&_svg]:text-gold" }}>
+          <Link to="/assinatura" className="relative mt-4 flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground [&_svg]:text-gold" }}>
+            <CreditCard className="h-4 w-4" />Assinatura
+          </Link>
+          <Link to="/configuracoes" className="relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground" activeProps={{ className: "!bg-sidebar-accent !text-sidebar-foreground [&_svg]:text-gold" }}>
             <Settings className="h-4 w-4" />Configurações
           </Link>
         </nav>

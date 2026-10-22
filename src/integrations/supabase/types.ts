@@ -131,6 +131,42 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          owner_id: string
+          plan: string
+          cycle: string
+          status: string
+          asaas_customer_id: string | null
+          asaas_subscription_id: string | null
+          current_period_end: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          owner_id: string
+          plan: string
+          cycle: string
+          status?: string
+          asaas_customer_id?: string | null
+          asaas_subscription_id?: string | null
+          current_period_end?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          owner_id?: string
+          plan?: string
+          cycle?: string
+          status?: string
+          asaas_customer_id?: string | null
+          asaas_subscription_id?: string | null
+          current_period_end?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
