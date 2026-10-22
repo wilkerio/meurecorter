@@ -70,8 +70,9 @@ function Painel() {
           <span>
             {trialDaysLeft > 0
               ? <>Modo de demonstração — faltam <b>{trialDaysLeft} dia{trialDaysLeft !== 1 ? "s" : ""}</b> de teste grátis.</>
-              : <>Seu período de demonstração de {TRIAL_DAYS} dias acabou. Fale com a gente pra continuar usando o Recorte.</>}
+              : <>Seu período de demonstração de {TRIAL_DAYS} dias acabou.</>}
           </span>
+          <Link to="/assinatura" className="shrink-0 rounded-full bg-ink px-3 py-1 text-xs font-bold text-ink-foreground hover:brightness-110">Assinar agora</Link>
         </div>
       )}
       <div className="md:flex md:flex-1">
