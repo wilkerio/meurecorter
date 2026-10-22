@@ -14,6 +14,102 @@ export type Database = {
   }
   public: {
     Tables: {
+      booking_requests: {
+        Row: {
+          amount: number
+          barber: string | null
+          client_name: string
+          client_phone: string
+          created_at: string
+          date: string
+          id: string
+          owner_id: string
+          receipt_url: string | null
+          service_id: string | null
+          service_name: string
+          start: string
+          status: string
+        }
+        Insert: {
+          amount?: number
+          barber?: string | null
+          client_name: string
+          client_phone: string
+          created_at?: string
+          date: string
+          id?: string
+          owner_id: string
+          receipt_url?: string | null
+          service_id?: string | null
+          service_name: string
+          start: string
+          status?: string
+        }
+        Update: {
+          amount?: number
+          barber?: string | null
+          client_name?: string
+          client_phone?: string
+          created_at?: string
+          date?: string
+          id?: string
+          owner_id?: string
+          receipt_url?: string | null
+          service_id?: string | null
+          service_name?: string
+          start?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      public_profiles: {
+        Row: {
+          address: string
+          barbers: Json
+          close: string
+          days: Json
+          name: string
+          open: string
+          owner_id: string
+          photos: Json
+          pix_key: string
+          pix_type: string
+          services: Json
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string
+          barbers?: Json
+          close?: string
+          days?: Json
+          name?: string
+          open?: string
+          owner_id: string
+          photos?: Json
+          pix_key?: string
+          pix_type?: string
+          services?: Json
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          barbers?: Json
+          close?: string
+          days?: Json
+          name?: string
+          open?: string
+          owner_id?: string
+          photos?: Json
+          pix_key?: string
+          pix_type?: string
+          services?: Json
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       recorte_workspaces: {
         Row: {
           data: Json
@@ -35,134 +131,38 @@ export type Database = {
         }
         Relationships: []
       }
-      public_profiles: {
-        Row: {
-          owner_id: string
-          slug: string
-          name: string
-          address: string
-          days: Json
-          open: string
-          close: string
-          services: Json
-          barbers: Json
-          photos: Json
-          pix_type: string
-          pix_key: string
-          updated_at: string
-        }
-        Insert: {
-          owner_id: string
-          slug: string
-          name?: string
-          address?: string
-          days?: Json
-          open?: string
-          close?: string
-          services?: Json
-          barbers?: Json
-          photos?: Json
-          pix_type?: string
-          pix_key?: string
-          updated_at?: string
-        }
-        Update: {
-          owner_id?: string
-          slug?: string
-          name?: string
-          address?: string
-          days?: Json
-          open?: string
-          close?: string
-          services?: Json
-          barbers?: Json
-          photos?: Json
-          pix_type?: string
-          pix_key?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      booking_requests: {
-        Row: {
-          id: string
-          owner_id: string
-          client_name: string
-          client_phone: string
-          service_id: string | null
-          service_name: string
-          barber: string | null
-          date: string
-          start: string
-          amount: number
-          status: string
-          receipt_url: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          owner_id: string
-          client_name: string
-          client_phone: string
-          service_id?: string | null
-          service_name: string
-          barber?: string | null
-          date: string
-          start: string
-          amount?: number
-          status?: string
-          receipt_url?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          owner_id?: string
-          client_name?: string
-          client_phone?: string
-          service_id?: string | null
-          service_name?: string
-          barber?: string | null
-          date?: string
-          start?: string
-          amount?: number
-          status?: string
-          receipt_url?: string | null
-          created_at?: string
-        }
-        Relationships: []
-      }
       subscriptions: {
         Row: {
-          owner_id: string
-          plan: string
-          cycle: string
-          status: string
           asaas_customer_id: string | null
           asaas_subscription_id: string | null
-          current_period_end: string | null
           created_at: string
+          current_period_end: string | null
+          cycle: string
+          owner_id: string
+          plan: string
+          status: string
           updated_at: string
         }
         Insert: {
-          owner_id: string
-          plan: string
-          cycle: string
-          status?: string
           asaas_customer_id?: string | null
           asaas_subscription_id?: string | null
-          current_period_end?: string | null
           created_at?: string
+          current_period_end?: string | null
+          cycle: string
+          owner_id: string
+          plan: string
+          status?: string
           updated_at?: string
         }
         Update: {
-          owner_id?: string
-          plan?: string
-          cycle?: string
-          status?: string
           asaas_customer_id?: string | null
           asaas_subscription_id?: string | null
-          current_period_end?: string | null
           created_at?: string
+          current_period_end?: string | null
+          cycle?: string
+          owner_id?: string
+          plan?: string
+          status?: string
           updated_at?: string
         }
         Relationships: []
@@ -172,14 +172,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_admin_stats: { Args: never; Returns: Json }
+      get_asaas_api_key: { Args: never; Returns: string }
       get_member_portal: {
-        Args: { p_slug: string; p_phone: string }
+        Args: { p_phone: string; p_slug: string }
         Returns: Json
       }
-      get_admin_stats: {
-        Args: Record<string, never>
-        Returns: Json
-      }
+      get_secret: { Args: { p_name: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

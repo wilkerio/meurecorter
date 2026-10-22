@@ -93,9 +93,9 @@ const listeners = new Set<() => void>();
 function publish(next: State) { state = next; listeners.forEach((l) => l()); }
 function makeUser(auth: AuthUser): User {
   return {
-    name: auth.user_metadata.name || auth.email?.split("@")[0] || "Barbeiro",
-    email: auth.email || "", whatsapp: auth.user_metadata.whatsapp || "",
-    mode: auth.user_metadata.mode === "team" ? "team" : "solo", onboarded: false,
+    name: auth.user_metadata["name"] || auth.email?.split("@")[0] || "Barbeiro",
+    email: auth.email || "", whatsapp: auth.user_metadata["whatsapp"] || "",
+    mode: auth.user_metadata["mode"] === "team" ? "team" : "solo", onboarded: false,
     shop: { name: "", address: "", days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], open: "09:00", close: "19:00", lunchStart: "12:00", lunchEnd: "13:00" },
     pix: { type: "Celular", key: "" },
   };
