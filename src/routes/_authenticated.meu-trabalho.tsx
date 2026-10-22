@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Store, Copy, Share2, Image as ImageIcon, Plus, X, Phone, Wallet, Loader2 } from "lucide-react";
+import { Store, Copy, Share2, Image as ImageIcon, Plus, X, Phone, Wallet, Loader2, Scissors } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Field, GoldButton, OutlineButton } from "@/components/recorte/ui";
 import { brl, setState, slugify, todayISO, uid, useStore, useUser, type Barber, type ShopPhoto } from "@/lib/store";
@@ -96,25 +96,35 @@ function MeuTrabalho() {
       {tab === "Perfil público" ? (
         <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-[1fr_1fr]">
           <div className="min-w-0 space-y-4">
-            <section className="rounded-2xl border bg-card p-5">
+            <section className="relative overflow-hidden rounded-2xl bg-ink p-5 text-ink-foreground">
+              <div className="gold-line absolute top-4 right-0 h-px w-2/3 -rotate-6 opacity-60" />
               <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted"><Store className="h-5 w-5" /></span>
-                <div><b className="block">{user.shop.name || "Sua barbearia"}</b><span className="text-sm text-muted-foreground">{user.shop.address || "Endereço não informado"}</span></div>
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold"><Store className="h-5 w-5" /></span>
+                <div className="min-w-0 flex-1"><b className="block truncate">{user.shop.name || "Sua barbearia"}</b><span className="text-sm text-ink-muted">{user.shop.address || "Endereço não informado"}</span></div>
               </div>
-              <p className="mt-3 text-sm text-muted-foreground">{user.shop.days.join(", ")} · {user.shop.open}–{user.shop.close}</p>
-              <p className="mt-4 text-xs font-semibold text-muted-foreground">LINK PÚBLICO</p>
+              <p className="mt-3 text-sm text-ink-muted">{user.shop.days.join(", ")} · {user.shop.open}–{user.shop.close}</p>
+              <p className="mt-4 text-xs font-semibold tracking-wide text-ink-muted uppercase">Link público</p>
               <div className="mt-1 flex min-w-0 items-center gap-2">
-                <p className="min-w-0 flex-1 truncate rounded-lg bg-muted px-3 py-2 text-sm">{link}</p>
-                <button onClick={copyLink} className="flex h-9 shrink-0 items-center gap-1 rounded-lg border-2 border-foreground px-3 text-sm font-semibold"><Copy className="h-4 w-4" />Copiar</button>
+                <p className="min-w-0 flex-1 truncate rounded-lg bg-ink-foreground/10 px-3 py-2 text-sm ring-1 ring-ink-foreground/10">{link}</p>
+                <button onClick={copyLink} className="flex h-9 shrink-0 items-center gap-1 rounded-lg border-2 border-ink-foreground/30 px-3 text-sm font-semibold hover:bg-ink-foreground hover:text-ink"><Copy className="h-4 w-4" />Copiar</button>
               </div>
-              <a href={link} target="_blank" rel="noreferrer" className="mt-3 block h-10 w-full rounded-lg border-2 border-foreground py-2.5 text-center text-sm font-semibold">Ver como cliente</a>
+              <div className="mt-3 flex gap-2">
+                <a href={link} target="_blank" rel="noreferrer" className="flex h-10 flex-1 items-center justify-center rounded-lg border-2 border-ink-foreground/30 text-sm font-semibold hover:bg-ink-foreground hover:text-ink">Ver como cliente</a>
+                <button onClick={shareLink} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-bold text-primary-foreground shadow-gold"><Share2 className="h-4 w-4" />Compartilhar</button>
+              </div>
             </section>
 
             <section className="rounded-2xl border bg-card p-5">
               <div className="flex items-center justify-between"><h2 className="font-bold">Serviços e preços</h2><Link to="/servicos" className="text-sm font-semibold underline">Gerenciar →</Link></div>
               {services.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nenhum serviço cadastrado ainda.</p> : (
-                <ul className="mt-2 space-y-1.5 text-sm">
-                  {services.map((s) => <li key={s.id} className="flex justify-between"><span>{s.name} · {s.minutes} min</span><b>{brl(s.price)}</b></li>)}
+                <ul className="mt-2 divide-y">
+                  {services.map((s) => (
+                    <li key={s.id} className="flex items-center gap-3 py-2.5 text-sm first:pt-0 last:pb-0">
+                      {s.image ? <img src={s.image} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted"><Scissors className="h-4 w-4" /></span>}
+                      <span className="flex-1">{s.name} · {s.minutes} min</span>
+                      <b>{brl(s.price)}</b>
+                    </li>
+                  ))}
                 </ul>
               )}
             </section>
@@ -150,7 +160,6 @@ function MeuTrabalho() {
                 <button onClick={() => fileInput.current?.click()} disabled={uploading} className="flex aspect-square items-center justify-center self-start rounded-lg border border-dashed text-muted-foreground hover:border-foreground/40 disabled:opacity-60"><Plus className="h-5 w-5" /></button>
               </div>
             )}
-            <button onClick={shareLink} className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-gold"><Share2 className="h-4 w-4" />Compartilhar meu link</button>
           </section>
         </div>
       ) : (
@@ -188,8 +197,14 @@ function MeuTrabalho() {
 function BarberCard({ name, phone, pixKey, count, isOwner }: { name: string; phone?: string | undefined; pixKey?: string | undefined; count: number; isOwner?: boolean }) {
   return (
     <div className="rounded-2xl border bg-card p-5">
-      <div className="flex items-center gap-3"><Avatar name={name} dark /><div><b className="block">{name}</b><span className="text-xs text-muted-foreground">{isOwner ? "Dono" : "Barbeiro"} · {count} atendimento{count !== 1 ? "s" : ""} no mês</span></div></div>
-      <div className="mt-3 space-y-1 border-t pt-3 text-sm text-muted-foreground">
+      <div className="flex items-center gap-3">
+        <Avatar name={name} dark />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2"><b className="truncate">{name}</b>{isOwner && <span className="shrink-0 rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-bold text-gold">DONO</span>}</div>
+          <span className="text-xs text-muted-foreground">{count} atendimento{count !== 1 ? "s" : ""} no mês</span>
+        </div>
+      </div>
+      <div className="mt-3 space-y-1.5 border-t pt-3 text-sm text-muted-foreground">
         {phone && <p className="flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" />{phone}</p>}
         {pixKey && <p className="flex items-center gap-1.5"><Wallet className="h-3.5 w-3.5" />Chave Pix •••• {pixKey.slice(-4)}</p>}
         {!phone && !pixKey && <p>Sem contato cadastrado.</p>}
