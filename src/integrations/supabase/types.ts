@@ -139,6 +139,8 @@ export type Database = {
           current_period_end: string | null
           cycle: string
           owner_id: string
+          pix_payload: string | null
+          pix_qr: string | null
           plan: string
           status: string
           updated_at: string
@@ -150,6 +152,8 @@ export type Database = {
           current_period_end?: string | null
           cycle: string
           owner_id: string
+          pix_payload?: string | null
+          pix_qr?: string | null
           plan: string
           status?: string
           updated_at?: string
@@ -161,6 +165,8 @@ export type Database = {
           current_period_end?: string | null
           cycle?: string
           owner_id?: string
+          pix_payload?: string | null
+          pix_qr?: string | null
           plan?: string
           status?: string
           updated_at?: string

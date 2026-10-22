@@ -106,6 +106,10 @@ Deno.serve(async (req) => {
       if (pixRes.ok) pix = await pixRes.json();
     }
 
+    if (pix) {
+      await admin.from("subscriptions").update({ pix_payload: pix.payload ?? null, pix_qr: pix.encodedImage ?? null }).eq("owner_id", user.id);
+    }
+
     return json({ subscriptionId: asaasSub.id, invoiceUrl: firstPayment?.invoiceUrl ?? null, pix });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "Erro inesperado." }, 500);

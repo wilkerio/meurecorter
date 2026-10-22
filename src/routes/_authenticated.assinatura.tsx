@@ -20,7 +20,7 @@ const CYCLE_MONTHS: Record<Cycle, number> = { mensal: 1, semestral: 6, anual: 12
 const CYCLE_LABEL: Record<Cycle, string> = { mensal: "mensal", semestral: "a cada 6 meses", anual: "a cada 12 meses" };
 const brl = (n: number) => `R$ ${n.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
 
-type SubRow = { owner_id: string; plan: Plan; cycle: Cycle; status: string; current_period_end: string | null };
+type SubRow = { owner_id: string; plan: Plan; cycle: Cycle; status: string; current_period_end: string | null; pix_payload: string | null; pix_qr: string | null };
 
 function Assinatura() {
   const [plan, setPlan] = useState<Plan>("total");
@@ -29,17 +29,26 @@ function Assinatura() {
   const [cpfCnpj, setCpfCnpj] = useState("");
   const [busy, setBusy] = useState(false);
   const [sub, setSub] = useState<SubRow | null>(null);
-  const [pix, setPix] = useState<{ payload?: string; encodedImage?: string } | null>(null);
+  const [pix, setPix] = useState<{ payload?: string | undefined; encodedImage?: string | undefined } | null>(null);
   const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const loadSub = () => {
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) return;
-      supabase.from("subscriptions").select("*").eq("owner_id", user.id).maybeSingle().then(({ data }) => setSub(data as SubRow | null));
+      supabase.from("subscriptions").select("*").eq("owner_id", user.id).maybeSingle().then(({ data }) => {
+        const row = data as SubRow | null;
+        setSub(row);
+        if (row?.status === "pending" && row.pix_qr) setPix({ payload: row.pix_payload ?? undefined, encodedImage: row.pix_qr ?? undefined });
+        if (row?.status !== "pending" && pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
+      });
     });
   };
-  useEffect(() => { loadSub(); return () => { if (pollRef.current) clearInterval(pollRef.current); }; }, []);
+  useEffect(() => {
+    loadSub();
+    pollRef.current = setInterval(loadSub, 5000);
+    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+  }, []);
 
   const total = Number((PRICE[plan] * CYCLE_MONTHS[cycle]).toFixed(2));
 
