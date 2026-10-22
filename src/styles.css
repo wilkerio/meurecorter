@@ -114,7 +114,7 @@
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 
-#lovable-badge-cta { display: none !important; }
+#lovable-badge { display: none !important; }
 
 @keyframes float {
   0%, 100% { translate: 0 0; }
