@@ -96,15 +96,44 @@ Deno.serve(async (req) => {
       updated_at: new Date().toISOString(),
     });
 
-    const paysRes = await fetch(`${base}/subscriptions/${asaasSub.id}/payments`, { headers: asaasHeaders });
-    const pays = await paysRes.json();
-    const firstPayment = pays.data?.[0];
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+    // Retry até o Asaas terminar de gerar o primeiro payment da assinatura.
+    let firstPayment: { id: string; invoiceUrl?: string } | null = null;
+    for (let attempt = 0; attempt < 5 && !firstPayment; attempt++) {
+      if (attempt > 0) await sleep(1000);
+      try {
+        const paysRes = await fetch(`${base}/subscriptions/${asaasSub.id}/payments`, { headers: asaasHeaders });
+        if (paysRes.ok) {
+          const pays = await paysRes.json();
+          firstPayment = pays.data?.[0] ?? null;
+        }
+      } catch {
+        // tenta de novo
+      }
+    }
+
+    // Retry até encodedImage vir preenchido.
     let pix: { payload?: string; encodedImage?: string } | null = null;
     if (billingType === "PIX" && firstPayment?.id) {
-      const pixRes = await fetch(`${base}/payments/${firstPayment.id}/pixQrCode`, { headers: asaasHeaders });
-      if (pixRes.ok) pix = await pixRes.json();
+      for (let attempt = 0; attempt < 5 && !pix?.encodedImage; attempt++) {
+        if (attempt > 0) await sleep(1000);
+        try {
+          const pixRes = await fetch(`${base}/payments/${firstPayment.id}/pixQrCode`, { headers: asaasHeaders });
+          if (pixRes.ok) {
+            const data = await pixRes.json();
+            if (data?.encodedImage) pix = data;
+          }
+        } catch {
+          // tenta de novo
+        }
+      }
     }
+
+    if (billingType === "PIX" && !pix) {
+      return json({ error: "Cobrança criada, mas o QR Code Pix ainda não ficou pronto. Atualize a página em alguns segundos." }, 202);
+    }
+
 
     if (pix) {
       await admin.from("subscriptions").update({ pix_payload: pix.payload ?? null, pix_qr: pix.encodedImage ?? null }).eq("owner_id", user.id);
