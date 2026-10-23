@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Store, Copy, Share2, Image as ImageIcon, Plus, X, Phone, Wallet, Loader2, Scissors } from "lucide-react";
+import { Store, Copy, Share2, Image as ImageIcon, Plus, X, Phone, Wallet, Loader2, Scissors, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Field, GoldButton, OutlineButton } from "@/components/recorte/ui";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { brl, setState, slugify, todayISO, uid, useStore, useUser, type Barber, type ShopPhoto } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -230,14 +231,14 @@ function NovoBarbeiro({ onClose }: { onClose: () => void }) {
     finally { setBusy(false); }
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={onClose}>
-      <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between">
-          <h2 className="text-2xl font-bold">Novo barbeiro</h2>
-          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
+    <Sheet open onOpenChange={(o) => !o && onClose()}>
+      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold"><UserPlus className="h-5 w-5" /></span>
+          <h2 className="text-xl font-bold">Novo barbeiro</h2>
         </div>
         <form onSubmit={submit} className="mt-5 space-y-4">
-          <Field label="Nome" autoFocus required autoComplete="off" placeholder="Nome do barbeiro" value={name} onChange={(e) => setName(e.target.value)} />
+          <Field label="Nome" autoFocus autoComplete="off" placeholder="Nome do barbeiro" value={name} onChange={(e) => setName(e.target.value)} />
           <Field label="WhatsApp (opcional)" autoComplete="off" placeholder="(00) 00000-0000" value={phone} onChange={(e) => setPhone(e.target.value)} />
           <Field label="Chave Pix (opcional)" autoComplete="off" placeholder="Para repasse de comissão" value={pixKey} onChange={(e) => setPixKey(e.target.value)} />
           <div className="flex gap-2">
@@ -245,7 +246,7 @@ function NovoBarbeiro({ onClose }: { onClose: () => void }) {
             <GoldButton type="submit" disabled={busy} arrow={false} className="flex-1 justify-center">{busy ? "Salvando…" : "Adicionar"}</GoldButton>
           </div>
         </form>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }

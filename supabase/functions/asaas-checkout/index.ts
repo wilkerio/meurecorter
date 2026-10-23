@@ -134,9 +134,10 @@ Deno.serve(async (req) => {
       return json({ error: "Cobrança criada, mas o QR Code Pix ainda não ficou pronto. Atualize a página em alguns segundos." }, 202);
     }
 
-
     if (pix) {
       await admin.from("subscriptions").update({ pix_payload: pix.payload ?? null, pix_qr: pix.encodedImage ?? null }).eq("owner_id", user.id);
+    } else if (billingType === "PIX") {
+      return json({ error: "Cobrança criada, mas o QR Code Pix ainda não ficou pronto. Atualize a página em alguns segundos." }, 202);
     }
 
     return json({ subscriptionId: asaasSub.id, invoiceUrl: firstPayment?.invoiceUrl ?? null, pix });

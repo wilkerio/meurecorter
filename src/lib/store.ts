@@ -70,7 +70,7 @@ export const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 export const uid = () => crypto.randomUUID();
-export const brl = (n: number) => `R$ ${n.toLocaleString("pt-BR")}`;
+export const brl = (n: number) => `R$ ${n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const defaultServices: Service[] = [
   { id: "s1", name: "Corte", minutes: 30, price: 40 },
   { id: "s2", name: "Barba", minutes: 20, price: 25 },

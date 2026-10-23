@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CalendarDays, Wallet, Crown, Check, Plus, ArrowUpRight, Users, MessageCircle } from "lucide-react";
+import { CalendarDays, Wallet, Crown, Check, Plus, ArrowUpRight } from "lucide-react";
 import { openNovoHorario } from "./_authenticated";
 import { Avatar, Sheet, StatusPill } from "@/components/recorte/ui";
 import { ClientDetailContent } from "@/components/recorte/ClientDetail";
@@ -47,14 +47,6 @@ function Inicio() {
         <button onClick={openNovoHorario} className="hidden h-10 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-gold md:flex"><Plus className="h-4 w-4" />Novo horário</button>
       </header>
 
-      {/* Atalhos rápidos: as ações mais usadas, sempre no mesmo lugar e a um toque */}
-      <div className="mt-5 grid grid-cols-4 gap-2.5 md:flex md:gap-3 [&>*]:md:w-28">
-        <QuickAction icon={<Plus />} label="Horário" onClick={openNovoHorario} />
-        <QuickAction icon={<Users />} label="Cliente" to="/clientes" />
-        <QuickAction icon={<Wallet />} label="Receber" to="/financeiro" />
-        <QuickAction icon={<MessageCircle />} label="Cobrar" badge={late.length || undefined} onClick={() => { const c = late[0]; if (c?.phone) window.open(`https://wa.me/55${c.phone.replace(/\D/g, "")}`, "_blank", "noopener,noreferrer"); }} disabled={late.length === 0} />
-      </div>
-
       <div className="mt-6 grid gap-4 md:grid-cols-[1.7fr_1fr]">
         {/* Hero: próximo horário */}
         <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-ink-foreground md:p-8">
@@ -83,17 +75,15 @@ function Inicio() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-1">
-          <Stat icon={<CalendarDays />} label="Hoje" value={`${today.length}`} sub="horários" tone="ink" />
-          <Stat icon={<Wallet />} label="Entrou hoje" value={brl(earned)} tone="success" />
-          <Stat icon={<Crown />} label="Clube" value={`${club.filter((c) => c.status !== "atrasado").length}/${club.length}`} sub="em dia" tone="gold" className="col-span-2 md:col-span-1" />
+        <div className="flex flex-col divide-y rounded-3xl border bg-card">
+          <StatRow icon={<CalendarDays />} label="Hoje" value={`${today.length}`} sub="horários" tone="ink" />
+          <StatRow icon={<Wallet />} label="Entrou hoje" value={brl(earned)} tone="success" />
+          <StatRow icon={<Crown />} label="Clube em dia" value={`${club.filter((c) => c.status !== "atrasado").length}`} sub={`de ${club.length} assinante${club.length === 1 ? "" : "s"}`} tone="gold" />
         </div>
       </div>
 
-      <WeekChart appointments={appointments} services={services} />
-
       <div className="mt-6 grid gap-6 md:grid-cols-[1.5fr_1fr]">
-        <section className="overflow-hidden rounded-2xl border bg-card p-5">
+        <section className={cn("overflow-hidden rounded-2xl border bg-card p-5", (late.length > 0 || limit.length > 0) && "order-2 md:order-1")}>
           <h2 className="mb-4 font-bold">Agenda de hoje</h2>
           {today.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">Nenhum horário marcado pra hoje.</p>
@@ -148,7 +138,7 @@ function Inicio() {
             </>
           )}
         </section>
-        <section className="rounded-2xl border bg-card p-5">
+        <section className={cn("rounded-2xl border bg-card p-5", (late.length > 0 || limit.length > 0) && "order-1 md:order-2 ring-2 ring-destructive/30")}>
           <h2 className="mb-3 font-bold">Precisa de atenção</h2>
           {late.length === 0 && limit.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">Tudo em dia por aqui. 🎉</p>
@@ -160,6 +150,11 @@ function Inicio() {
           )}
         </section>
       </div>
+
+      <div className="mt-6">
+        <WeekChart appointments={appointments} services={services} />
+      </div>
+
       <button onClick={openNovoHorario} className="mt-6 flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-primary font-bold text-primary-foreground shadow-gold md:hidden"><Plus className="h-4 w-4" />Novo horário</button>
       {fichaFor && <Sheet onClose={() => setFichaFor(null)}><ClientDetailContent id={fichaFor} onClose={() => setFichaFor(null)} /></Sheet>}
     </div>
@@ -172,13 +167,15 @@ const TONE = {
   gold: "bg-gold/15 text-gold",
 } as const;
 
-function Stat({ icon, label, value, sub, tone = "ink", className }: { icon: React.ReactNode; label: string; value: string; sub?: string; tone?: keyof typeof TONE; className?: string }) {
+function StatRow({ icon, label, value, sub, tone = "ink" }: { icon: React.ReactNode; label: string; value: string; sub?: string; tone?: keyof typeof TONE }) {
   return (
-    <div className={cn("flex flex-col rounded-2xl border bg-card p-5", className)}>
-      <span className={cn("flex h-10 w-10 items-center justify-center rounded-full [&_svg]:h-4 [&_svg]:w-4", TONE[tone])}>{icon}</span>
-      <p className="mt-3 text-sm text-muted-foreground">{label}</p>
-      <p className="font-display text-2xl font-bold tracking-tight">{value}</p>
-      {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
+    <div className="flex items-center gap-3.5 p-4 first:pt-5 last:pb-5">
+      <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl [&_svg]:h-[18px] [&_svg]:w-[18px]", TONE[tone])}>{icon}</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        {sub && <p className="truncate text-xs text-muted-foreground/70">{sub}</p>}
+      </div>
+      <p className="font-display shrink-0 text-xl font-bold tracking-tight">{value}</p>
     </div>
   );
 }
@@ -216,24 +213,6 @@ function WeekChart({ appointments, services }: { appointments: Appointment[]; se
       </div>
     </section>
   );
-}
-
-function QuickAction({ icon, label, onClick, to, badge, disabled }: { icon: React.ReactNode; label: string; onClick?: () => void; to?: string; badge?: number | undefined; disabled?: boolean }) {
-  const inner = (
-    <>
-      <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-muted transition-colors [&_svg]:h-4.5 [&_svg]:w-4.5 [.group:hover_&]:bg-ink [.group:hover_&]:text-ink-foreground">
-        {icon}
-        {!!badge && <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold text-destructive-foreground">{badge}</span>}
-      </span>
-      <span className="text-xs font-semibold">{label}</span>
-    </>
-  );
-  const cls = cn(
-    "group flex flex-col items-center gap-1.5 rounded-xl border bg-card py-3 shadow-sm transition-all",
-    disabled ? "cursor-not-allowed opacity-40" : "hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-md active:translate-y-0",
-  );
-  if (to) return <Link to={to} className={cls}>{inner}</Link>;
-  return <button onClick={onClick} disabled={disabled} className={cls}>{inner}</button>;
 }
 
 function Alert({ kind, title, sub, action, onClick }: { kind: "atrasado" | "limite"; title: string; sub: string; action: string; onClick?: () => void }) {

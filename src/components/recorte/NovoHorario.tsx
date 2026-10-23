@@ -6,6 +6,7 @@ import { brl, setState, todayISO, uid, useStore, useUser } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const toMin = (t: string) => { const [h = 0, m = 0] = t.split(":").map(Number); return h * 60 + m; };
+const toHM = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
 
 
@@ -24,7 +25,7 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
   const [price, setPrice] = useState<number | null>(null);
   const [barber, setBarber] = useState<string>(user?.name ?? "");
   const [date, setDate] = useState(todayISO());
-  const [time, setTime] = useState("17:30");
+  const [time, setTime] = useState("");
   if (!open) return null;
 
   const client = clients.find((c) => c.id === clientId);
@@ -49,6 +50,8 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
     if (!service) return toast.error("Escolha um serviço.");
     if (step === 1) return setStep(2);
     if (!date || !time) return toast.error("Informe data e horário.");
+    if (date < todayISO()) return toast.error("Não é possível marcar em uma data que já passou.");
+    if (date === todayISO() && toMin(time) <= new Date().getHours() * 60 + new Date().getMinutes()) return toast.error("Esse horário já passou. Escolha um horário futuro.");
     const usedBarber = barber || user?.name || "";
     const start = toMin(time);
     const end = start + service.minutes;
@@ -68,6 +71,36 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
     finally { setBusy(false); }
   };
   const d = new Date(date + "T12:00");
+  const usedBarberName = barber || user?.name || "";
+  const isPastDate = date < todayISO();
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const isToday = date === todayISO();
+  const timeIsPast = isToday && !!time && toMin(time) <= nowMin;
+
+  const suggestedSlots = (() => {
+    if (!service) return [];
+    const openMin = toMin(user?.shop.open || "09:00");
+    const closeMin = toMin(user?.shop.close || "20:00");
+    const lunchStart = user?.shop.lunchStart ? toMin(user.shop.lunchStart) : null;
+    const lunchEnd = user?.shop.lunchEnd ? toMin(user.shop.lunchEnd) : null;
+    const dayAppts = appointments.filter((a) => a.barber === usedBarberName && a.date === date);
+    const slots: string[] = [];
+    for (let start = openMin; start + service.minutes <= closeMin; start += 15) {
+      if (isToday && start <= nowMin) continue;
+      const end = start + service.minutes;
+      if (lunchStart !== null && lunchEnd !== null && start < lunchEnd && lunchStart < end) continue;
+      const clash = dayAppts.some((a) => {
+        const s = services.find((x) => x.id === a.serviceId);
+        const aStart = toMin(a.start);
+        const aEnd = aStart + (s?.minutes ?? 30);
+        return start < aEnd && aStart < end;
+      });
+      if (!clash) slots.push(toHM(start));
+      if (slots.length >= 8) break;
+    }
+    return slots;
+  })();
 
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={close}>
@@ -91,7 +124,10 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
                 {filtered.map((c) => (
                   <button key={c.id} onClick={() => setClientId(c.id)} className={cn("flex w-full items-center gap-3 rounded-lg border-2 p-2 text-left", clientId === c.id ? "border-foreground" : "border-transparent bg-muted")}>
                     <Avatar name={c.name} />
-                    <span className="flex-1 text-sm"><b className="block">{c.name}</b><span className="text-xs text-muted-foreground">{c.club ? `Clube · ${c.cutsUsed} de ${c.cutsTotal} cortes usados` : "Sem plano"}</span></span>
+                    <span className="min-w-0 flex-1 text-sm">
+                      <b className="block truncate">{c.name}</b>
+                      <span className="block truncate text-xs text-muted-foreground">{c.phone || "Sem telefone"}{c.club ? ` · Clube ${c.cutsUsed}/${c.cutsTotal}` : ""}</span>
+                    </span>
                     {c.status && <StatusPill kind={c.status} />}
                   </button>
                 ))}
@@ -122,9 +158,25 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
             </div>
           </div>
         ) : (
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <Field label="Data" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            <Field label="Horário" icon={<Clock />} type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+          <div className="mt-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field label="Data" type="date" min={todayISO()} value={date} onChange={(e) => { setDate(e.target.value); setTime(""); }} />
+              <Field label="Horário" icon={<Clock />} type="time" min={isToday ? toHM(nowMin + 1) : undefined} value={time} onChange={(e) => setTime(e.target.value)} />
+            </div>
+            {isPastDate && <p className="mt-2 text-sm text-destructive">Escolha uma data a partir de hoje.</p>}
+            {timeIsPast && <p className="mt-2 text-sm text-destructive">Esse horário já passou. Escolha um horário futuro.</p>}
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-semibold text-muted-foreground">Horários livres para {usedBarberName || "o barbeiro"}</p>
+              {suggestedSlots.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Nenhum horário livre encontrado — tente outro dia.</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {suggestedSlots.map((t) => (
+                    <button key={t} onClick={() => setTime(t)} className={cn("rounded-full border-2 px-3 py-1.5 text-sm font-semibold", time === t ? "border-foreground bg-ink text-ink-foreground" : "border-transparent bg-muted hover:border-foreground/30")}>{t}</button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -134,7 +186,7 @@ export function NovoHorario({ open, onClose }: { open: boolean; onClose: () => v
             <b>{service && brl(finalPrice)}</b>
           </div>
           <button onClick={step === 2 ? () => setStep(1) : close} className="h-10 rounded-lg border-2 border-foreground px-4 text-sm font-semibold">{step === 2 ? "Voltar" : "Cancelar"}</button>
-          <button disabled={busy} onClick={next} className="h-10 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground shadow-gold">{step === 1 ? "Continuar →" : "Marcar horário"}</button>
+          <button disabled={busy || (step === 2 && (isPastDate || timeIsPast || !time))} onClick={next} className="h-10 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground shadow-gold disabled:cursor-not-allowed disabled:opacity-50">{step === 1 ? "Continuar →" : "Marcar horário"}</button>
         </div>
       </div>
     </div>

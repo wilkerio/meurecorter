@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Mail, Lock, User, Phone, Users, Check } from "lucide-react";
 import { toast } from "sonner";
 import { AuthShell } from "@/components/recorte/AuthShell";
-import { Field, GoldButton } from "@/components/recorte/ui";
+import { Field, GoldButton, PasswordStrengthMeter } from "@/components/recorte/ui";
+import { ShieldCheck } from "lucide-react";
 import { signup } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -70,8 +71,25 @@ function Signup() {
         </div>
         <Field label="E-mail" icon={<Mail />} type="email" required autoComplete="off" placeholder="seu@email.com" value={f.email} onChange={set("email")} />
         <div className="grid gap-3 md:grid-cols-2">
-          <Field label="Senha" icon={<Lock />} password required autoComplete="new-password" placeholder="Mín. 8 dígitos" value={f.password} onChange={set("password")} />
-          <Field label="Confirmar senha" icon={<Lock />} password required autoComplete="new-password" placeholder="Repita a senha" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+          <div>
+            <Field label="Senha" icon={<Lock />} password required autoComplete="new-password" placeholder="Mín. 8 dígitos" value={f.password} onChange={set("password")} />
+            <PasswordStrengthMeter password={f.password} />
+          </div>
+          <div>
+            <Field
+              label="Confirmar senha"
+              icon={<Lock />}
+              password
+              required
+              autoComplete="new-password"
+              placeholder="Repita a senha"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+            {confirmPassword && confirmPassword !== f.password
+              ? <p className="mt-1.5 text-xs text-destructive">As senhas não coincidem</p>
+              : confirmPassword && <p className="mt-1.5 text-xs text-success">Senhas conferem</p>}
+          </div>
         </div>
         <div>
           <p className="mb-2 text-sm font-medium text-foreground">Como você trabalha?</p>
@@ -85,6 +103,7 @@ function Signup() {
           <span>Li e aceito os <a className="font-medium text-foreground underline underline-offset-2">Termos de uso</a> e a <a className="font-medium text-foreground underline underline-offset-2">Política de Privacidade</a>.</span>
         </label>
         <GoldButton type="submit" disabled={busy} className="w-full">{busy ? "Criando conta…" : "Criar conta"}</GoldButton>
+        <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5" />Seus dados ficam só na sua conta — nenhum outro barbeiro tem acesso.</p>
       </form>}
       <p className="mt-6 border-t border-border/60 pt-5 text-center text-muted-foreground">Já tem conta? <Link to="/entrar" className="font-bold text-foreground underline underline-offset-2">Entrar</Link></p>
     </AuthShell>

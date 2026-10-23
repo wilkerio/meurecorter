@@ -43,6 +43,33 @@ export function Field({ label, icon, password, className, ...props }: InputHTMLA
   );
 }
 
+export function passwordStrength(pw: string) {
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (pw.length >= 12) score++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score++;
+  return score;
+}
+
+export function PasswordStrengthMeter({ password }: { password: string }) {
+  if (!password) return null;
+  const score = passwordStrength(password);
+  const labels = ["Fraca", "Razoável", "Boa", "Forte"];
+  const colors = ["bg-destructive", "bg-warning", "bg-gold", "bg-success"];
+  const idx = Math.max(0, Math.min(score, 4) - 1);
+  return (
+    <div className="mt-1.5">
+      <div className="flex gap-1">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className={cn("h-1 flex-1 rounded-full transition-colors", i <= idx ? colors[idx] : "bg-muted")} />
+        ))}
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">Senha {labels[idx]}</p>
+    </div>
+  );
+}
+
 export function GoldButton({ children, className, arrow = true, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { arrow?: boolean }) {
   return (
     <button

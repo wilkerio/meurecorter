@@ -3,8 +3,9 @@ import { MessageCircle, Plus, X, AlertTriangle } from "lucide-react";
 import { openNovoHorario } from "@/routes/_authenticated";
 import { Avatar, StatusPill } from "./ui";
 import { brl, useStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
-export function ClientDetailContent({ id, onClose }: { id: string; onClose?: () => void }) {
+export function ClientDetailContent({ id, onClose, dense }: { id: string; onClose?: () => void; dense?: boolean }) {
   const { clients, appointments, services, payments } = useStore((s) => s);
   const c = clients.find((x) => x.id === id);
   if (!c) return <div className="p-6">Cliente não encontrado.</div>;
@@ -21,13 +22,13 @@ export function ClientDetailContent({ id, onClose }: { id: string; onClose?: () 
   const bars = [2, 3, 1, 4, 3, Math.max(1, hist.length)];
 
   return (
-    <div className="p-5 md:p-6">
-      {onClose && <button onClick={onClose} className="absolute top-4 right-4 rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>}
-      <header className="flex flex-wrap items-center gap-3 pr-8">
+    <div className={cn("p-5", !dense && "md:p-6")}>
+      {onClose && !dense && <button onClick={onClose} className="absolute top-4 right-4 rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>}
+      <header className={cn("flex flex-wrap items-center gap-3", !dense && "pr-8")}>
         <Avatar name={c.name} dark />
         <div className="flex-1"><h1 className="flex items-center gap-2 text-2xl font-bold">{c.name}{c.status && <StatusPill kind={c.status} />}</h1><p className="text-sm text-muted-foreground">{c.club ? "Cliente do Clube" : "Sem plano"} · {c.phone}</p></div>
         <a href={wa} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-1 rounded-lg border-2 border-foreground px-3 text-sm font-semibold"><MessageCircle className="h-4 w-4" />Chamar no WhatsApp</a>
-        <button onClick={openNovoHorario} className="flex h-9 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground"><Plus className="h-4 w-4" />Agendar</button>
+        <button onClick={() => { onClose?.(); openNovoHorario(); }} className="flex h-9 items-center gap-1 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground"><Plus className="h-4 w-4" />Agendar</button>
       </header>
 
       {debt > 0 && (
@@ -37,7 +38,7 @@ export function ClientDetailContent({ id, onClose }: { id: string; onClose?: () 
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 md:grid-cols-4">
+      <div className={cn("mt-6 grid gap-4", dense ? "grid-cols-2" : "md:grid-cols-4")}>
         <div className="rounded-2xl bg-ink p-5 text-ink-foreground">
           <p className="text-sm text-ink-muted">{c.club ? "Plano 4 cortes" : "Plano"}</p>
           <p className="text-xl font-bold">{c.club ? `${c.cutsUsed} de ${c.cutsTotal} cortes usados` : "Sem plano"}</p>
@@ -52,7 +53,7 @@ export function ClientDetailContent({ id, onClose }: { id: string; onClose?: () 
         <div className="rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">Preferências</p><p className="text-sm font-semibold">{c.notes ?? "Nenhuma anotação"}</p></div>
       </div>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-[1.5fr_1fr]">
+      <div className={cn("mt-6 grid gap-6", !dense && "md:grid-cols-[1.5fr_1fr]")}>
         <section className="rounded-2xl border bg-card p-5">
           <h2 className="mb-3 font-bold">Histórico de atendimentos</h2>
           <table className="w-full text-sm">

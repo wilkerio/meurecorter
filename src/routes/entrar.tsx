@@ -49,6 +49,7 @@ function Login() {
         <Field label="Senha" icon={<Lock />} password required placeholder="••••••" value={pw} onChange={(e) => setPw(e.target.value)} />
         <div className="text-right"><Link to="/esqueci-senha" className="text-sm underline underline-offset-2">Esqueci minha senha</Link></div>
         <GoldButton type="submit" disabled={busy} className="w-full">{busy ? "Entrando…" : "Entrar"}</GoldButton>
+        <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><Lock className="h-3.5 w-3.5" />Conexão segura — seus dados nunca são compartilhados.</p>
       </form>
       <p className="mt-5 text-center text-muted-foreground">Ainda não tem conta? <Link to="/cadastro" className="font-bold text-foreground underline">Criar conta grátis</Link></p>
     </AuthShell>

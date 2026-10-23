@@ -4,7 +4,7 @@ import { Check, X, Inbox, Search, Image as ImageIcon, Clock, CalendarClock } fro
 import { toast } from "sonner";
 import { Avatar } from "@/components/recorte/ui";
 import { supabase } from "@/integrations/supabase/client";
-import { brl, setState, uid, useStore, type ApptStatus } from "@/lib/store";
+import { brl, setState, uid, useStore, useUser, type ApptStatus } from "@/lib/store";
 
 const toMin = (t: string) => { const [h = 0, m = 0] = t.split(":").map(Number); return h * 60 + m; };
 import type { Tables } from "@/integrations/supabase/types";
@@ -18,6 +18,7 @@ type BookingRequest = Tables<"booking_requests">;
 
 function Pedidos() {
   const { clients, appointments, services } = useStore((s) => s);
+  const user = useUser();
   const [requests, setRequests] = useState<BookingRequest[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -53,7 +54,7 @@ function Pedidos() {
         return {
           ...s,
           clients: nextClients,
-          appointments: [...s.appointments, { id: uid(), clientId: clientId!, serviceId: r.service_id ?? "", barber: r.barber ?? "", date: r.date, start: r.start, status, price: r.amount }],
+          appointments: [...s.appointments, { id: uid(), clientId: clientId!, serviceId: r.service_id ?? "", barber: r.barber || user?.name || "Sem barbeiro", date: r.date, start: r.start, status, price: r.amount }],
         };
       });
       const { error } = await supabase.from("booking_requests").delete().eq("id", r.id);

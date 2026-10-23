@@ -35,8 +35,7 @@ export function ClubMemberDetailContent({ id, onClose }: { id: string; onClose?:
 
   return (
     <div className="p-5 md:p-6">
-      {onClose && <button onClick={onClose} className="absolute top-4 right-4 rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>}
-      <header className="flex flex-wrap items-center gap-3 pr-8">
+      <header className="flex flex-wrap items-center gap-3">
         <Avatar name={c.name} dark />
         <div className="flex-1"><h1 className="flex items-center gap-2 text-2xl font-bold">{c.name}{c.status && <StatusPill kind={c.status} />}</h1><p className="text-sm text-muted-foreground">Cliente do Clube · {c.phone}</p></div>
         <button onClick={() => setEditOpen(true)} className="flex h-9 items-center gap-1 rounded-lg border-2 border-foreground px-3 text-sm font-semibold"><Pencil className="h-4 w-4" />Editar</button>
@@ -44,8 +43,8 @@ export function ClubMemberDetailContent({ id, onClose }: { id: string; onClose?:
         {c.status === "atrasado" ? <GoldButton onClick={markPaid} arrow={false}>Marcar pago</GoldButton> : <GoldButton onClick={() => setUseOpen(true)} arrow={false}>Usar hoje</GoldButton>}
       </header>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-4">
-        <div className="rounded-2xl bg-ink p-5 text-ink-foreground md:col-span-1">
+      <div className="mt-6 grid grid-cols-2 gap-4">
+        <div className="rounded-2xl bg-ink p-5 text-ink-foreground">
           <p className="text-sm text-ink-muted">{plan?.name ?? "Sem plano"} {plan && `· ${brl(plan.price)}/mês`}</p>
           <p className="text-xl font-bold">{total !== null ? `${used} de ${total} atendimentos usados` : "Atendimentos ilimitados"}</p>
           {total !== null && <div className="mt-3 h-1.5 rounded-full bg-sidebar-accent"><div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} /></div>}

@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, X, AlertCircle, Target, Search, Wallet, TrendingDown, TrendingUp, Banknote, CreditCard, Landmark, HandCoins, ArrowUpRight, QrCode as QrCodeIcon } from "lucide-react";
+import { Plus, AlertCircle, Target, Search, Wallet, TrendingDown, TrendingUp, Banknote, CreditCard, Landmark, HandCoins, ArrowUpRight, QrCode as QrCodeIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Field, GoldButton } from "@/components/recorte/ui";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { brl, setState, todayISO, uid, useStore, type Client, type PaymentMethod } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -117,22 +118,19 @@ function Financeiro() {
         </div>
       </header>
 
-      <div className="mt-5 grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border bg-card p-5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-success/15 text-success"><TrendingUp className="h-4 w-4" /></span>
-          <p className="mt-3 text-sm text-muted-foreground">Entradas</p>
-          <p className="font-display text-2xl font-bold tracking-tight">{brl(income)}</p>
+      <div className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_1.2fr]">
+        <div className="flex items-center gap-3 rounded-2xl border bg-card p-5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success/15 text-success"><TrendingUp className="h-[18px] w-[18px]" /></span>
+          <div className="min-w-0"><p className="text-sm text-muted-foreground">Entradas</p><p className="font-display text-xl font-bold tracking-tight">{brl(income)}</p></div>
         </div>
-        <div className="rounded-2xl border bg-card p-5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10 text-destructive"><TrendingDown className="h-4 w-4" /></span>
-          <p className="mt-3 text-sm text-muted-foreground">Despesas</p>
-          <p className="font-display text-2xl font-bold tracking-tight">{brl(spent)}</p>
+        <div className="flex items-center gap-3 rounded-2xl border bg-card p-5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive"><TrendingDown className="h-[18px] w-[18px]" /></span>
+          <div className="min-w-0"><p className="text-sm text-muted-foreground">Despesas</p><p className="font-display text-xl font-bold tracking-tight">{brl(spent)}</p></div>
         </div>
-        <div className="relative overflow-hidden rounded-2xl bg-ink p-5 text-ink-foreground">
+        <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl bg-ink p-5 text-ink-foreground">
           <div className="gold-line absolute top-4 right-0 h-px w-2/3 -rotate-6 opacity-60" />
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 text-gold"><Wallet className="h-4 w-4" /></span>
-          <p className="mt-3 text-sm text-ink-muted">Lucro estimado</p>
-          <p className="font-display text-2xl font-bold tracking-tight text-gold">{brl(profit)}</p>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold"><Wallet className="h-[18px] w-[18px]" /></span>
+          <div className="min-w-0"><p className="text-sm text-ink-muted">Lucro estimado</p><p className="font-display text-xl font-bold tracking-tight text-gold">{brl(profit)}</p></div>
         </div>
       </div>
 
@@ -169,12 +167,20 @@ function Financeiro() {
                 <div key={i} className="group flex flex-1 flex-col items-center justify-end gap-1 self-stretch">
                   <div className="flex h-full w-full items-end justify-center gap-[3px]">
                     {b.income > 0 && (
-                      <div className="relative flex w-3 flex-col justify-end rounded-t-[3px] bg-ink transition-all" style={{ height: `${Math.max((b.income / maxBucket) * 100, 3)}%` }}>
-                        <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-ink-foreground opacity-0 transition-opacity group-hover:opacity-100">{brl(b.income)}</span>
+                      <div className="group/bar relative flex w-3 flex-col justify-end rounded-t-[3px] bg-ink transition-[filter] hover:brightness-110" style={{ height: `${Math.max((b.income / maxBucket) * 100, 3)}%` }}>
+                        <span className="pointer-events-none absolute -top-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-ink-foreground opacity-0 shadow-md transition-opacity group-hover/bar:opacity-100">{brl(b.income)}</span>
                       </div>
                     )}
-                    {b.expense > 0 && <div className="w-3 rounded-t-[3px] bg-muted-foreground/30" style={{ height: `${Math.max((b.expense / maxBucket) * 100, 3)}%` }} />}
-                    {b.receivable > 0 && <div className="w-3 rounded-t-[3px] bg-gold" style={{ height: `${Math.max((b.receivable / maxBucket) * 100, 3)}%` }} />}
+                    {b.expense > 0 && (
+                      <div className="group/bar relative flex w-3 flex-col justify-end rounded-t-[3px] bg-muted-foreground/30 transition-[filter] hover:brightness-90" style={{ height: `${Math.max((b.expense / maxBucket) * 100, 3)}%` }}>
+                        <span className="pointer-events-none absolute -top-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-ink-foreground opacity-0 shadow-md transition-opacity group-hover/bar:opacity-100">{brl(b.expense)}</span>
+                      </div>
+                    )}
+                    {b.receivable > 0 && (
+                      <div className="group/bar relative flex w-3 flex-col justify-end rounded-t-[3px] bg-gold transition-[filter] hover:brightness-110" style={{ height: `${Math.max((b.receivable / maxBucket) * 100, 3)}%` }}>
+                        <span className="pointer-events-none absolute -top-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-ink-foreground opacity-0 shadow-md transition-opacity group-hover/bar:opacity-100">{brl(b.receivable)}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -191,8 +197,13 @@ function Financeiro() {
         <section className="rounded-2xl border bg-card p-5">
           <h2 className="mb-4 font-bold">De onde vem</h2>
           {income > 0 ? (
-            <div className="flex items-center gap-4">
-              <div className="h-24 w-24 shrink-0 rounded-full" style={{ background: `conic-gradient(var(--gold) 0% ${clubPct}%, var(--ink) ${clubPct}% 100%)` }} />
+            <div className="flex items-center gap-5">
+              <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0 -rotate-90">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--border)" strokeWidth="14" />
+                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--ink)" strokeWidth="14" strokeDasharray={`${((100 - clubPct) / 100) * 251.2} 251.2`} strokeLinecap="round" />
+                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--gold)" strokeWidth="14" strokeDasharray={`${(clubPct / 100) * 251.2} 251.2`} strokeDashoffset={`-${((100 - clubPct) / 100) * 251.2}`} strokeLinecap="round" />
+                <text x="50" y="50" textAnchor="middle" dominantBaseline="central" className="rotate-90 fill-foreground font-display text-[15px] font-bold" style={{ transformOrigin: "50px 50px" }}>{brl(income).replace("R$ ", "")}</text>
+              </svg>
               <div className="space-y-2 text-sm">
                 <p className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-gold" />Clube · {brl(clubIncome)} · {clubPct}%</p>
                 <p className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-ink" />Avulso · {brl(avulsoIncome)} · {100 - clubPct}%</p>
@@ -262,29 +273,27 @@ function Financeiro() {
       {paymentOpen && <RegistrarRecebimento clients={clients} onClose={() => setPaymentOpen(false)} />}
       {goalOpen && <DefinirMeta current={goal?.amount} onClose={() => setGoalOpen(false)} />}
 
-      {pixOpen && (
-        <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={() => setPixOpen(false)}>
-          <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between">
-              <div><h2 className="text-2xl font-bold">Confirmar Pix</h2><p className="text-sm text-muted-foreground">{pendingPix.length} pra confirmar</p></div>
-              <button onClick={() => setPixOpen(false)} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">O Recorte não acessa seu dinheiro. Confirme aqui quando o Pix cair na sua conta.</p>
-            <ul className="mt-4 space-y-2">
-              {pendingPix.map((a) => {
-                const s = sv(a.serviceId); const c = cl(a.clientId);
-                return (
-                  <li key={a.id} className="flex items-center justify-between rounded-lg border p-3 text-sm">
-                    <div><b>{c?.name ?? "Cliente"} · {s?.name ?? "Serviço"}</b><br /><span className="text-xs text-muted-foreground">{a.date.split("-").reverse().slice(0, 2).join("/")} · {brl(a.price ?? s?.price ?? 0)}</span></div>
-                    <button onClick={() => void confirmPix(a.id)} className="rounded-lg border-2 border-foreground px-2 py-1 text-xs font-semibold">Recebi</button>
-                  </li>
-                );
-              })}
-            </ul>
-            <GoldButton onClick={confirmAllPix} arrow={false} className="mt-5 w-full">Confirmar {pendingPix.length} recebimento{pendingPix.length > 1 ? "s" : ""}</GoldButton>
+      <Sheet open={pixOpen} onOpenChange={(o) => !o && setPixOpen(false)}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning"><QrCodeIcon className="h-5 w-5" /></span>
+            <div><h2 className="text-xl font-bold">Confirmar Pix</h2><p className="text-sm text-muted-foreground">{pendingPix.length} pra confirmar</p></div>
           </div>
-        </div>
-      )}
+          <p className="mt-3 text-xs text-muted-foreground">O Recorte não acessa seu dinheiro. Confirme aqui quando o Pix cair na sua conta.</p>
+          <ul className="mt-4 space-y-2">
+            {pendingPix.map((a) => {
+              const s = sv(a.serviceId); const c = cl(a.clientId);
+              return (
+                <li key={a.id} className="flex items-center justify-between rounded-lg border p-3 text-sm">
+                  <div><b>{c?.name ?? "Cliente"} · {s?.name ?? "Serviço"}</b><br /><span className="text-xs text-muted-foreground">{a.date.split("-").reverse().slice(0, 2).join("/")} · {brl(a.price ?? s?.price ?? 0)}</span></div>
+                  <button onClick={() => void confirmPix(a.id)} className="rounded-lg border-2 border-foreground px-2 py-1 text-xs font-semibold">Recebi</button>
+                </li>
+              );
+            })}
+          </ul>
+          <GoldButton onClick={confirmAllPix} arrow={false} className="mt-5 w-full">Confirmar {pendingPix.length} recebimento{pendingPix.length > 1 ? "s" : ""}</GoldButton>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
@@ -308,14 +317,14 @@ function NovaDespesa({ onClose }: { onClose: () => void }) {
     finally { setBusy(false); }
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={onClose}>
-      <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between">
-          <h2 className="text-2xl font-bold">Lançar despesa</h2>
-          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
+    <Sheet open onOpenChange={(o) => !o && onClose()}>
+      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive"><TrendingDown className="h-5 w-5" /></span>
+          <h2 className="text-xl font-bold">Lançar despesa</h2>
         </div>
         <form onSubmit={submit} className="mt-5 space-y-4">
-          <Field label="Valor" type="number" min={0} step="0.01" autoFocus required placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <Field label="Valor" type="number" min={0} step="0.01" autoFocus placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} />
           <Field label="Descrição" autoComplete="off" placeholder="Ex.: Produtos de barba" value={description} onChange={(e) => setDescription(e.target.value)} />
           <div>
             <p className="mb-2 text-sm font-medium">Categoria</p>
@@ -330,8 +339,8 @@ function NovaDespesa({ onClose }: { onClose: () => void }) {
           </button>
           <GoldButton type="submit" disabled={busy} arrow={false} className="w-full">{busy ? "Salvando…" : "Salvar despesa"}</GoldButton>
         </form>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -359,33 +368,39 @@ function RegistrarRecebimento({ clients, onClose }: { clients: Client[]; onClose
     finally { setBusy(false); }
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={onClose}>
-      <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between">
-          <h2 className="text-2xl font-bold">Registrar recebimento</h2>
-          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
+    <Sheet open onOpenChange={(o) => !o && onClose()}>
+      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"><TrendingUp className="h-5 w-5" /></span>
+          <h2 className="text-xl font-bold">Registrar recebimento</h2>
         </div>
         <form onSubmit={submit} className="mt-5 space-y-4">
-          {client ? (
-            <button type="button" onClick={() => setClientId(null)} className="flex w-full items-center gap-3 rounded-lg border-2 border-foreground p-2 text-left text-sm">
-              <Avatar name={client.name} dark /><span className="flex-1 font-semibold">{client.name}</span><span className="text-xs text-muted-foreground underline">Trocar</span>
-            </button>
-          ) : (
-            <div>
+          <div>
+            <p className="mb-2 text-sm font-medium">Cliente</p>
+            {client ? (
+              <button type="button" onClick={() => setClientId(null)} className="flex w-full items-center gap-3 rounded-lg border-2 border-foreground p-2 text-left text-sm">
+                <Avatar name={client.name} dark /><span className="flex-1 font-semibold">{client.name}</span><span className="text-xs text-muted-foreground underline">Trocar</span>
+              </button>
+            ) : (
+              <div>
               <label className="flex h-11 items-center gap-2 rounded-lg border px-3"><Search className="h-4 w-4" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar cliente ou telefone" className="w-full bg-transparent text-base outline-none md:text-sm" /></label>
               <div className="mt-2 max-h-40 space-y-1 overflow-auto">
                 {filtered.map((c) => (
-                  <button key={c.id} type="button" onClick={() => setClientId(c.id)} className="flex w-full items-center gap-2 rounded-lg bg-muted p-2 text-left text-sm"><Avatar name={c.name} dark />{c.name}</button>
+                  <button key={c.id} type="button" onClick={() => setClientId(c.id)} className="flex w-full items-center gap-2.5 rounded-lg bg-muted p-2 text-left text-sm transition-colors hover:bg-accent">
+                    <Avatar name={c.name} dark />
+                    <span className="min-w-0"><b className="block truncate">{c.name}</b><span className="block truncate text-xs text-muted-foreground">{c.phone || "Sem telefone"}</span></span>
+                  </button>
                 ))}
                 {filtered.length === 0 && <p className="p-2 text-sm text-muted-foreground">Nenhum cliente encontrado.</p>}
               </div>
-            </div>
-          )}
-          <Field label="Valor" type="number" min={0} step="0.01" required placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              </div>
+            )}
+          </div>
+          <Field label="Valor" type="number" min={0} step="0.01" placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} />
           <div>
             <p className="mb-2 text-sm font-medium">Forma de pagamento</p>
-            <div className="flex flex-wrap gap-2">
-              {METHODS.map((m) => <button key={m.v} type="button" onClick={() => setMethod(m.v)} className={cn("rounded-full px-3 py-1.5 text-sm", method === m.v ? "bg-ink text-ink-foreground" : "bg-muted")}>{m.label}</button>)}
+            <div className="grid grid-cols-3 gap-2">
+              {METHODS.map((m) => <button key={m.v} type="button" onClick={() => setMethod(m.v)} className={cn("rounded-full px-3 py-1.5 text-center text-sm font-semibold transition-colors", method === m.v ? "bg-ink text-ink-foreground" : "bg-muted hover:bg-accent")}>{m.label}</button>)}
             </div>
             {method === "fiado" && <p className="mt-1.5 text-xs text-muted-foreground">Fiado entra em "A receber" até você marcar como recebido.</p>}
           </div>
@@ -393,8 +408,8 @@ function RegistrarRecebimento({ clients, onClose }: { clients: Client[]; onClose
           <Field label="Nota (opcional)" autoComplete="off" placeholder="Ex.: Corte + barba" value={note} onChange={(e) => setNote(e.target.value)} />
           <GoldButton type="submit" disabled={busy} arrow={false} className="w-full">{busy ? "Salvando…" : "Salvar"}</GoldButton>
         </form>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -414,18 +429,18 @@ function DefinirMeta({ current, onClose }: { current?: number | undefined; onClo
     finally { setBusy(false); }
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/60 md:items-center md:p-6" onClick={onClose}>
-      <div className="flex w-full flex-col overflow-auto bg-card p-6 md:max-w-sm md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between">
-          <h2 className="text-2xl font-bold">Meta do mês</h2>
-          <button onClick={onClose} className="rounded-full border p-2" aria-label="Fechar"><X className="h-4 w-4" /></button>
+    <Sheet open onOpenChange={(o) => !o && onClose()}>
+      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold"><Target className="h-5 w-5" /></span>
+          <h2 className="text-xl font-bold">Meta do mês</h2>
         </div>
-        <p className="mt-1 text-sm text-muted-foreground">Quanto você quer faturar este mês? A gente mostra quantos cortes faltam pra chegar lá.</p>
+        <p className="mt-3 text-sm text-muted-foreground">Quanto você quer faturar este mês? A gente mostra quantos cortes faltam pra chegar lá.</p>
         <form onSubmit={submit} className="mt-5 space-y-4">
-          <Field label="Meta do mês (R$)" type="number" min={0} step="1" autoFocus required placeholder="Ex.: 10000" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <Field label="Meta do mês (R$)" type="number" min={0} step="1" autoFocus placeholder="Ex.: 10000" value={amount} onChange={(e) => setAmount(e.target.value)} />
           <GoldButton type="submit" disabled={busy} arrow={false} className="w-full">{busy ? "Salvando…" : "Salvar meta"}</GoldButton>
         </form>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }
