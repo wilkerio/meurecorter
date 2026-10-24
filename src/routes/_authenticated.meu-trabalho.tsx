@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Store, Copy, Share2, Image as ImageIcon, Plus, X, Phone, Wallet, Loader2, Scissors, UserPlus } from "lucide-react";
@@ -12,7 +13,8 @@ const MAX_PHOTO_MB = 5;
 
 export const Route = createFileRoute("/_authenticated/meu-trabalho")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Meu trabalho — Recorte" }, { name: "description", content: "Perfil público, serviços e barbeiros da sua barbearia." }, { property: "og:title", content: "Meu trabalho — Recorte" }, { property: "og:description", content: "Perfil público, serviços e barbeiros." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({
+    links: pageIdentity("/meu-trabalho").links, meta: [...pageIdentity("/meu-trabalho").meta,{ title: "Meu trabalho — Recorte" }, { name: "description", content: "Perfil público, serviços e barbeiros da sua barbearia." }, { property: "og:title", content: "Meu trabalho — Recorte" }, { property: "og:description", content: "Perfil público, serviços e barbeiros." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: MeuTrabalho,
 });
 

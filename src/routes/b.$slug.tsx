@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { MapPin, Clock, Scissors, Check, X, ChevronLeft, Paperclip, Loader2 } from "lucide-react";
@@ -10,7 +11,8 @@ import type { Tables } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/b/$slug")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Agendar — Recorte" }, { name: "description", content: "Agende seu horário direto com a barbearia." }] }),
+  head: ({ params }) => ({
+    links: pageIdentity(`/b/${encodeURIComponent(params.slug)}`).links, meta: [{ property: "og:title", content: "Agendar — Recorte" }, { property: "og:description", content: "Agende seu horário direto com a barbearia." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, ...pageIdentity(`/b/${encodeURIComponent(params.slug)}`).meta,{ title: "Agendar — Recorte" }, { name: "description", content: "Agende seu horário direto com a barbearia." }] }),
   component: PublicProfile,
 });
 

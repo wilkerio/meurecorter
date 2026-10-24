@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { CalendarDays, Wallet, Crown, Check, Plus, ArrowUpRight } from "lucide-react";
@@ -11,7 +12,8 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/inicio")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Início — Recorte" }, { name: "description", content: "Resumo do dia da sua barbearia." }, { property: "og:title", content: "Início — Recorte" }, { property: "og:description", content: "Resumo do dia da sua barbearia." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({
+    links: pageIdentity("/inicio").links, meta: [...pageIdentity("/inicio").meta,{ title: "Início — Recorte" }, { name: "description", content: "Resumo do dia da sua barbearia." }, { property: "og:title", content: "Início — Recorte" }, { property: "og:description", content: "Resumo do dia da sua barbearia." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Inicio,
 });
 
