@@ -86,14 +86,14 @@ function Home() {
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[11px] font-bold tracking-[0.18em] text-gold uppercase">Feito pra barbearia brasileira</span>
             <h1 className="mx-auto mt-6 max-w-3xl text-[2.4rem] leading-[1.05] font-bold tracking-tight md:text-6xl">
-              A barbearia cheia.<br /><span className="text-gold">A gestão no bolso.</span>
+              Sua agenda organizada em minutos.<br /><span className="text-gold">Sem caderno bagunçado.</span>
             </h1>
-            <p className="mx-auto mt-5 max-w-xl text-base text-ink-muted md:text-lg">Agenda, clientes, Clube de assinatura e financeiro num só app. Sem caderno, sem planilha, sem cliente esquecido.</p>
+            <p className="mx-auto mt-5 max-w-xl text-base text-ink-muted md:text-lg">Comece grátis, sem cartão. Tenha os horários à mão e, quando precisar, acompanhe quem deve e quanto entrou com o Clube e o financeiro.</p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link to="/cadastro" className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground shadow-gold transition-transform hover:-translate-y-0.5 sm:w-auto">Criar conta grátis<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/cadastro" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-gold transition-transform hover:-translate-y-0.5 sm:w-auto sm:px-7 sm:text-base">Quero organizar minha barbearia<ChevronRight className="h-4 w-4 shrink-0" /></Link>
               <a href="#funcionalidades" className="flex h-12 w-full items-center justify-center rounded-full border border-ink-foreground/25 px-7 font-semibold transition-colors hover:bg-ink-foreground/10 sm:w-auto">Ver como funciona</a>
             </div>
-            <p className="mt-4 text-xs text-ink-muted">Grátis pra começar · Sem cartão · Pix direto na sua conta</p>
+            <p className="mt-4 text-sm font-semibold text-ink-foreground">Configuração em 3 minutos. Sem instalar nada.</p>
           </Reveal>
           <Reveal delay={200} className="relative mx-auto mt-12 max-w-5xl">
             <div className="absolute -inset-x-10 -bottom-10 top-10 rounded-full bg-gold/20 blur-3xl" />
@@ -121,13 +121,13 @@ function Home() {
             <Reveal>
               <p className="text-xs font-bold tracking-[0.18em] text-gold uppercase">O problema</p>
               <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">Chega de administrar no improviso.</h2>
-              <p className="mt-3 text-muted-foreground">Caderno, print de conversa, planilha solta. Você corta cabelo — o Recorte cuida do resto.</p>
+              <p className="mt-3 text-muted-foreground">Cada horário perdido é dinheiro que não entra. Cada cobrança esquecida fica pra depois. E o cliente que fica sem resposta pode marcar no concorrente. Chega de gastar seu tempo procurando tudo no caderno.</p>
             </Reveal>
             <div className="mt-8 space-y-3">
               {[
-                "Informações de clientes espalhadas em caderno, celular e memória.",
-                "Difícil saber quem pagou, quem deve e quanto entrou no mês.",
-                "Mensalistas do Clube sem controle de quantos cortes já usaram.",
+                "Você perde tempo procurando o contato e o horário do cliente.",
+                "O cliente esquece de pagar — e você nem sabe quanto ficou pra trás.",
+                "Sem contar os serviços do Clube, você atende sem saber se o limite já acabou.",
               ].map((t, i) => (
                 <Reveal key={t} delay={i * 80} className="flex items-start gap-3 rounded-xl border bg-card p-4">
                   <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-xs text-destructive">✕</span>
@@ -238,13 +238,14 @@ function Home() {
           <Reveal className="text-center">
             <p className="text-xs font-bold tracking-[0.18em] text-gold uppercase">Planos</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">Comece de graça. Cresça quando quiser.</h2>
-            <p className="mt-3 text-ink-muted">Sem fidelidade. Troque de plano quando quiser.</p>
+            <p className="mx-auto mt-3 max-w-xl text-ink-muted">Horário vazio e cobrança esquecida também têm custo. Comece no Free e escolha um plano pago só quando precisar de mais controle.</p>
+            <p className="mt-4 inline-flex items-center justify-center gap-2 text-sm font-bold text-gold"><Check className="h-4 w-4 shrink-0" />Sem fidelidade. Cancele quando quiser.</p>
           </Reveal>
           <div className="mt-12 grid gap-5 md:grid-cols-3 md:items-stretch">
             {[
-              { name: "Free", price: "R$ 0", items: ["Perfil público", "Serviços incluídos", "Agenda básica", "Cadastro simples de clientes"], cta: "Começar no Free" },
-              { name: "Essencial", price: "R$ 19,90", items: ["Tudo do Free", "Agenda completa por barbeiro", "Clientes ilimitados", "Perfil público com agendamento"], cta: "Assinar o Essencial" },
-              { name: "Total", price: "R$ 79,90", items: ["Tudo do Essencial", "Clube de assinatura ilimitado", "Financeiro completo com metas", "Pedidos vindos do link público", "Portfólio de fotos"], cta: "Assinar o Total", featured: true },
+              { name: "Free", price: "R$ 0", items: ["Perfil público", "Serviços incluídos", "Agenda básica", "Cadastro simples de clientes"], cta: "Quero começar grátis" },
+              { name: "Essencial", price: "R$ 19,90", items: ["Tudo do Free", "Agenda completa por barbeiro", "Clientes ilimitados", "Perfil público com agendamento"], cta: "Quero o Essencial" },
+              { name: "Total", price: "R$ 79,90", items: ["Tudo do Essencial", "Clube de assinatura ilimitado", "Financeiro completo com metas", "Pedidos vindos do link público", "Portfólio de fotos"], cta: "Quero o Total", featured: true },
             ].map((p, i) => (
               <Reveal key={p.name} delay={i * 100} className={cn(
                 "relative flex flex-col rounded-3xl p-7 transition-all duration-300 hover:-translate-y-1.5",
@@ -284,9 +285,9 @@ function Home() {
       <section className="relative overflow-hidden bg-ink py-16 text-center text-ink-foreground md:py-20">
         <div className="gold-line absolute top-10 left-1/4 h-px w-1/2 rotate-6 opacity-60" />
         <Reveal className="mx-auto max-w-xl px-5">
-          <h2 className="text-3xl font-bold md:text-4xl">Sua barbearia no controle. Seu próximo nível começa aqui.</h2>
-          <p className="mt-3 text-ink-muted">Organize sua rotina, acompanhe seus resultados e tenha mais controle sobre o seu negócio com o Recorte.</p>
-          <Link to="/cadastro" className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground shadow-gold"><Plus className="h-4 w-4" />Criar conta grátis</Link>
+          <h2 className="text-3xl font-bold md:text-4xl">Seu próximo horário não precisa ir pro caderno.</h2>
+          <p className="mt-3 text-ink-muted">Comece pela agenda e pelos clientes. Grátis, sem cartão e sem instalar nada.</p>
+          <Link to="/cadastro" className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground shadow-gold"><Plus className="h-4 w-4 shrink-0" />Quero testar grátis agora</Link>
         </Reveal>
       </section>
 
