@@ -9,7 +9,7 @@ import { EmailChangeEmail } from '@/lib/email-templates/email-change'
 import { ReauthenticationEmail } from '@/lib/email-templates/reauthentication'
 
 // Configuration
-const SITE_NAME = "Meurecorter"
+const SITE_NAME = "Recorte"
 const SENDER_DOMAIN = "notify.meurecorte.com.br"
 const ROOT_DOMAIN = "meurecorte.com.br"
 const FROM_DOMAIN = "meurecorte.com.br"
