@@ -1,5 +1,5 @@
 # Recorte — dados reais
-- [ ] Refinar copy e CTAs da landing sem mudar seções ou imagens; conferir no computador e no celular.
+- [x] Refinar copy e CTAs da landing sem mudar seções ou imagens; conferir no computador e no celular.
 - [ ] Conectar cadastro, login e recuperação de senha ao Cloud.
 - [ ] Salvar configuração, serviços, clientes e horários por conta.
 - [ ] Verificar criação e leitura em outro navegador e isolamento entre contas.
