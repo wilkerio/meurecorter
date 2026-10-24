@@ -7,6 +7,7 @@ import { Field, GoldButton } from "@/components/recorte/ui";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/esqueci-senha")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Esqueceu a senha? — Recorte" },

@@ -8,6 +8,7 @@ import { brl, setState, todayISO, uid, useStore, type Client, type PaymentMethod
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/financeiro")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Financeiro — Recorte" }, { name: "description", content: "Entradas, despesas e Pix da sua barbearia." }, { property: "og:title", content: "Financeiro — Recorte" }, { property: "og:description", content: "Entradas, despesas e Pix da sua barbearia." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Financeiro,
 });

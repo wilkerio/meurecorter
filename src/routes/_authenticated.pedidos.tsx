@@ -10,6 +10,7 @@ const toMin = (t: string) => { const [h = 0, m = 0] = t.split(":").map(Number); 
 import type { Tables } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/_authenticated/pedidos")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Pedidos — Recorte" }, { name: "description", content: "Pedidos de agendamento vindos da sua página pública." }, { property: "og:title", content: "Pedidos — Recorte" }, { property: "og:description", content: "Pedidos vindos do link público." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Pedidos,
 });

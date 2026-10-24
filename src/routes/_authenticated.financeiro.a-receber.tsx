@@ -5,6 +5,7 @@ import { Avatar } from "@/components/recorte/ui";
 import { brl, setState, todayISO, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/_authenticated/financeiro/a-receber")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "A receber — Recorte" }, { name: "description", content: "Pagamentos em aberto dos seus clientes." }, { property: "og:title", content: "A receber — Recorte" }, { property: "og:description", content: "Pagamentos em aberto dos seus clientes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: AReceber,
 });

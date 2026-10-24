@@ -19,6 +19,7 @@ const GALLERY: { label: string; url: string }[] = [
 ];
 
 export const Route = createFileRoute("/_authenticated/servicos")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Serviços — Recorte" }, { name: "description", content: "Serviços, duração e preço da sua barbearia." }, { property: "og:title", content: "Serviços — Recorte" }, { property: "og:description", content: "Serviços, duração e preço." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Servicos,
 });

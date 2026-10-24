@@ -9,6 +9,7 @@ import { brl, planTotal, setState, todayISO, uid, usageTotal, useStore, type Pay
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/clube/")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Clube — Recorte" }, { name: "description", content: "Planos de assinatura e assinantes." }, { property: "og:title", content: "Clube — Recorte" }, { property: "og:description", content: "Planos de assinatura e assinantes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Clube,
 });
