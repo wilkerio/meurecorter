@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 import { sitemapStaticPaths, sitemapXML } from "@/lib/sitemap";
-
-const BASE_URL = "https://meurecorter.lovable.app";
+import { SITE_ORIGIN } from "@/lib/seo";
 
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },
@@ -16,7 +15,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             status: 404, headers: { "Cache-Control": "no-store" },
           });
         }
-        return new Response(sitemapXML(BASE_URL, entries), {
+        return new Response(sitemapXML(SITE_ORIGIN, entries), {
           headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600" },
         });
       },

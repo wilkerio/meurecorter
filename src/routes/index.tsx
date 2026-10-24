@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { APP_DESCRIPTION, pageIdentity, softwareApplication } from "@/lib/seo";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CalendarDays, Users, Wallet, Image as ImageIcon, Check, ChevronRight, MessageCircle, QrCode, Menu, X, Plus } from "lucide-react";
 import { Logo, LogoMark, StatusPill } from "@/components/recorte/ui";
@@ -14,9 +15,12 @@ import t3 from "@/assets/landing-t3.jpg";
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
+    links: pageIdentity("/", true).links,
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(softwareApplication) }],
     meta: [
+      ...pageIdentity("/", true).meta,
       { title: "Recorte — Gestão completa para barbearias" },
-      { name: "description", content: "Agenda, clientes, Clube de assinatura e financeiro da sua barbearia em um só lugar. Pix direto na sua conta, sem intermediário." },
+      { name: "description", content: APP_DESCRIPTION },
       { property: "og:title", content: "Recorte — Gestão completa para barbearias" },
       { property: "og:description", content: "Agenda, clientes, financeiro e Clube de assinatura em um só lugar." },
       { property: "og:type", content: "website" },

@@ -82,11 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "google-site-verification", content: "y-Isj9VvNBE-Khi3-oTkTSySJVboxC7P7mh1TZDKdP0" },
+      { name: "google-site-verification", content: "hNxZn2sYA1ia_b3tJa4yy5Siewy85k2ZMMFLzBpMnXU" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Recorte — Agenda para barbearias" },
-      { name: "description", content: "Agenda, clientes e dinheiro da sua barbearia, no celular e no computador." },
-      { property: "og:title", content: "Recorte — Agenda para barbearias" },
-      { property: "og:description", content: "Agenda, clientes e dinheiro da sua barbearia." },
+      { property: "og:site_name", content: "Recorte" },
+      { property: "og:locale", content: "pt_BR" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -111,7 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <head>
         <HeadContent />
       </head>
