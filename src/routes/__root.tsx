@@ -81,7 +81,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "google-site-verification", content: "y-Isj9VvNBE-Khi3-oTkTSySJVboxC7P7mh1TZDKdP0" },
       { name: "google-site-verification", content: "hNxZn2sYA1ia_b3tJa4yy5Siewy85k2ZMMFLzBpMnXU" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { property: "og:site_name", content: "Recorte" },
@@ -112,6 +111,8 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
       <head>
+        {/* Keep the existing ownership token; Router deduplicates meta entries by name. */}
+        <meta name="google-site-verification" content="y-Isj9VvNBE-Khi3-oTkTSySJVboxC7P7mh1TZDKdP0" />
         <HeadContent />
       </head>
       <body>
