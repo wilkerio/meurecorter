@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, CreditCard, QrCode, ShieldCheck, Loader2 } from "lucide-react";
+import { Check, CreditCard, FileText, ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Field, GoldButton } from "@/components/recorte/ui";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,23 +13,27 @@ export const Route = createFileRoute("/_authenticated/assinatura")({
 
 type Plan = "essencial" | "total";
 type Cycle = "mensal" | "semestral" | "anual";
-type Billing = "PIX" | "CREDIT_CARD";
+type Billing = "CREDIT_CARD" | "DEBIT_CARD" | "BOLETO";
 
 const PRICE: Record<Plan, number> = { essencial: 19.9, total: 79.9 };
 const CYCLE_MONTHS: Record<Cycle, number> = { mensal: 1, semestral: 6, anual: 12 };
 const CYCLE_LABEL: Record<Cycle, string> = { mensal: "mensal", semestral: "a cada 6 meses", anual: "a cada 12 meses" };
+const BILLING_OPTIONS: { value: Billing; label: string; icon: typeof CreditCard }[] = [
+  { value: "CREDIT_CARD", label: "Cartão de crédito", icon: CreditCard },
+  { value: "DEBIT_CARD", label: "Cartão de débito", icon: CreditCard },
+  { value: "BOLETO", label: "Boleto", icon: FileText },
+];
 const brl = (n: number) => `R$ ${n.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
 
-type SubRow = { owner_id: string; plan: Plan; cycle: Cycle; status: string; current_period_end: string | null; pix_payload: string | null; pix_qr: string | null };
+type SubRow = { owner_id: string; plan: Plan; cycle: Cycle; status: string; current_period_end: string | null };
 
 function Assinatura() {
   const [plan, setPlan] = useState<Plan>("total");
   const [cycle, setCycle] = useState<Cycle>("mensal");
-  const [billingType, setBillingType] = useState<Billing>("PIX");
+  const [billingType, setBillingType] = useState<Billing>("CREDIT_CARD");
   const [cpfCnpj, setCpfCnpj] = useState("");
   const [busy, setBusy] = useState(false);
   const [sub, setSub] = useState<SubRow | null>(null);
-  const [pix, setPix] = useState<{ payload?: string | undefined; encodedImage?: string | undefined } | null>(null);
   const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -39,7 +43,6 @@ function Assinatura() {
       supabase.from("subscriptions").select("*").eq("owner_id", user.id).maybeSingle().then(({ data }) => {
         const row = data as SubRow | null;
         setSub(row);
-        if (row?.status === "pending" && row.pix_qr) setPix({ payload: row.pix_payload ?? undefined, encodedImage: row.pix_qr ?? undefined });
         if (row?.status !== "pending" && pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
       });
     });
@@ -56,28 +59,21 @@ function Assinatura() {
     const cleanCpf = cpfCnpj.replace(/\D/g, "");
     if (cleanCpf.length !== 11 && cleanCpf.length !== 14) { toast.error("Informe um CPF ou CNPJ válido."); return; }
     setBusy(true);
-    setPix(null); setInvoiceUrl(null);
+    setInvoiceUrl(null);
     try {
       const { data, error } = await supabase.functions.invoke("asaas-checkout", { body: { plan, cycle, billingType, cpfCnpj: cleanCpf } });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      if (billingType === "CREDIT_CARD" && data?.invoiceUrl) {
+      if (data?.invoiceUrl) {
         window.open(data.invoiceUrl, "_blank", "noopener,noreferrer");
         setInvoiceUrl(data.invoiceUrl);
       }
-      if (billingType === "PIX" && data?.pix) setPix(data.pix);
       toast.success("Cobrança gerada! Finalize o pagamento pra ativar.");
       loadSub();
       if (pollRef.current) clearInterval(pollRef.current);
       pollRef.current = setInterval(loadSub, 5000);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível gerar a cobrança."); }
     finally { setBusy(false); }
-  };
-
-  const copyPix = async () => {
-    if (!pix?.payload) return;
-    try { await navigator.clipboard.writeText(pix.payload); toast.success("Código Pix copiado!"); }
-    catch { toast.error("Não foi possível copiar."); }
   };
 
   return (
@@ -125,9 +121,10 @@ function Assinatura() {
         <p className="mt-2 text-xs text-muted-foreground">Cobrança de {brl(total)} {CYCLE_LABEL[cycle]} (mesmo valor mensal, só muda a frequência).</p>
 
         <p className="mt-5 mb-2 text-sm font-medium">Forma de pagamento</p>
-        <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => setBillingType("PIX")} className={cn("flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold", billingType === "PIX" ? "bg-ink text-ink-foreground" : "bg-muted")}><QrCode className="h-4 w-4" />Pix</button>
-          <button onClick={() => setBillingType("CREDIT_CARD")} className={cn("flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold", billingType === "CREDIT_CARD" ? "bg-ink text-ink-foreground" : "bg-muted")}><CreditCard className="h-4 w-4" />Cartão</button>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {BILLING_OPTIONS.map(({ value, label, icon: Icon }) => (
+            <button key={value} onClick={() => setBillingType(value)} className={cn("flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold", billingType === value ? "bg-ink text-ink-foreground" : "bg-muted")}><Icon className="h-4 w-4" />{label}</button>
+          ))}
         </div>
 
         <div className="mt-5">
@@ -137,16 +134,8 @@ function Assinatura() {
 
         <GoldButton onClick={assinar} disabled={busy} arrow={false} className="mt-5 w-full">{busy ? "Gerando cobrança…" : `Assinar por ${brl(total)}`}</GoldButton>
 
-        {billingType === "CREDIT_CARD" && invoiceUrl && (
-          <a href={invoiceUrl} target="_blank" rel="noreferrer" className="mt-3 block text-center text-sm font-semibold underline">Abrir checkout do cartão novamente →</a>
-        )}
-
-        {pix && (
-          <div className="mt-5 flex flex-col items-center rounded-xl bg-muted p-4 text-center">
-            {pix.encodedImage && <img src={`data:image/png;base64,${pix.encodedImage}`} alt="QR Code Pix" className="h-44 w-44 rounded-lg bg-white p-2" />}
-            <button onClick={copyPix} className="mt-3 flex h-10 items-center gap-2 rounded-lg border-2 border-foreground px-4 text-sm font-semibold"><Copy className="h-4 w-4" />Copiar código Pix</button>
-            <p className="mt-2 text-xs text-muted-foreground">Confirmamos automaticamente assim que o pagamento cair.</p>
-          </div>
+        {invoiceUrl && (
+          <a href={invoiceUrl} target="_blank" rel="noreferrer" className="mt-3 block text-center text-sm font-semibold underline">Abrir página de pagamento novamente →</a>
         )}
       </section>
     </div>
