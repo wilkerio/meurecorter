@@ -11,3 +11,5 @@
 
 - Recorte account data is persisted in an owner-scoped Cloud workspace with revision checks; browser state is only a transient cache to preserve the existing UI without silent cross-device overwrites.
 - Use Cloud Auth for credentials; never store passwords in application state or browser storage.
+- Keep the router-derived sitemap inventory explicit on every route; the authenticated subtree and account flows are excluded, and dynamic profile pages stay omitted until public crawlable content is verified. This prevents exposing private surfaces or advertising empty pages.
+- Google site verification belongs in the root server-rendered head so ownership remains verifiable after publication.

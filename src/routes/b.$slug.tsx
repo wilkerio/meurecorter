@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import type { Tables } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/b/$slug")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Agendar — Recorte" }, { name: "description", content: "Agende seu horário direto com a barbearia." }] }),
   component: PublicProfile,
 });

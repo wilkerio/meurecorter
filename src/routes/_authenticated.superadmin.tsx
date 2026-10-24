@@ -4,6 +4,7 @@ import { ShieldAlert, Wallet, Users, UserCheck, Crown, Clock, AlertTriangle } fr
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/superadmin")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Super Admin — Recorte" }, { name: "description", content: "Painel interno do Recorte." }] }),
   component: SuperAdmin,
 });

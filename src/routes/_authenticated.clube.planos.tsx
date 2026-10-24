@@ -7,6 +7,7 @@ import { brl, planTotal, setState, uid, useStore, type ClubPlan, type PlanServic
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/clube/planos")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Planos do Clube — Recorte" }, { name: "description", content: "Crie e edite os planos de assinatura da sua barbearia." }, { property: "og:title", content: "Planos do Clube — Recorte" }, { property: "og:description", content: "Crie e edite os planos de assinatura." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Planos,
 });

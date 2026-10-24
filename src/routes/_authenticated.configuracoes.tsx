@@ -7,6 +7,7 @@ import { setState, useUser } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Configurações — Recorte" }, { name: "description", content: "Dados da sua barbearia e chave Pix." }, { property: "og:title", content: "Configurações — Recorte" }, { property: "og:description", content: "Dados da barbearia e Pix." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Configuracoes,
 });

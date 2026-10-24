@@ -77,9 +77,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      { name: "google-site-verification", content: "y-Isj9VvNBE-Khi3-oTkTSySJVboxC7P7mh1TZDKdP0" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Recorte — Agenda para barbearias" },
       { name: "description", content: "Agenda, clientes e dinheiro da sua barbearia, no celular e no computador." },

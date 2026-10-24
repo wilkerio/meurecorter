@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { brl } from "@/lib/store";
 
 export const Route = createFileRoute("/portal/$slug")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Portal do assinante — Recorte" }, { name: "description", content: "Acompanhe seu plano do Clube." }] }),
   component: Portal,
 });

@@ -7,6 +7,7 @@ import { Field, GoldButton } from "@/components/recorte/ui";
 import { getState, login, useUser } from "@/lib/store";
 
 export const Route = createFileRoute("/entrar")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Entrar — Recorte" },

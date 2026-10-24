@@ -6,6 +6,7 @@ import { Field, GoldButton } from "@/components/recorte/ui";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/reset-password")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Nova senha — Recorte" }, { name: "description", content: "Crie uma nova senha para sua conta Recorte." }, { property: "og:title", content: "Nova senha — Recorte" }, { property: "og:description", content: "Recupere o acesso à sua barbearia." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: ResetPassword,
 });

@@ -3,6 +3,7 @@ import { ChevronLeft } from "lucide-react";
 import { ClientDetailContent } from "@/components/recorte/ClientDetail";
 
 export const Route = createFileRoute("/_authenticated/clientes/$id")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Ficha do cliente — Recorte" }, { name: "description", content: "Histórico, plano e preferências do cliente." }, { property: "og:title", content: "Ficha do cliente — Recorte" }, { property: "og:description", content: "Histórico, plano e preferências do cliente." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Ficha,
 });

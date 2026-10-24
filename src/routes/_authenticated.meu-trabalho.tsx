@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const MAX_PHOTO_MB = 5;
 
 export const Route = createFileRoute("/_authenticated/meu-trabalho")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Meu trabalho — Recorte" }, { name: "description", content: "Perfil público, serviços e barbeiros da sua barbearia." }, { property: "og:title", content: "Meu trabalho — Recorte" }, { property: "og:description", content: "Perfil público, serviços e barbeiros." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: MeuTrabalho,
 });

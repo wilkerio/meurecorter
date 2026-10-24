@@ -12,6 +12,7 @@ import t2 from "@/assets/landing-t2.jpg";
 import t3 from "@/assets/landing-t3.jpg";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Recorte — Gestão completa para barbearias" },
