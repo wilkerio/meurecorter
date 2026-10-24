@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Store, MapPin, Clock, Wallet } from "lucide-react";
@@ -8,7 +9,8 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Configurações — Recorte" }, { name: "description", content: "Dados da sua barbearia e chave Pix." }, { property: "og:title", content: "Configurações — Recorte" }, { property: "og:description", content: "Dados da barbearia e Pix." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({
+    links: pageIdentity("/configuracoes").links, meta: [...pageIdentity("/configuracoes").meta,{ title: "Configurações — Recorte" }, { name: "description", content: "Dados da sua barbearia e chave Pix." }, { property: "og:title", content: "Configurações — Recorte" }, { property: "og:description", content: "Dados da barbearia e Pix." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Configuracoes,
 });
 

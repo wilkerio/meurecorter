@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Mail, Lock } from "lucide-react";
@@ -7,9 +8,10 @@ import { Field, GoldButton } from "@/components/recorte/ui";
 import { getState, login, useUser } from "@/lib/store";
 
 export const Route = createFileRoute("/entrar")({
-  staticData: { sitemap: false },
+  staticData: { sitemap: true },
   head: () => ({
-    meta: [
+    links: pageIdentity("/entrar").links,
+    meta: [...pageIdentity("/entrar").meta,
       { title: "Entrar — Recorte" },
       { name: "description", content: "Acesse a agenda, os clientes e o dinheiro da sua barbearia." },
       { property: "og:title", content: "Entrar — Recorte" },

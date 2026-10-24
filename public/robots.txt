@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://meurecorter.lovable.app/sitemap.xml
+Sitemap: https://meurecorte.com.br/sitemap.xml

@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Mail, Lock, User, Phone, Users, Check } from "lucide-react";
@@ -9,9 +10,10 @@ import { signup } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/cadastro")({
-  staticData: { sitemap: false },
+  staticData: { sitemap: true },
   head: () => ({
-    meta: [
+    links: pageIdentity("/cadastro").links,
+    meta: [...pageIdentity("/cadastro").meta,
       { title: "Crie sua conta — Recorte" },
       { name: "description", content: "Comece grátis no plano Free do Recorte e evolua quando quiser." },
       { property: "og:title", content: "Crie sua conta — Recorte" },

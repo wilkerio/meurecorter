@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ShieldAlert, Wallet, Users, UserCheck, Crown, Clock, AlertTriangle } from "lucide-react";
@@ -5,7 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/superadmin")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Super Admin — Recorte" }, { name: "description", content: "Painel interno do Recorte." }] }),
+  head: () => ({
+    links: pageIdentity("/superadmin").links, meta: [{ property: "og:title", content: "Super Admin — Recorte" }, { property: "og:description", content: "Painel interno do Recorte." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, ...pageIdentity("/superadmin").meta,{ title: "Super Admin — Recorte" }, { name: "description", content: "Painel interno do Recorte." }] }),
   component: SuperAdmin,
 });
 

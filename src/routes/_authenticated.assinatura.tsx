@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Check, CreditCard, FileText, ShieldCheck, Loader2 } from "lucide-react";
@@ -8,7 +9,8 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/assinatura")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Assinatura — Recorte" }, { name: "description", content: "Planos e pagamento da sua assinatura do Recorte." }, { property: "og:title", content: "Assinatura — Recorte" }, { property: "og:description", content: "Planos do Recorte." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({
+    links: pageIdentity("/assinatura").links, meta: [...pageIdentity("/assinatura").meta,{ title: "Assinatura — Recorte" }, { name: "description", content: "Planos e pagamento da sua assinatura do Recorte." }, { property: "og:title", content: "Assinatura — Recorte" }, { property: "og:description", content: "Planos do Recorte." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Assinatura,
 });
 
