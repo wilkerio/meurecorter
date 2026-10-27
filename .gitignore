@@ -21,8 +21,12 @@ dist-ssr
 .dev.vars
 
 # Local secrets
+.env
 .env.instagram
 .env.local
+
+# Content experiments (video renders, generated artifacts)
+conteudo/video-teste-1/
 
 # Editor directories and files
 .vscode/*

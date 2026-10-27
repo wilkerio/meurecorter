@@ -1,11 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarDays, Users, Wallet, Image as ImageIcon, Check, ChevronRight, MessageCircle, QrCode, Menu, X, Plus } from "lucide-react";
+import { CalendarDays, Users, Wallet, Image as ImageIcon, Check, ChevronRight, QrCode, Menu, X, Plus, Crown, ShoppingBag } from "lucide-react";
 import { Logo, LogoMark, StatusPill } from "@/components/recorte/ui";
 import { cn } from "@/lib/utils";
-import heroMockup from "@/assets/landing-hero-mockup.jpg";
 import shopImg from "@/assets/landing-shop.jpg";
-import clubImg from "@/assets/landing-club.jpg";
 import barberImg from "@/assets/landing-barber.jpg";
 import t1 from "@/assets/landing-t1.jpg";
 import t2 from "@/assets/landing-t2.jpg";
@@ -44,7 +42,6 @@ function Reveal({ children, className, delay = 0 }: { children: ReactNode; class
 
 const NAV = [
   { href: "#funcionalidades", label: "Funcionalidades" },
-  { href: "#clube", label: "Clube" },
   { href: "#depoimentos", label: "Depoimentos" },
   { href: "#planos", label: "Planos" },
 ];
@@ -86,18 +83,64 @@ function Home() {
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[11px] font-bold tracking-[0.18em] text-gold uppercase">Feito pra barbearia brasileira</span>
             <h1 className="mx-auto mt-6 max-w-3xl text-[2.4rem] leading-[1.05] font-bold tracking-tight md:text-6xl">
-              A barbearia cheia.<br /><span className="text-gold">A gestão no bolso.</span>
+              Sua agenda organizada em minutos.<br /><span className="text-gold">Sem caderno bagunçado.</span>
             </h1>
-            <p className="mx-auto mt-5 max-w-xl text-base text-ink-muted md:text-lg">Agenda, clientes, Clube de assinatura e financeiro num só app. Sem caderno, sem planilha, sem cliente esquecido.</p>
+            <p className="mx-auto mt-5 max-w-xl text-base text-ink-muted md:text-lg">Comece grátis, sem cartão. Tenha os horários à mão e, quando precisar, acompanhe quem deve e quanto entrou com o Clube e o financeiro.</p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link to="/cadastro" className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground shadow-gold transition-transform hover:-translate-y-0.5 sm:w-auto">Criar conta grátis<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/cadastro" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-gold transition-transform hover:-translate-y-0.5 sm:w-auto sm:px-7 sm:text-base">Quero organizar minha barbearia<ChevronRight className="h-4 w-4 shrink-0" /></Link>
               <a href="#funcionalidades" className="flex h-12 w-full items-center justify-center rounded-full border border-ink-foreground/25 px-7 font-semibold transition-colors hover:bg-ink-foreground/10 sm:w-auto">Ver como funciona</a>
             </div>
-            <p className="mt-4 text-xs text-ink-muted">Grátis pra começar · Sem cartão · Pix direto na sua conta</p>
+            <p className="mt-4 text-sm font-semibold text-ink-foreground">Configuração em 3 minutos. Sem instalar nada.</p>
           </Reveal>
-          <Reveal delay={200} className="relative mx-auto mt-12 max-w-5xl">
-            <div className="absolute -inset-x-10 -bottom-10 top-10 rounded-full bg-gold/20 blur-3xl" />
-            <img src={heroMockup} alt="App Recorte aberto no celular e no notebook mostrando a agenda do dia" width={1536} height={1152} className="relative w-full animate-[float_8s_ease-in-out_infinite] rounded-2xl shadow-2xl ring-1 ring-ink-foreground/10" />
+          <Reveal delay={200} className="relative mx-auto mt-14 max-w-4xl pb-10 md:pb-16">
+            <div className="absolute -inset-x-10 -bottom-10 top-10 rounded-full bg-gold/20 blur-3xl" aria-hidden />
+            {/* Laptop — recriação fiel da tela Financeiro */}
+            <div className="relative mx-auto hidden w-full max-w-3xl animate-[float_8s_ease-in-out_infinite] md:block">
+              <div className="rounded-t-xl border border-ink-foreground/10 bg-[#111214] p-3 shadow-2xl">
+                <div className="flex items-center gap-4 rounded-lg bg-black/40 px-4 py-2.5">
+                  <div className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-ink-foreground/20" /><span className="h-2.5 w-2.5 rounded-full bg-ink-foreground/20" /><span className="h-2.5 w-2.5 rounded-full bg-ink-foreground/20" /></div>
+                  <div className="flex-1 truncate rounded-md bg-ink-foreground/5 px-3 py-1 text-center text-[11px] text-ink-muted">meurecorte.com.br/financeiro</div>
+                </div>
+                <div className="mt-2 flex gap-2 overflow-hidden rounded-lg bg-black/60">
+                  <div className="hidden w-32 shrink-0 flex-col gap-1 border-r border-ink-foreground/10 p-3 sm:flex">
+                    {["Início", "Agenda", "Clientes", "Financeiro", "Clube"].map((item) => (
+                      <span key={item} className={cn("rounded-md px-2.5 py-1.5 text-left text-[11px] font-semibold", item === "Financeiro" ? "bg-gold text-ink" : "text-ink-muted")}>{item}</span>
+                    ))}
+                  </div>
+                  <div className="flex-1 space-y-2 p-3">
+                    <p className="text-[11px] font-bold text-ink-foreground">Financeiro · outubro</p>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[["R$ 4.280", "Receita"], ["R$ 980", "Despesas"], ["R$ 41,67", "Ticket médio"]].map(([v, l]) => (
+                        <div key={l} className="rounded-md bg-ink-foreground/5 p-2"><p className="text-xs font-bold text-gold">{v}</p><p className="text-[9px] text-ink-muted">{l}</p></div>
+                      ))}
+                    </div>
+                    <div className="flex h-16 items-end gap-1.5 pt-1">
+                      {[40, 65, 50, 80, 60, 90, 70].map((h, i) => <div key={i} className="flex-1 rounded-t bg-gold/70" style={{ height: `${h}%` }} />)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="mx-auto h-3 w-[90%] rounded-b-xl bg-gradient-to-b from-ink-foreground/15 to-ink-foreground/5" />
+            </div>
+            {/* Celular — recriação fiel da tela Agenda */}
+            <div className="relative mx-auto -mt-16 w-56 animate-[float_8s_ease-in-out_infinite] [animation-delay:-2s] md:absolute md:-bottom-10 md:right-0 md:mt-0">
+              <div className="rounded-[2rem] border-4 border-ink-foreground/10 bg-[#111214] p-2 shadow-2xl">
+                <div className="flex items-center justify-between px-2 pt-1 text-[10px] text-ink-foreground"><span>9:41</span><span className="h-1.5 w-1.5 rounded-full bg-gold" /></div>
+                <div className="mt-2 rounded-2xl bg-black/50 p-3">
+                  <div className="flex items-center gap-1.5"><span className="flex h-5 w-5 items-center justify-center rounded bg-gold text-[10px] font-black text-ink">R</span><span className="text-[11px] font-bold text-ink-foreground">RECORTE</span></div>
+                  <p className="mt-3 text-[11px] font-bold text-ink-foreground">Terça-feira, 27 de out</p>
+                  <div className="mt-2 space-y-1.5">
+                    {[["Diego Almeida", "14:00 · Corte + barba", "bg-success"], ["Juliana Costa", "15:30 · Corte", "bg-gold"]].map(([name, time, color]) => (
+                      <div key={name as string} className="flex items-center gap-2 rounded-lg bg-ink-foreground/5 p-2">
+                        <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", color)} />
+                        <div className="min-w-0"><p className="truncate text-[10px] font-semibold text-ink-foreground">{name}</p><p className="truncate text-[9px] text-ink-muted">{time}</p></div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-2 rounded-lg bg-gold py-1.5 text-center text-[10px] font-bold text-ink">+ Novo horário</div>
+                </div>
+              </div>
+            </div>
           </Reveal>
         </div>
       </section>
@@ -148,45 +191,24 @@ function Home() {
             <p className="text-xs font-bold tracking-[0.18em] text-gold uppercase">Como funciona</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">Tudo que sua barbearia precisa. Nada que ela não usa.</h2>
           </Reveal>
-          <div className="mt-12 grid gap-4 md:grid-cols-4">
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[
               { icon: CalendarDays, title: "Agenda", text: "Horários por barbeiro, sem conflito e sem furo." },
               { icon: Users, title: "Clientes", text: "Histórico completo de cada cliente, sempre à mão." },
               { icon: Wallet, title: "Financeiro", text: "Receitas, despesas e metas num só painel." },
+              { icon: Crown, title: "Clube", text: "Mensalistas com limite por serviço e cobrança pronta pro WhatsApp." },
+              { icon: ShoppingBag, title: "Pedidos", text: "Agendamento direto do seu link público, sem perder mensagem." },
               { icon: ImageIcon, title: "Portfólio", text: "Mostre seus cortes e atraia mais clientes." },
             ].map(({ icon: Icon, title, text }, i) => (
-              <Reveal key={title} delay={i * 80} className="group rounded-2xl border border-ink-foreground/10 bg-ink-foreground/[0.04] p-6 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-gold/40">
-                <span className="text-xs font-bold text-gold">0{i + 1}</span>
-                <span className="mt-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gold/15 text-gold transition-colors group-hover:bg-gold group-hover:text-ink"><Icon className="h-5 w-5" /></span>
-                <b className="mt-4 block text-lg">{title}</b>
-                <p className="mt-1 text-sm text-ink-muted">{text}</p>
+              <Reveal key={title} delay={i * 60} className="group relative overflow-hidden rounded-2xl border border-ink-foreground/10 bg-gradient-to-b from-ink-foreground/[0.06] to-ink-foreground/[0.02] p-7 backdrop-blur transition-all duration-300 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-gold">
+                <span className="pointer-events-none absolute -top-3 right-2 font-display text-7xl font-black text-ink-foreground/[0.05] transition-colors duration-300 group-hover:text-gold/10" aria-hidden>0{i + 1}</span>
+                <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden />
+                <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-gold/15 text-gold ring-1 ring-gold/20 transition-all duration-300 group-hover:bg-gold group-hover:text-ink group-hover:ring-gold"><Icon className="h-5 w-5" /></span>
+                <b className="relative mt-5 block text-lg tracking-tight">{title}</b>
+                <p className="relative mt-1.5 text-sm leading-relaxed text-ink-muted">{text}</p>
               </Reveal>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Clube */}
-      <section id="clube" className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
-        <div className="grid items-center gap-12 md:grid-cols-2">
-          <Reveal className="order-2 md:order-1">
-            <p className="text-xs font-bold tracking-[0.18em] text-gold uppercase">Clube de assinatura</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">Receita recorrente, sem planilha.</h2>
-            <p className="mt-4 max-w-md text-muted-foreground">Acompanhe os planos, quantos cortes cada mensalista já usou e quem está devendo — tudo automático.</p>
-            <ul className="mt-6 space-y-3 text-sm">
-              {["Planos com limite por serviço (cortes, barba, etc.)", "Aviso automático de quem está atrasado ou no limite", "Cobrança pronta pra enviar no WhatsApp"].map((t) => (
-                <li key={t} className="flex items-center gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success/15"><Check className="h-3.5 w-3.5 text-success" /></span>{t}</li>
-              ))}
-            </ul>
-            <div className="mt-7 inline-flex items-center gap-3 rounded-2xl border bg-card p-3 pr-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"><MessageCircle className="h-5 w-5" /></span>
-              <div className="text-sm"><b className="block">Cobrar pelo WhatsApp</b><span className="text-muted-foreground">Um toque, mensagem pronta.</span></div>
-            </div>
-          </Reveal>
-          <Reveal delay={150} className="relative order-1 md:order-2">
-            <div className="absolute -inset-6 rounded-[2rem] bg-gold/15 blur-2xl" />
-            <img src={clubImg} alt="Tela do Clube de assinatura no celular" loading="lazy" width={1024} height={1280} className="relative mx-auto max-h-[560px] w-auto rounded-3xl object-cover shadow-2xl" />
-          </Reveal>
         </div>
       </section>
 
