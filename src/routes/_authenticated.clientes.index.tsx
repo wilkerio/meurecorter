@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search, Plus, Users, Crown, Clock3, UserX, X, User, Phone } from "lucide-react";
@@ -9,7 +10,9 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/clientes/")({
-  head: () => ({ meta: [{ title: "Clientes — Recorte" }, { name: "description", content: "Todos os clientes e assinantes do Clube." }, { property: "og:title", content: "Clientes — Recorte" }, { property: "og:description", content: "Todos os clientes e assinantes do Clube." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  staticData: { sitemap: false },
+  head: () => ({
+    links: pageIdentity("/clientes").links, meta: [...pageIdentity("/clientes").meta,{ title: "Clientes — Recorte" }, { name: "description", content: "Todos os clientes e assinantes do Clube." }, { property: "og:title", content: "Clientes — Recorte" }, { property: "og:description", content: "Todos os clientes e assinantes do Clube." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Clientes,
 });
 

@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -6,7 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { brl } from "@/lib/store";
 
 export const Route = createFileRoute("/portal/$slug")({
-  head: () => ({ meta: [{ title: "Portal do assinante — Recorte" }, { name: "description", content: "Acompanhe seu plano do Clube." }] }),
+  staticData: { sitemap: false },
+  head: ({ params }) => ({
+    links: pageIdentity(`/portal/${encodeURIComponent(params.slug)}`).links, meta: [{ property: "og:title", content: "Portal do assinante — Recorte" }, { property: "og:description", content: "Acompanhe seu plano do Clube." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, ...pageIdentity(`/portal/${encodeURIComponent(params.slug)}`).meta,{ title: "Portal do assinante — Recorte" }, { name: "description", content: "Acompanhe seu plano do Clube." }] }),
   component: Portal,
 });
 

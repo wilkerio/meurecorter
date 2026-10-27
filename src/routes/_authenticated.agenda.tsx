@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, Check, CalendarX, Scissors, CalendarClock, QrCode, X } from "lucide-react";
@@ -8,7 +9,9 @@ import { brl, setState, todayISO, useStore, useUser, type ApptStatus } from "@/l
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/agenda")({
-  head: () => ({ meta: [{ title: "Agenda — Recorte" }, { name: "description", content: "Agenda do dia por barbeiro." }, { property: "og:title", content: "Agenda — Recorte" }, { property: "og:description", content: "Agenda do dia por barbeiro." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  staticData: { sitemap: false },
+  head: () => ({
+    links: pageIdentity("/agenda").links, meta: [...pageIdentity("/agenda").meta,{ title: "Agenda — Recorte" }, { name: "description", content: "Agenda do dia por barbeiro." }, { property: "og:title", content: "Agenda — Recorte" }, { property: "og:description", content: "Agenda do dia por barbeiro." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Agenda,
 });
 

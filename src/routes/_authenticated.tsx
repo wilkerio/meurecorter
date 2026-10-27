@@ -9,6 +9,7 @@ import { GoldButton } from "@/components/recorte/ui";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated")({
+  staticData: { sitemap: "exclude-subtree" },
   ssr: false,
   beforeLoad: async () => {
     const { data: { session } } = await supabase.auth.getSession();

@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Plus, AlertCircle, Target, Search, Wallet, TrendingDown, TrendingUp, Banknote, CreditCard, Landmark, HandCoins, ArrowUpRight, QrCode as QrCodeIcon } from "lucide-react";
@@ -8,7 +9,9 @@ import { brl, setState, todayISO, uid, useStore, type Client, type PaymentMethod
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/financeiro")({
-  head: () => ({ meta: [{ title: "Financeiro — Recorte" }, { name: "description", content: "Entradas, despesas e Pix da sua barbearia." }, { property: "og:title", content: "Financeiro — Recorte" }, { property: "og:description", content: "Entradas, despesas e Pix da sua barbearia." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  staticData: { sitemap: false },
+  head: () => ({
+    links: pageIdentity("/financeiro").links, meta: [...pageIdentity("/financeiro").meta,{ title: "Financeiro — Recorte" }, { name: "description", content: "Entradas, despesas e Pix da sua barbearia." }, { property: "og:title", content: "Financeiro — Recorte" }, { property: "og:description", content: "Entradas, despesas e Pix da sua barbearia." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Financeiro,
 });
 

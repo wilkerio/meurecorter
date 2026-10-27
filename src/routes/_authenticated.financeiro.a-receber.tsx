@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft, MessageCircle, Check } from "lucide-react";
 import { toast } from "sonner";
@@ -5,7 +6,9 @@ import { Avatar } from "@/components/recorte/ui";
 import { brl, setState, todayISO, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/_authenticated/financeiro/a-receber")({
-  head: () => ({ meta: [{ title: "A receber — Recorte" }, { name: "description", content: "Pagamentos em aberto dos seus clientes." }, { property: "og:title", content: "A receber — Recorte" }, { property: "og:description", content: "Pagamentos em aberto dos seus clientes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  staticData: { sitemap: false },
+  head: () => ({
+    links: pageIdentity("/financeiro/a-receber").links, meta: [...pageIdentity("/financeiro/a-receber").meta,{ title: "A receber — Recorte" }, { name: "description", content: "Pagamentos em aberto dos seus clientes." }, { property: "og:title", content: "A receber — Recorte" }, { property: "og:description", content: "Pagamentos em aberto dos seus clientes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: AReceber,
 });
 

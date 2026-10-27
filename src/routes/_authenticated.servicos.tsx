@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Plus, X, Scissors, Pencil, Trash2, Clock, Upload, Loader2 } from "lucide-react";
@@ -19,7 +20,9 @@ const GALLERY: { label: string; url: string }[] = [
 ];
 
 export const Route = createFileRoute("/_authenticated/servicos")({
-  head: () => ({ meta: [{ title: "Serviços — Recorte" }, { name: "description", content: "Serviços, duração e preço da sua barbearia." }, { property: "og:title", content: "Serviços — Recorte" }, { property: "og:description", content: "Serviços, duração e preço." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  staticData: { sitemap: false },
+  head: () => ({
+    links: pageIdentity("/servicos").links, meta: [...pageIdentity("/servicos").meta,{ title: "Serviços — Recorte" }, { name: "description", content: "Serviços, duração e preço da sua barbearia." }, { property: "og:title", content: "Serviços — Recorte" }, { property: "og:description", content: "Serviços, duração e preço." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Servicos,
 });
 

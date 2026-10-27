@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Mail, ArrowLeft, LockKeyhole } from "lucide-react";
@@ -7,8 +8,10 @@ import { Field, GoldButton } from "@/components/recorte/ui";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/esqueci-senha")({
+  staticData: { sitemap: false },
   head: () => ({
-    meta: [
+    links: pageIdentity("/esqueci-senha").links,
+    meta: [...pageIdentity("/esqueci-senha").meta,
       { title: "Esqueceu a senha? — Recorte" },
       { name: "description", content: "Receba um link para criar uma nova senha no Recorte." },
       { property: "og:title", content: "Esqueceu a senha? — Recorte" },

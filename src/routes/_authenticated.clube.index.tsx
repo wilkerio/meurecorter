@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Plus, Crown, Search, Wallet, Sparkles } from "lucide-react";
@@ -9,7 +10,9 @@ import { brl, planTotal, setState, todayISO, uid, usageTotal, useStore, type Pay
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/clube/")({
-  head: () => ({ meta: [{ title: "Clube — Recorte" }, { name: "description", content: "Planos de assinatura e assinantes." }, { property: "og:title", content: "Clube — Recorte" }, { property: "og:description", content: "Planos de assinatura e assinantes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  staticData: { sitemap: false },
+  head: () => ({
+    links: pageIdentity("/clube").links, meta: [...pageIdentity("/clube").meta,{ title: "Clube — Recorte" }, { name: "description", content: "Planos de assinatura e assinantes." }, { property: "og:title", content: "Clube — Recorte" }, { property: "og:description", content: "Planos de assinatura e assinantes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Clube,
 });
 

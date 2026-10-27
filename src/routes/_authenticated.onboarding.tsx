@@ -1,3 +1,4 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Camera, Scissors, MapPin, Clock, Check, Plus, Info, ArrowRight } from "lucide-react";
@@ -7,8 +8,10 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
+  staticData: { sitemap: false },
   head: () => ({
-    meta: [
+    links: pageIdentity("/onboarding").links,
+    meta: [...pageIdentity("/onboarding").meta,
       { title: "Configurar painel — Recorte" },
       { name: "description", content: "Configure sua barbearia, serviços e Pix em menos de 3 minutos." },
       { property: "og:title", content: "Configurar painel — Recorte" },

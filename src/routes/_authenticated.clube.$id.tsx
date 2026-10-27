@@ -1,9 +1,12 @@
+import { pageIdentity } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import { ClubMemberDetailContent } from "@/components/recorte/ClubMemberDetail";
 
 export const Route = createFileRoute("/_authenticated/clube/$id")({
-  head: () => ({ meta: [{ title: "Ficha do assinante — Recorte" }, { name: "description", content: "Plano, histórico e pagamentos do assinante." }, { property: "og:title", content: "Ficha do assinante — Recorte" }, { property: "og:description", content: "Plano, histórico e pagamentos do assinante." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  staticData: { sitemap: false },
+  head: ({ params }) => ({
+    links: pageIdentity(`/clube/${encodeURIComponent(params.id)}`).links, meta: [...pageIdentity(`/clube/${encodeURIComponent(params.id)}`).meta,{ title: "Ficha do assinante — Recorte" }, { name: "description", content: "Plano, histórico e pagamentos do assinante." }, { property: "og:title", content: "Ficha do assinante — Recorte" }, { property: "og:description", content: "Plano, histórico e pagamentos do assinante." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Ficha,
 });
 
