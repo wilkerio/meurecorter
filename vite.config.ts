@@ -8,9 +8,9 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 // Public backend config (publishable, safe to ship). .env is not versioned, so published
 // builds would otherwise miss these values.
-const PUBLIC_SUPABASE_URL = process.env.VITE_SUPABASE_URL || "https://c--63b54b8e-340a-4e48-965c-78fab58b2bcf-prod.lovable.cloud";
-const PUBLIC_SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_1lUPviS0h-si1BDr8ITmGQ_EuNxTgRg";
-const PUBLIC_SUPABASE_PROJECT_ID = process.env.VITE_SUPABASE_PROJECT_ID || "tnrkrfckdxoobpiujouv";
+const PUBLIC_SUPABASE_URL = process.env['VITE_SUPABASE_URL'] || "https://c--63b54b8e-340a-4e48-965c-78fab58b2bcf-prod.lovable.cloud";
+const PUBLIC_SUPABASE_KEY = process.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || "sb_publishable_1lUPviS0h-si1BDr8ITmGQ_EuNxTgRg";
+const PUBLIC_SUPABASE_PROJECT_ID = process.env['VITE_SUPABASE_PROJECT_ID'] || "tnrkrfckdxoobpiujouv";
 
 export default defineConfig({
   vite: {
