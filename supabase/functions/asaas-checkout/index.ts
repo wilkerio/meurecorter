@@ -6,10 +6,12 @@ const TRIAL_DAYS = 7;
 const CYCLE_MONTHS: Record<string, number> = { mensal: 1, semestral: 6, anual: 12 };
 const CYCLE_ASAAS: Record<string, string> = { mensal: "MONTHLY", semestral: "SEMIANNUALLY", anual: "YEARLY" };
 
-// Asaas POST /subscriptions only accepts UNDEFINED, BOLETO, CREDIT_CARD, PIX.
-// DEBIT_CARD is not a valid subscription billingType, so debit uses CREDIT_CARD
-// and the customer picks credit/debit on the Asaas checkout page.
-const BILLING_ASAAS: Record<string, string> = { CREDIT_CARD: "CREDIT_CARD", DEBIT_CARD: "CREDIT_CARD", BOLETO: "BOLETO" };
+// Asaas rejects billingType "PIX" on /subscriptions for this account (invalid_billingType).
+// "UNDEFINED" is accepted and the first payment still exposes a Pix QR code.
+const BILLING_ASAAS: Record<string, string> = { PIX: "UNDEFINED", CREDIT_CARD: "CREDIT_CARD", BOLETO: "BOLETO" };
+
+type Card = { holderName?: string; number?: string; expiryMonth?: string; expiryYear?: string; ccv?: string };
+type Holder = { postalCode?: string; addressNumber?: string; phone?: string };
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -37,13 +39,21 @@ Deno.serve(async (req) => {
     if (userErr || !user) return json({ error: "Sessão inválida. Entre novamente." }, 401);
 
     const body = await req.json().catch(() => ({}));
-    const { plan, cycle, billingType, cpfCnpj, name } = body as { plan?: string; cycle?: string; billingType?: string; cpfCnpj?: string; name?: string };
+    const { plan, cycle, billingType, cpfCnpj, name, card, holder } = body as { plan?: string; cycle?: string; billingType?: string; cpfCnpj?: string; name?: string; card?: Card; holder?: Holder };
 
     if (!plan || !(plan in PLAN_PRICE)) return json({ error: "Plano inválido." }, 400);
     if (!cycle || !(cycle in CYCLE_MONTHS)) return json({ error: "Ciclo inválido." }, 400);
     if (!billingType || !(billingType in BILLING_ASAAS)) return json({ error: "Forma de pagamento inválida." }, 400);
     const cleanCpf = (cpfCnpj ?? "").replace(/\D/g, "");
     if (cleanCpf.length !== 11 && cleanCpf.length !== 14) return json({ error: "Informe um CPF ou CNPJ válido." }, 400);
+
+    if (billingType === "CREDIT_CARD") {
+      const digits = (v?: string) => (v ?? "").replace(/\D/g, "");
+      if (!card?.holderName?.trim() || digits(card.number).length < 13 || digits(card.number).length > 19) return json({ error: "Confira os dados do cartão." }, 400);
+      if (!/^\d{1,2}$/.test(card.expiryMonth ?? "") || digits(card.expiryYear).length !== 4) return json({ error: "Validade do cartão inválida." }, 400);
+      if (digits(card.ccv).length < 3) return json({ error: "CVV inválido." }, 400);
+      if (digits(holder?.postalCode).length !== 8 || !holder?.addressNumber?.trim() || digits(holder?.phone).length < 10) return json({ error: "Informe CEP, número do endereço e telefone do titular." }, 400);
+    }
 
     const admin = createClient(supabaseUrl, serviceKey);
     const { data: apiKey, error: keyErr } = await admin.rpc("get_secret", { p_name: "asaas_api_key" });
@@ -76,10 +86,30 @@ Deno.serve(async (req) => {
     const nextDueDate = new Date();
     nextDueDate.setDate(nextDueDate.getDate() + TRIAL_DAYS);
 
+    const cardPayload = billingType === "CREDIT_CARD" && card && holder ? {
+      creditCard: {
+        holderName: card.holderName!.trim(),
+        number: card.number!.replace(/\D/g, ""),
+        expiryMonth: card.expiryMonth!.padStart(2, "0"),
+        expiryYear: card.expiryYear!.replace(/\D/g, ""),
+        ccv: card.ccv!.replace(/\D/g, ""),
+      },
+      creditCardHolderInfo: {
+        name: card.holderName!.trim(),
+        email: user.email,
+        cpfCnpj: cleanCpf,
+        postalCode: holder.postalCode!.replace(/\D/g, ""),
+        addressNumber: holder.addressNumber!.trim(),
+        phone: holder.phone!.replace(/\D/g, ""),
+      },
+      remoteIp: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "0.0.0.0",
+    } : {};
+
     const subRes = await fetch(`${base}/subscriptions`, {
       method: "POST",
       headers: asaasHeaders,
       body: JSON.stringify({
+        ...cardPayload,
         customer: customerId,
         billingType: BILLING_ASAAS[billingType],
         value,
@@ -103,23 +133,40 @@ Deno.serve(async (req) => {
       updated_at: new Date().toISOString(),
     });
 
-    // The subscription response has no invoiceUrl; it lives on the first payment,
-    // which Asaas generates asynchronously.
+    // Card: Asaas tokenizes the card and charges it on the due date (end of the trial).
+    if (billingType === "CREDIT_CARD") return json({ subscriptionId: asaasSub.id, card: true, firstChargeDate: nextDueDate.toISOString().slice(0, 10) });
+
+    // Pix/Boleto: the first payment is generated asynchronously by Asaas.
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    let invoiceUrl: string | null = null;
-    for (let attempt = 0; attempt < 5 && !invoiceUrl; attempt++) {
+    let payment: { id: string; invoiceUrl?: string } | null = null;
+    for (let attempt = 0; attempt < 5 && !payment; attempt++) {
       if (attempt > 0) await sleep(1000);
       try {
         const paysRes = await fetch(`${base}/subscriptions/${asaasSub.id}/payments`, { headers: asaasHeaders });
-        if (paysRes.ok) invoiceUrl = (await paysRes.json()).data?.[0]?.invoiceUrl ?? null;
+        if (paysRes.ok) payment = (await paysRes.json()).data?.[0] ?? null;
       } catch {
         // tenta de novo
       }
     }
 
-    if (!invoiceUrl) return json({ error: "Cobrança criada, mas o link de pagamento ainda não ficou pronto. Atualize a página em alguns segundos." }, 202);
+    if (billingType === "PIX") {
+      let pix: { payload?: string; encodedImage?: string } | null = null;
+      for (let attempt = 0; attempt < 5 && payment?.id && !pix?.encodedImage; attempt++) {
+        if (attempt > 0) await sleep(1000);
+        try {
+          const pixRes = await fetch(`${base}/payments/${payment.id}/pixQrCode`, { headers: asaasHeaders });
+          if (pixRes.ok) { const d = await pixRes.json(); if (d?.encodedImage) pix = d; }
+        } catch {
+          // tenta de novo
+        }
+      }
+      if (!pix) return json({ error: "Cobrança criada, mas o QR Code Pix ainda não ficou pronto. Atualize a página em alguns segundos." }, 202);
+      await admin.from("subscriptions").update({ pix_payload: pix.payload ?? null, pix_qr: pix.encodedImage ?? null }).eq("owner_id", user.id);
+      return json({ subscriptionId: asaasSub.id, pix });
+    }
 
-    return json({ subscriptionId: asaasSub.id, invoiceUrl });
+    if (!payment?.invoiceUrl) return json({ error: "Cobrança criada, mas o boleto ainda não ficou pronto. Atualize a página em alguns segundos." }, 202);
+    return json({ subscriptionId: asaasSub.id, invoiceUrl: payment.invoiceUrl });
   } catch (e) {
     console.error("asaas-checkout unexpected", e);
     return json({ error: e instanceof Error ? e.message : "Erro inesperado." }, 500);
