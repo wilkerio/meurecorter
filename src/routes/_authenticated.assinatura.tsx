@@ -95,7 +95,11 @@ function Assinatura() {
     setBusy(true);
     try {
       const { data, error } = await supabase.functions.invoke("asaas-checkout", { body });
-      if (error) throw error;
+      if (error) {
+        const ctx = (error as { context?: Response }).context;
+        const detail = ctx && typeof ctx.json === "function" ? await ctx.json().catch(() => null) : null;
+        throw new Error(detail?.error || fallback);
+      }
       if (data?.error) throw new Error(data.error);
       return data as Record<string, unknown>;
     } catch (e) { toast.error(e instanceof Error ? e.message : fallback); return null; }
