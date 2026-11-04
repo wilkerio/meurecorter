@@ -53,6 +53,7 @@ function Assinatura() {
     const { data } = await supabase.from("subscriptions").select("*").eq("owner_id", user.id).maybeSingle();
     setSub(data as SubRow | null);
     setLoaded(true);
+    window.dispatchEvent(new Event("recorte:sub-changed"));
   };
   useEffect(() => {
     void loadSub();

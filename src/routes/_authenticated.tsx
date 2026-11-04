@@ -34,7 +34,9 @@ export const novoHorarioEvent = "recorte:novo-horario";
 export const openNovoHorario = () => window.dispatchEvent(new Event(novoHorarioEvent));
 
 const MORE = [...NAV.slice(4), { to: "/assinatura", label: "Assinatura", icon: CreditCard }, { to: "/configuracoes", label: "Configurações", icon: Settings }] as const;
-const TRIAL_DAYS = 7;
+const ADMIN_EMAIL = "wilkergpt@gmail.com";
+export const subChangedEvent = "recorte:sub-changed";
+const fmtDate = (d: string) => d.split("-").reverse().join("/");
 
 function Painel() {
   const user = useUser();
@@ -43,24 +45,64 @@ function Painel() {
   const pathname = useLocation({ select: (l) => l.pathname });
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [trialDaysLeft, setTrialDaysLeft] = useState<number | null>(null);
+  // undefined = carregando, null = sem assinatura
+  const [subState, setSubState] = useState<{ status: string; end: string | null } | null | undefined>(undefined);
+  const isAdmin = user?.email === ADMIN_EMAIL;
+  // O app só libera depois de cadastrar o cartão (assinatura criada e não cancelada).
+  const locked = !isAdmin && subState !== undefined && (subState === null || subState.status === "canceled");
+
   useEffect(() => {
-    if (ready && user && !user.onboarded && pathname !== "/onboarding") void nav({ to: "/onboarding" });
-  }, [ready, user, nav, pathname]);
+    let alive = true;
+    const load = async () => {
+      const { data: { user: authUser } } = await supabase.auth.getUser();
+      if (!authUser) return;
+      const { data } = await supabase.from("subscriptions").select("status, current_period_end").eq("owner_id", authUser.id).maybeSingle();
+      if (alive) setSubState(data ? { status: data.status as string, end: (data.current_period_end as string | null) ?? null } : null);
+    };
+    void load();
+    window.addEventListener(subChangedEvent, load);
+    return () => { alive = false; window.removeEventListener(subChangedEvent, load); };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (locked && pathname !== "/assinatura") void nav({ to: "/assinatura" });
+  }, [locked, pathname, nav]);
+  useEffect(() => {
+    if (ready && user && subState !== undefined && !locked && !user.onboarded && pathname !== "/onboarding") void nav({ to: "/onboarding" });
+  }, [ready, user, nav, pathname, subState, locked]);
   useEffect(() => {
     const h = () => setOpen(true);
     window.addEventListener(novoHorarioEvent, h);
     return () => window.removeEventListener(novoHorarioEvent, h);
   }, []);
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user: authUser } }) => {
-      if (!authUser?.created_at) return;
-      const days = Math.floor((Date.now() - new Date(authUser.created_at).getTime()) / 86400000);
-      setTrialDaysLeft(TRIAL_DAYS - days);
-    });
-  }, []);
+  const trialDaysLeft = subState?.status === "pending" && subState.end ? Math.max(0, Math.ceil((new Date(`${subState.end}T23:59:59`).getTime() - Date.now()) / 86400000)) : null;
   if (error) return <div className="p-8 text-center"><p>{error}</p><GoldButton onClick={() => void hydrateStore(true)} className="mt-4">Tentar novamente</GoldButton></div>;
   if (!ready || !user) return <p className="p-8 text-muted-foreground">Carregando seus dados…</p>;
+  if (subState === undefined && !isAdmin) return <p className="p-8 text-muted-foreground">Carregando seus dados…</p>;
+
+  if (locked) {
+    return (
+      <div className="min-h-screen bg-background">
+        <header className="flex items-center justify-between px-5 py-4 md:px-8">
+          <Logo className="[&_span]:text-xl" />
+          <button onClick={() => void logout().then(() => nav({ to: "/entrar" })).catch((e) => toast.error(e.message))} className="flex items-center gap-2 text-sm text-muted-foreground"><LogOut className="h-4 w-4" />Sair</button>
+        </header>
+        <div className="mx-auto mt-2 max-w-3xl px-5 md:px-8">
+          <div className="rounded-2xl bg-gold/15 p-5 ring-1 ring-gold/30">
+            <p className="flex items-center gap-2 font-bold"><Sparkles className="h-4 w-4 text-gold" />Falta só um passo para liberar o Recorte</p>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              <li>1. Escolha o plano que cabe na sua barbearia.</li>
+              <li>2. Cadastre o cartão de crédito. <b>Você não paga nada hoje.</b></li>
+              <li>3. Use tudo por <b>7 dias grátis</b>. A primeira cobrança só acontece depois do teste.</li>
+            </ul>
+            <p className="mt-3 text-xs text-muted-foreground">Sem fidelidade: você pode cancelar quando quiser, direto na aba Assinatura, antes do fim do teste.</p>
+          </div>
+        </div>
+        <Outlet />
+      </div>
+    );
+  }
+
   if (pathname === "/onboarding") return <Outlet />;
 
   return (
@@ -69,11 +111,10 @@ function Painel() {
         <div className="flex items-center justify-center gap-2 bg-gold/15 px-4 py-2 text-center text-xs font-semibold text-foreground md:text-sm">
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold" />
           <span>
-            {trialDaysLeft > 0
-              ? <>Modo de demonstração — faltam <b>{trialDaysLeft} dia{trialDaysLeft !== 1 ? "s" : ""}</b> de teste grátis.</>
-              : <>Seu período de demonstração de {TRIAL_DAYS} dias acabou.</>}
+            Teste grátis: {trialDaysLeft > 0 ? <>faltam <b>{trialDaysLeft} dia{trialDaysLeft !== 1 ? "s" : ""}</b></> : <>termina hoje</>}
+            {subState?.end && <> · primeira cobrança em <b>{fmtDate(subState.end)}</b></>}.
           </span>
-          <Link to="/assinatura" className="shrink-0 rounded-full bg-ink px-3 py-1 text-xs font-bold text-ink-foreground hover:brightness-110">Assinar agora</Link>
+          <Link to="/assinatura" className="shrink-0 rounded-full bg-ink px-3 py-1 text-xs font-bold text-ink-foreground hover:brightness-110">Gerenciar</Link>
         </div>
       )}
       <div className="md:flex md:flex-1">
