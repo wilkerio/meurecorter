@@ -34,7 +34,7 @@ export const novoHorarioEvent = "recorte:novo-horario";
 export const openNovoHorario = () => window.dispatchEvent(new Event(novoHorarioEvent));
 
 const MORE = [...NAV.slice(4), { to: "/assinatura", label: "Assinatura", icon: CreditCard }, { to: "/configuracoes", label: "Configurações", icon: Settings }] as const;
-const TRIAL_DAYS = 14;
+const TRIAL_DAYS = 7;
 
 function Painel() {
   const user = useUser();

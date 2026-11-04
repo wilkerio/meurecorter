@@ -15,9 +15,9 @@ export const Route = createFileRoute("/cadastro")({
     links: pageIdentity("/cadastro").links,
     meta: [...pageIdentity("/cadastro").meta,
       { title: "Crie sua conta — Recorte" },
-      { name: "description", content: "Comece grátis no plano Free do Recorte e evolua quando quiser." },
+      { name: "description", content: "Teste o Recorte por 7 dias grátis e escolha o plano que cabe na sua barbearia." },
       { property: "og:title", content: "Crie sua conta — Recorte" },
-      { property: "og:description", content: "Comece grátis no plano Free e evolua quando quiser." },
+      { property: "og:description", content: "Teste 7 dias grátis e escolha o plano que cabe na sua barbearia." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -63,7 +63,7 @@ function Signup() {
     </button>
   );
   return (
-    <AuthShell title={<>Todo mês,<br />um recorte.</>} mobileTitle="Comece grátis." subtitle="Comece no plano Free e evolua quando quiser.">
+    <AuthShell title={<>Todo mês,<br />um recorte.</>} mobileTitle="Teste 7 dias grátis." subtitle="Teste por 7 dias e escolha o plano que cabe na sua barbearia.">
       <span className="hidden text-xs font-bold tracking-[0.2em] text-gold uppercase md:block md:text-center">Comece agora</span>
       <h2 className="mt-1 text-3xl font-bold md:text-center">Crie sua conta</h2>
       <p className="mt-1 text-muted-foreground md:text-center">Preencha os dados abaixo para começar.</p>

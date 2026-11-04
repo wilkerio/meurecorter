@@ -264,15 +264,15 @@ function Home() {
         <div className="relative mx-auto max-w-6xl px-5 md:px-8">
           <Reveal className="text-center">
             <p className="text-xs font-bold tracking-[0.18em] text-gold uppercase">Planos</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">Comece de graça. Cresça quando quiser.</h2>
-            <p className="mx-auto mt-3 max-w-xl text-ink-muted">Horário vazio e cobrança esquecida também têm custo. Comece no Free e escolha um plano pago só quando precisar de mais controle.</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">7 dias grátis. Escolha o plano que cabe em você.</h2>
+            <p className="mx-auto mt-3 max-w-xl text-ink-muted">Horário vazio e cobrança esquecida também têm custo. Teste qualquer plano por 7 dias, sem compromisso, e fique com o que cabe na sua barbearia.</p>
             <p className="mt-4 inline-flex items-center justify-center gap-2 text-sm font-bold text-gold"><Check className="h-4 w-4 shrink-0" />Sem fidelidade. Cancele quando quiser.</p>
           </Reveal>
           <div className="mt-12 grid gap-5 md:grid-cols-3 md:items-stretch">
             {[
-              { name: "Free", price: "R$ 0", items: ["Perfil público", "Serviços incluídos", "Agenda básica", "Cadastro simples de clientes"], cta: "Quero começar grátis" },
-              { name: "Essencial", price: "R$ 19,90", items: ["Tudo do Free", "Agenda completa por barbeiro", "Clientes ilimitados", "Perfil público com agendamento"], cta: "Quero o Essencial" },
-              { name: "Total", price: "R$ 79,90", items: ["Tudo do Essencial", "Clube de assinatura ilimitado", "Financeiro completo com metas", "Pedidos vindos do link público", "Portfólio de fotos"], cta: "Quero o Total", featured: true },
+              { name: "Essencial", price: "R$ 14,90", items: ["7 dias de teste grátis", "Perfil público com agendamento", "Agenda completa por barbeiro", "Clientes ilimitados", "Serviços ilimitados"], cta: "Testar 7 dias grátis" },
+              { name: "Profissional", price: "R$ 49,90", items: ["7 dias de teste grátis", "Tudo do Essencial", "Financeiro completo com metas", "Pedidos vindos do link público", "Contas a receber"], cta: "Testar 7 dias grátis", featured: true },
+              { name: "Total", price: "R$ 75,90", items: ["7 dias de teste grátis", "Tudo do Profissional", "Clube de assinatura ilimitado", "Portfólio de fotos"], cta: "Testar 7 dias grátis" },
             ].map((p, i) => (
               <Reveal key={p.name} delay={i * 100} className={cn(
                 "relative flex flex-col rounded-3xl p-7 transition-all duration-300 hover:-translate-y-1.5",

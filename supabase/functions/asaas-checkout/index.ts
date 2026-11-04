@@ -1,6 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
-const PLAN_PRICE: Record<string, number> = { essencial: 19.9, total: 79.9 };
+const PLAN_PRICE: Record<string, number> = { essencial: 14.9, profissional: 49.9, total: 75.9 };
+const PLAN_NAME: Record<string, string> = { essencial: "Essencial", profissional: "Profissional", total: "Total" };
+const TRIAL_DAYS = 7;
 const CYCLE_MONTHS: Record<string, number> = { mensal: 1, semestral: 6, anual: 12 };
 const CYCLE_ASAAS: Record<string, string> = { mensal: "MONTHLY", semestral: "SEMIANNUALLY", anual: "YEARLY" };
 
@@ -72,7 +74,7 @@ Deno.serve(async (req) => {
 
     const value = Number((PLAN_PRICE[plan] * CYCLE_MONTHS[cycle]).toFixed(2));
     const nextDueDate = new Date();
-    nextDueDate.setDate(nextDueDate.getDate() + 1);
+    nextDueDate.setDate(nextDueDate.getDate() + TRIAL_DAYS);
 
     const subRes = await fetch(`${base}/subscriptions`, {
       method: "POST",
@@ -83,7 +85,7 @@ Deno.serve(async (req) => {
         value,
         nextDueDate: nextDueDate.toISOString().slice(0, 10),
         cycle: CYCLE_ASAAS[cycle],
-        description: `Recorte - Plano ${plan === "essencial" ? "Essencial" : "Total"} (${cycle})`,
+        description: `Recorte - Plano ${PLAN_NAME[plan]} (${cycle})`,
       }),
     });
     const asaasSub = await subRes.json();

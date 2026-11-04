@@ -14,11 +14,17 @@ export const Route = createFileRoute("/_authenticated/assinatura")({
   component: Assinatura,
 });
 
-type Plan = "essencial" | "total";
+type Plan = "essencial" | "profissional" | "total";
 type Cycle = "mensal" | "semestral" | "anual";
 type Billing = "CREDIT_CARD" | "DEBIT_CARD" | "BOLETO";
 
-const PRICE: Record<Plan, number> = { essencial: 19.9, total: 79.9 };
+const PRICE: Record<Plan, number> = { essencial: 14.9, profissional: 49.9, total: 75.9 };
+const PLAN_NAME: Record<Plan, string> = { essencial: "Essencial", profissional: "Profissional", total: "Total" };
+const PLAN_DESC: Record<Plan, string> = {
+  essencial: "Agenda completa, clientes e serviços ilimitados e perfil público com agendamento.",
+  profissional: "Tudo do Essencial + financeiro com metas, contas a receber e Pedidos do link público.",
+  total: "Tudo do Profissional + Clube de assinatura ilimitado e portfólio de fotos.",
+};
 const CYCLE_MONTHS: Record<Cycle, number> = { mensal: 1, semestral: 6, anual: 12 };
 const CYCLE_LABEL: Record<Cycle, string> = { mensal: "mensal", semestral: "a cada 6 meses", anual: "a cada 12 meses" };
 const BILLING_OPTIONS: { value: Billing; label: string; icon: typeof CreditCard }[] = [
@@ -86,7 +92,7 @@ function Assinatura() {
       {sub?.status === "active" && (
         <div className="mt-5 flex items-center gap-3 rounded-2xl bg-success/10 p-4 text-sm ring-1 ring-success/25">
           <ShieldCheck className="h-5 w-5 shrink-0 text-success" />
-          <p>Assinatura <b className="text-success">ativa</b> · plano {sub.plan === "essencial" ? "Essencial" : "Total"} · {CYCLE_LABEL[sub.cycle]}{sub.current_period_end && ` · próxima cobrança ${sub.current_period_end.split("-").reverse().join("/")}`}</p>
+          <p>Assinatura <b className="text-success">ativa</b> · plano {PLAN_NAME[sub.plan]} · {CYCLE_LABEL[sub.cycle]}{sub.current_period_end && ` · próxima cobrança ${sub.current_period_end.split("-").reverse().join("/")}`}</p>
         </div>
       )}
       {sub?.status === "pending" && (
@@ -101,15 +107,15 @@ function Assinatura() {
         </div>
       )}
 
-      <section className="mt-5 grid gap-4 md:grid-cols-2">
-        {(["essencial", "total"] as const).map((p) => (
+      <section className="mt-5 grid gap-4 md:grid-cols-3">
+        {(["essencial", "profissional", "total"] as const).map((p) => (
           <button key={p} onClick={() => setPlan(p)} className={cn("rounded-2xl border-2 p-5 text-left transition-colors", plan === p ? "border-gold bg-accent" : "border-border hover:border-foreground/30")}>
             <div className="flex items-center justify-between">
-              <b className="text-lg">{p === "essencial" ? "Essencial" : "Total"}</b>
+              <b className="text-lg">{PLAN_NAME[p]}</b>
               {plan === p && <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold text-ink"><Check className="h-3 w-3" strokeWidth={3} /></span>}
             </div>
             <p className="mt-1 text-2xl font-bold">{brl(PRICE[p])}<span className="text-sm font-normal text-muted-foreground">/mês</span></p>
-            <p className="mt-2 text-sm text-muted-foreground">{p === "essencial" ? "Agenda, clientes e perfil público." : "Tudo do Essencial + Clube, financeiro completo e Pedidos."}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{PLAN_DESC[p]}</p>
           </button>
         ))}
       </section>
@@ -135,7 +141,7 @@ function Assinatura() {
           <p className="mt-1 text-xs text-muted-foreground">Exigido pelo Asaas pra emitir a cobrança.</p>
         </div>
 
-        <GoldButton onClick={assinar} disabled={busy} arrow={false} className="mt-5 w-full">{busy ? "Gerando cobrança…" : `Assinar por ${brl(total)}`}</GoldButton>
+        <GoldButton onClick={assinar} disabled={busy} arrow={false} className="mt-5 w-full">{busy ? "Gerando cobrança…" : `Testar 7 dias grátis e assinar por ${brl(total)}`}</GoldButton>
 
         {invoiceUrl && (
           <a href={invoiceUrl} target="_blank" rel="noreferrer" className="mt-3 block text-center text-sm font-semibold underline">Abrir página de pagamento novamente →</a>
