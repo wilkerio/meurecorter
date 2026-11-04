@@ -41,6 +41,26 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const { plan, cycle, billingType, cpfCnpj, name, card, holder } = body as { plan?: string; cycle?: string; billingType?: string; cpfCnpj?: string; name?: string; card?: Card; holder?: Holder };
 
+    // Re-fetch the Pix QR of the pending subscription (used when it was not ready at checkout time).
+    if ((body as { refreshPix?: boolean }).refreshPix) {
+      const adm = createClient(supabaseUrl, serviceKey);
+      const { data: key } = await adm.rpc("get_secret", { p_name: "asaas_api_key" });
+      if (!key) return json({ error: "Integração de pagamento não configurada." }, 500);
+      const b = key.includes("prod") ? "https://api.asaas.com/v3" : "https://sandbox.asaas.com/api/v3";
+      const h = { "Content-Type": "application/json", access_token: key };
+      const { data: row } = await adm.from("subscriptions").select("asaas_subscription_id, status, pix_payload, pix_qr").eq("owner_id", user.id).maybeSingle();
+      if (!row?.asaas_subscription_id || row.status !== "pending") return json({ pix: null });
+      if (row.pix_qr) return json({ pix: { payload: row.pix_payload, encodedImage: row.pix_qr } });
+      const paysRes = await fetch(`${b}/subscriptions/${row.asaas_subscription_id}/payments`, { headers: h });
+      const pay = paysRes.ok ? (await paysRes.json()).data?.[0] : null;
+      if (!pay?.id) return json({ pix: null });
+      const pixRes = await fetch(`${b}/payments/${pay.id}/pixQrCode`, { headers: h });
+      const d = pixRes.ok ? await pixRes.json() : null;
+      if (!d?.encodedImage) return json({ pix: null });
+      await adm.from("subscriptions").update({ pix_payload: d.payload ?? null, pix_qr: d.encodedImage }).eq("owner_id", user.id);
+      return json({ pix: d });
+    }
+
     if (!plan || !(plan in PLAN_PRICE)) return json({ error: "Plano inválido." }, 400);
     if (!cycle || !(cycle in CYCLE_MONTHS)) return json({ error: "Ciclo inválido." }, 400);
     if (!billingType || !(billingType in BILLING_ASAAS)) return json({ error: "Forma de pagamento inválida." }, 400);
@@ -139,8 +159,8 @@ Deno.serve(async (req) => {
     // Pix/Boleto: the first payment is generated asynchronously by Asaas.
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
     let payment: { id: string; invoiceUrl?: string } | null = null;
-    for (let attempt = 0; attempt < 5 && !payment; attempt++) {
-      if (attempt > 0) await sleep(1000);
+    for (let attempt = 0; attempt < 8 && !payment; attempt++) {
+      if (attempt > 0) await sleep(600);
       try {
         const paysRes = await fetch(`${base}/subscriptions/${asaasSub.id}/payments`, { headers: asaasHeaders });
         if (paysRes.ok) payment = (await paysRes.json()).data?.[0] ?? null;
@@ -151,8 +171,8 @@ Deno.serve(async (req) => {
 
     if (billingType === "PIX") {
       let pix: { payload?: string; encodedImage?: string } | null = null;
-      for (let attempt = 0; attempt < 5 && payment?.id && !pix?.encodedImage; attempt++) {
-        if (attempt > 0) await sleep(1000);
+      for (let attempt = 0; attempt < 8 && payment?.id && !pix?.encodedImage; attempt++) {
+        if (attempt > 0) await sleep(600);
         try {
           const pixRes = await fetch(`${base}/payments/${payment.id}/pixQrCode`, { headers: asaasHeaders });
           if (pixRes.ok) { const d = await pixRes.json(); if (d?.encodedImage) pix = d; }
@@ -160,7 +180,7 @@ Deno.serve(async (req) => {
           // tenta de novo
         }
       }
-      if (!pix) return json({ error: "Cobrança criada, mas o QR Code Pix ainda não ficou pronto. Atualize a página em alguns segundos." }, 202);
+      if (!pix) return json({ subscriptionId: asaasSub.id, pixPending: true });
       await admin.from("subscriptions").update({ pix_payload: pix.payload ?? null, pix_qr: pix.encodedImage ?? null }).eq("owner_id", user.id);
       return json({ subscriptionId: asaasSub.id, pix });
     }

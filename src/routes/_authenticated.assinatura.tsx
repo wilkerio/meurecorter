@@ -64,11 +64,30 @@ function Assinatura() {
       });
     });
   };
+  // Busca o QR Pix da cobrança pendente, tentando algumas vezes até o Asaas deixar pronto.
+  const [pixLoading, setPixLoading] = useState(false);
+  const pixTries = useRef(0);
+  const fetchPix = async () => {
+    setPixLoading(true);
+    for (pixTries.current = 0; pixTries.current < 10; pixTries.current++) {
+      const { data } = await supabase.functions.invoke("asaas-checkout", { body: { refreshPix: true } });
+      if (data?.pix?.encodedImage) { setPix({ payload: data.pix.payload ?? undefined, encodedImage: data.pix.encodedImage }); break; }
+      if (data && data.pix === null && pixTries.current >= 3) break;
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    setPixLoading(false);
+  };
+
   useEffect(() => {
     loadSub();
     pollRef.current = setInterval(loadSub, 5000);
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
   }, []);
+
+  const autoPix = useRef(false);
+  useEffect(() => {
+    if (sub?.status === "pending" && !pix && !sub.pix_qr && !autoPix.current) { autoPix.current = true; void fetchPix(); }
+  }, [sub]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const total = Number((PRICE[plan] * CYCLE_MONTHS[cycle]).toFixed(2));
 
@@ -92,6 +111,7 @@ function Assinatura() {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       if (data?.pix) setPix(data.pix);
+      if (data?.pixPending) void fetchPix();
       if (data?.invoiceUrl) {
         window.open(data.invoiceUrl, "_blank", "noopener,noreferrer");
         setInvoiceUrl(data.invoiceUrl);
@@ -191,6 +211,10 @@ function Assinatura() {
         <GoldButton onClick={assinar} disabled={busy} arrow={false} className="mt-5 w-full">{busy ? "Gerando cobrança…" : billingType === "PIX" ? `Gerar Pix de ${brl(total)}` : billingType === "BOLETO" ? `Gerar boleto de ${brl(total)}` : `Testar 7 dias e assinar por ${brl(total)}`}</GoldButton>
 
         {cardNote && <p className="mt-4 rounded-xl bg-success/10 p-3 text-center text-sm ring-1 ring-success/25">{cardNote}</p>}
+
+        {pixLoading && !pix && (
+          <div className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-muted p-4 text-sm"><Loader2 className="h-4 w-4 animate-spin" />Gerando seu QR Code Pix…</div>
+        )}
 
         {pix && (
           <div className="mt-5 flex flex-col items-center rounded-xl bg-muted p-4 text-center">
