@@ -45,7 +45,7 @@ function Assinatura() {
   const [cycle, setCycle] = useState<Cycle>("mensal");
   const [billingType, setBillingType] = useState<Billing>("PIX");
   const [card, setCard] = useState({ number: "", holderName: "", exp: "", ccv: "", cep: "", addressNumber: "", phone: "" });
-  const [pix, setPix] = useState<{ payload?: string; encodedImage?: string } | null>(null);
+  const [pix, setPix] = useState<{ payload?: string | undefined; encodedImage?: string | undefined } | null>(null);
   const [cardNote, setCardNote] = useState<string | null>(null);
   const [cpfCnpj, setCpfCnpj] = useState("");
   const [busy, setBusy] = useState(false);
