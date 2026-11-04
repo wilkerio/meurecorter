@@ -20,6 +20,20 @@ function json(body: unknown, status = 200) {
 
 const digits = (v?: string) => (v ?? "").replace(/\D/g, "");
 
+// Brand + last 4 digits + expiry only (never the full number or CVV), to show "which card is registered".
+function cardSummary(card: Card) {
+  const n = digits(card.number);
+  const brand = /^4/.test(n) ? "Visa"
+    : /^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(n) ? "Mastercard"
+    : /^(4011|4312|4389|4514|4576|5041|5066|5067|509|6277|6362|6363|650|6516|6550)/.test(n) ? "Elo"
+    : /^3[47]/.test(n) ? "Amex"
+    : /^(38|60)/.test(n) ? "Hipercard"
+    : /^(36|30[0-5])/.test(n) ? "Diners"
+    : "Cartão";
+  const exp = `${(card.expiryMonth ?? "").padStart(2, "0")}/${digits(card.expiryYear).slice(-2)}`;
+  return { card_brand: brand, card_last4: n.slice(-4), card_exp: exp };
+}
+
 // Returns an error message when the card / holder data is incomplete, otherwise null.
 function validateCard(card?: Card, holder?: Holder): string | null {
   if (!card?.holderName?.trim() || digits(card.number).length < 13 || digits(card.number).length > 19) return "Confira os dados do cartão.";
@@ -100,6 +114,8 @@ Deno.serve(async (req) => {
       const res = await fetch(`${base}/subscriptions/${existing!.asaas_subscription_id}/creditCard`, { method: "PUT", headers: asaasHeaders, body: JSON.stringify(cardPayload(cleanCpf)) });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) { console.error("asaas update card error", res.status, JSON.stringify(d)); return json({ error: asaasError(d, "Não foi possível atualizar o cartão.") }, 400); }
+      // Best effort: fails silently if the card_* columns were not created yet.
+      await admin.from("subscriptions").update(cardSummary(card!)).eq("owner_id", user.id);
       return json({ cardUpdated: true });
     }
 
@@ -176,6 +192,8 @@ Deno.serve(async (req) => {
       pix_qr: null,
       updated_at: new Date().toISOString(),
     });
+
+    await admin.from("subscriptions").update(cardSummary(card!)).eq("owner_id", user.id);
 
     return json({ subscriptionId: asaasSub.id, firstChargeDate, trial: !existing });
   } catch (e) {

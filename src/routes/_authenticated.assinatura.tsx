@@ -33,7 +33,7 @@ const fmtCep = (v: string) => { const d = onlyDigits(v).slice(0, 8); return d.le
 const brl = (n: number) => `R$ ${n.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
 const fmtDate = (d: string) => d.split("-").reverse().join("/");
 
-type SubRow = { owner_id: string; plan: Plan; cycle: Cycle; status: string; current_period_end: string | null };
+type SubRow = { owner_id: string; plan: Plan; cycle: Cycle; status: string; current_period_end: string | null; card_brand?: string | null; card_last4?: string | null; card_exp?: string | null };
 const EMPTY_CARD = { number: "", holderName: "", exp: "", ccv: "", cep: "", addressNumber: "", phone: "" };
 
 function Assinatura() {
@@ -214,6 +214,16 @@ function Assinatura() {
             {!samePlan && (
               <GoldButton onClick={trocarPlano} disabled={busy} arrow={false} className="w-full">{busy ? "Alterando…" : `Trocar para ${PLAN_NAME[plan]} · ${brl(total)} ${CYCLE_LABEL[cycle]}`}</GoldButton>
             )}
+
+            <div className="flex items-center gap-3 rounded-xl bg-muted p-4">
+              <CreditCard className="h-6 w-6 shrink-0" />
+              <div className="text-sm">
+                <p className="text-xs text-muted-foreground">Cartão cadastrado</p>
+                {sub?.card_last4
+                  ? <p className="font-semibold">{sub.card_brand ?? "Cartão"} •••• {sub.card_last4}{sub.card_exp && <span className="font-normal text-muted-foreground"> · vence {sub.card_exp}</span>}</p>
+                  : <p className="font-semibold">Cartão de crédito cadastrado</p>}
+              </div>
+            </div>
 
             {!editingCard ? (
               <button onClick={() => setEditingCard(true)} className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-foreground text-sm font-semibold"><CreditCard className="h-4 w-4" />Alterar cartão</button>
